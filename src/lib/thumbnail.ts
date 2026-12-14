@@ -1,22 +1,12 @@
 import sharp from "sharp";
 import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { createS3Client } from "@/lib/storage-client";
+import { thumbKeyFor, previewKeyFor } from "@/lib/storage-keys";
 
 // Standalone S3 client — not imported from s3.ts which is "use server"
 const s3 = createS3Client();
 
-/**
- * Derives the thumbnail S3 key from the original key.
- * Example: "photographers/u1/events/e1/1234-photo.jpg"
- *       → "photographers/u1/events/e1/thumbs/1234-photo-thumb.jpg"
- */
-export function thumbKeyFor(s3Key: string): string {
-  const parts = s3Key.split("/");
-  const filename = parts[parts.length - 1];
-  const dir = parts.slice(0, -1).join("/");
-  const baseName = filename.replace(/\.[^.]+$/, "");
-  return `${dir}/thumbs/${baseName}-thumb.jpg`;
-}
+export { thumbKeyFor } from "@/lib/storage-keys";
 
 export interface ThumbnailResult {
   thumbKey: string;
@@ -26,8 +16,9 @@ export interface ThumbnailResult {
 }
 
 /**
- * Fetches the original from S3, resizes to 800 px wide (JPEG q80),
- * uploads the thumbnail to S3, and returns the thumb key plus image metadata.
+ * Fetches the original from S3, writes an 800 px thumbnail (JPEG q80) and a
+ * 1920 px preview (JPEG q85, used for the lightbox when there is no CloudFront
+ * image transform), and returns the thumb key plus image metadata.
  *
  * Throws on any error — callers should handle failures as best-effort.
  */
@@ -58,16 +49,18 @@ export async function createThumbnail(s3Key: string): Promise<ThumbnailResult> {
     .jpeg({ quality: 80, progressive: true })
     .toBuffer();
 
+  const preview = await sharp(original)
+    .rotate()
+    .resize({ width: 1920, withoutEnlargement: true })
+    .jpeg({ quality: 85, progressive: true })
+    .toBuffer();
+
   const thumbKey = thumbKeyFor(s3Key);
 
-  await s3.send(
-    new PutObjectCommand({
-      Bucket: bucket,
-      Key: thumbKey,
-      Body: thumbnail,
-      ContentType: "image/jpeg",
-    })
-  );
+  await Promise.all([
+    s3.send(new PutObjectCommand({ Bucket: bucket, Key: thumbKey, Body: thumbnail, ContentType: "image/jpeg" })),
+    s3.send(new PutObjectCommand({ Bucket: bucket, Key: previewKeyFor(s3Key), Body: preview, ContentType: "image/jpeg" })),
+  ]);
 
   return { thumbKey, width, height, exifBuffer };
 }

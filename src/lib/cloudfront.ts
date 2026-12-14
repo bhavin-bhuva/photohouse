@@ -2,6 +2,7 @@ import { getSignedUrl } from "@aws-sdk/cloudfront-signer";
 import fs from "fs";
 import { getCachedUrl, setCachedUrl } from "@/lib/urlCache";
 import { presignGetUrlSync } from "@/lib/storage-client";
+import { thumbKeyFor, previewKeyFor } from "@/lib/storage-keys";
 
 /** How long a signed URL is kept in the server-side cache (10 minutes).
  *  CloudFront URLs expire after 1 hour, so the 50-minute safety margin
@@ -61,8 +62,9 @@ function getPrivateKey(): string | null {
 
 /**
  * Generates a CloudFront signed URL for a given S3 key.
- * Falls back to a presigned bucket URL when CloudFront is not configured;
- * returns null only when neither is configured.
+ * Falls back to a presigned bucket URL when CloudFront is not configured
+ * (previews then come from the derived thumbnail/preview JPEGs, never the
+ * original); returns null only when neither is configured.
  * Signed URLs expire in 1 hour.
  *
  * The RSA signing is CPU-bound and synchronous inside the AWS SDK.
@@ -79,14 +81,17 @@ function buildSignedUrl(s3Key: string, queryParams?: Record<string, string | num
   const keyPairId = process.env.CLOUDFRONT_KEY_PAIR_ID;
   const privateKey = getPrivateKey();
 
-  // No CloudFront (e.g. Cloudflare R2 or another S3-compatible store): fall back to a
-  // presigned GET URL from the bucket itself, same 1 h expiry. Resize hints are
-  // ignored here (they need the CloudFront image-transform function).
+  // No CloudFront (e.g. Cloudflare R2): presigned GET URL from the bucket, same 1 h
+  // expiry. A preview request (resize hints) must never expose the full-resolution
+  // original, so it is served from the derived JPEGs made at upload time
+  // (createThumbnail): ≤800 px → thumbnail, larger → 1920 px preview.
   if (!domain || !keyPairId || !privateKey) {
-    const cached = getCachedUrl(s3Key);
+    const width = queryParams ? Number(queryParams.w) : 0;
+    const objectKey = !queryParams ? s3Key : width <= 800 ? thumbKeyFor(s3Key) : previewKeyFor(s3Key);
+    const cached = getCachedUrl(objectKey);
     if (cached) return cached;
-    const presigned = presignGetUrlSync(s3Key, 60 * 60);
-    if (presigned) setCachedUrl(s3Key, presigned, URL_CACHE_TTL_MS);
+    const presigned = presignGetUrlSync(objectKey, 60 * 60);
+    if (presigned) setCachedUrl(objectKey, presigned, URL_CACHE_TTL_MS);
     return presigned;
   }
 

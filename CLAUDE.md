@@ -137,7 +137,7 @@ src/
 - After upload, `savePhotoRecord` (server action) creates the thumbnail, extracts EXIF, increments `storageUsedBytes`, and fires culling (if `cullingEnabled && autoCullOnUpload`)
 
 **Photo delivery flow**
-- All photos served via CloudFront signed URLs (1 h expiry, cached 10 min in-process); when CloudFront is not configured, `src/lib/cloudfront.ts` falls back to presigned bucket GET URLs (`presignGetUrlSync()`, same expiry; resize hints ignored)
+- All photos served via CloudFront signed URLs (1 h expiry, cached 10 min in-process); when CloudFront is not configured, `src/lib/cloudfront.ts` falls back to presigned bucket GET URLs (`presignGetUrlSync()`, same expiry). Preview calls then use the derived JPEGs made at upload (`createThumbnail`: 800 px `thumbKeyFor`, 1920 px `previewKeyFor` in `src/lib/storage-keys.ts`), never the original
 - The s3Key is never passed to client components — server generates signed URLs and passes those
 - CloudFront private key: `CLOUDFRONT_PRIVATE_KEY_PATH` (file) or `CLOUDFRONT_PRIVATE_KEY` (escaped PEM or base64)
 - All downloads route through server endpoints (never direct S3/CloudFront URLs):
@@ -241,6 +241,7 @@ FACE_SERVICE_URL           # http://face-service:8000 in docker-compose
 FACE_SERVICE_API_KEY       # shared with services/face-service
 CRON_SECRET                # protects /api/cron/*
 SES_FROM_EMAIL             # fallback; SES settings normally come from PlatformSettings
+SES_REGION / SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY  # optional env fallback; AWS_* are used for SES only when S3_ENDPOINT is unset
 ```
 
 Optional: `DOCS_BASE_URL`, `PUPPETEER_EXECUTABLE_PATH` (screenshot scripts).
