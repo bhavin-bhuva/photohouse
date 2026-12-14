@@ -59,6 +59,11 @@ name; commit, push and open PRs only when asked; no force-push or history rewrit
 
 docker-compose runs three services: `db` (5432), `face-service` (8000), `app` (3000, `dev` Dockerfile target, runs `migrate deploy` + `generate` + `db seed` on start).
 
+**Production** (server, `app.photohouse.co.in`): `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
+(project `photohouse-prod`; `runner` target, `migrate deploy` only, **never seeded**; app on `127.0.0.1:3100`, reached via a
+Cloudflare Tunnel; secrets in git-ignored `.env.production`). The Stripe client is created lazily, so the build needs no
+Stripe key. The dev compose has no `CRON_SECRET` default: set it in `.env.local`.
+
 ### Folder structure
 
 ```

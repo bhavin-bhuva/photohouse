@@ -1,0 +1,65 @@
+# Production stack (server). Usage:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Secrets live in .env.production (git-ignored, chmod 600); template: .env.example.
+# Nothing is published publicly: the app listens on 127.0.0.1:3100 and is reached
+# through the Cloudflare Tunnel. No seed data is ever loaded.
+name: photohouse-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: photohouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: photohouse
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U photohouse -d photohouse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  face-service:
+    build: ./services/face-service
+    restart: unless-stopped
+    # Only what the service reads (not the whole .env.production: it holds the
+    # NextAuth, encryption and Stripe secrets the face service never needs).
+    environment:
+      FACE_SERVICE_API_KEY: ${FACE_SERVICE_API_KEY:?set FACE_SERVICE_API_KEY}
+      S3_ENDPOINT: ${S3_ENDPOINT:-}
+      S3_REGION: ${S3_REGION:-auto}
+      S3_ACCESS_KEY_ID: ${S3_ACCESS_KEY_ID:?set S3_ACCESS_KEY_ID}
+      S3_SECRET_ACCESS_KEY: ${S3_SECRET_ACCESS_KEY:?set S3_SECRET_ACCESS_KEY}
+      S3_BUCKET: ${S3_BUCKET:?set S3_BUCKET}
+    volumes:
+      - face_models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3100:3000"
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      NEXTAUTH_URL: ${NEXTAUTH_URL:?set NEXTAUTH_URL to the public https URL}
+      DATABASE_URL: postgresql://photohouse:${POSTGRES_PASSWORD}@db:5432/photohouse
+      FACE_SERVICE_URL: http://face-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  face_models:

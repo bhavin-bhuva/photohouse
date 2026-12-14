@@ -47,7 +47,6 @@ services:
       NEXTAUTH_URL: http://localhost:3000
       NODE_ENV: development
       FACE_SERVICE_URL: http://face-service:8000
-      CRON_SECRET: ${CRON_SECRET:-dev-cron-secret}
     volumes:
       - .:/app
       # keep the container's node_modules; don't override with host's
