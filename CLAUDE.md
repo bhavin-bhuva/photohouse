@@ -55,7 +55,7 @@ name; commit, push and open PRs only when asked; no force-push or history rewrit
 - **S3-compatible object storage** (private bucket, `S3_*` env: Cloudflare R2 in production, or AWS S3; every client comes from `createS3Client()` in `src/lib/storage-client.ts`) + optional **CloudFront CDN** (not used now: photos are served by presigned bucket links); **SES** for email (`src/lib/ses.ts`, templates in `src/emails/` via react-email; skipped when not configured)
 - **Stripe** — checkout + billing portal. Webhook handler at `src/app/api/stripe/webhook/route.ts`
 - **sharp** — thumbnails (`src/lib/thumbnail.ts`), EXIF (`src/lib/exif.ts`), watermarking (`src/lib/watermark.ts`), QR cards
-- **Python face service** (`services/face-service`, FastAPI + InsightFace + open-clip) — face indexing/search/clustering and photo culling. Auth via `X-API-Key: FACE_SERVICE_API_KEY`
+- **Python face service** (`services/face-service`, FastAPI + InsightFace + ONNX Runtime; torch/open-clip only at image build time, to export CLIP to ONNX) — face indexing/search/clustering and photo culling. Auth via `X-API-Key: FACE_SERVICE_API_KEY`
 
 docker-compose runs three services: `db` (5432), `face-service` (8000), `app` (3000, `dev` Dockerfile target, runs `migrate deploy` + `generate` + `db seed` on start).
 
