@@ -1,9 +1,11 @@
 import asyncio
+import functools
 import gc
 import hmac
 import os
 import time
 import uuid
+from concurrent.futures import ThreadPoolExecutor
 from contextlib import asynccontextmanager
 from dataclasses import dataclass, field
 
@@ -40,34 +42,59 @@ from utils.similarity import (
 # Cached process handle for memory monitoring (avoids per-request pid lookup)
 _process = psutil.Process()
 
-# CPU-bound model work (InsightFace, CLIP, NIMA, clustering) runs in worker
-# threads so the event loop keeps serving /health and other requests. At most
-# INFERENCE_CONCURRENCY jobs run at once (default 2 = the server's cores), which
-# also caps peak memory. ONNX Runtime sessions are safe to call from threads.
+# CPU-bound model work (InsightFace, CLIP, NIMA, clustering) runs in its own
+# thread pool so the event loop keeps serving /health and other requests.
+# The pool size is the cap: at most INFERENCE_CONCURRENCY jobs run at once, and
+# a cancelled request (client timeout, disconnect) cannot free a slot while its
+# thread is still running. Jobs still waiting in the pool are dropped on cancel.
+# S3 calls use a separate small pool, so slow downloads never take the threads
+# inference needs, and at most IO_CONCURRENCY transfers run at once.
+# ONNX Runtime sessions are safe to call from several threads.
 INFERENCE_CONCURRENCY = max(1, int(os.environ.get("INFERENCE_CONCURRENCY", "2")))
-_inference_slots = asyncio.Semaphore(INFERENCE_CONCURRENCY)
+IO_CONCURRENCY = max(1, int(os.environ.get("IO_CONCURRENCY", "4")))
+# ONNX Runtime threads per session run: the cores shared among concurrent jobs,
+# so jobs x threads never exceeds the cores (2 cores, 2 jobs -> 1 thread each).
+ORT_INTRA_OP_THREADS = max(1, (os.cpu_count() or 1) // INFERENCE_CONCURRENCY)
+
+_cpu_pool = ThreadPoolExecutor(max_workers=INFERENCE_CONCURRENCY, thread_name_prefix="infer")
+_io_pool = ThreadPoolExecutor(max_workers=IO_CONCURRENCY, thread_name_prefix="s3")
 
 
-async def run_cpu(fn, /, *args, **kwargs):
-    """Run blocking CPU work in a thread, bounded by the inference slots."""
-    async with _inference_slots:
-        return await asyncio.to_thread(fn, *args, **kwargs)
+async def run_cpu(fn, /, *args):
+    """Run blocking CPU work in the inference pool (bounded by its size)."""
+    return await asyncio.get_running_loop().run_in_executor(_cpu_pool, fn, *args)
 
 
 async def run_io(fn, /, *args, **kwargs):
-    """Run blocking I/O (boto3 S3 calls) in a thread without taking a slot."""
-    return await asyncio.to_thread(fn, *args, **kwargs)
+    """Run blocking S3 I/O (boto3) in the I/O pool."""
+    return await asyncio.get_running_loop().run_in_executor(
+        _io_pool, functools.partial(fn, *args, **kwargs)
+    )
 
 
 _ORT_WEIGHTS_RATING = np.arange(1, 11, dtype=np.float32)
 
 
-def _make_ort_session(model_path: str) -> ort.InferenceSession:
+def _ort_options() -> ort.SessionOptions:
     opts = ort.SessionOptions()
-    opts.intra_op_num_threads = 2
+    opts.intra_op_num_threads = ORT_INTRA_OP_THREADS
     opts.inter_op_num_threads = 1
     opts.execution_mode = ort.ExecutionMode.ORT_SEQUENTIAL
-    return ort.InferenceSession(model_path, opts, providers=["CPUExecutionProvider"])
+    return opts
+
+
+def _make_ort_session(model_path: str) -> ort.InferenceSession:
+    return ort.InferenceSession(model_path, _ort_options(), providers=["CPUExecutionProvider"])
+
+
+def _limit_insightface_threads(face_app: FaceAnalysis) -> None:
+    """
+    InsightFace creates its sessions with ONNX Runtime defaults (one thread per
+    core) and gives no way to pass session options, so rebuild each session from
+    the same model file with our thread limits.
+    """
+    for model in face_app.models.values():
+        model.session = _make_ort_session(model.model_file)
 
 
 # ---------------------------------------------------------------------------
@@ -185,10 +212,7 @@ async def _run_single_inference(
     if img_bgr is None:
         raise FileNotFoundError(f"S3 key not found: {thumbnail_s3_key}: {err}")
 
-    try:
-        scores = await run_cpu(_score_photo, img_bgr, face_app, nima_session)
-    finally:
-        release_image(img_bgr)
+    scores = await run_cpu(_score_photo_and_release, img_bgr, face_app, nima_session)
 
     return {
         "photo_id": photo_id,
@@ -209,6 +233,7 @@ async def lifespan(app: FastAPI):
     )
     # ctx_id=0 uses GPU if available; InsightFace falls back to CPU automatically
     face_app.prepare(ctx_id=0, det_size=(640, 640))
+    _limit_insightface_threads(face_app)
     app.state.face_app = face_app
 
     clip_path = "/app/models/clip_visual_int8.onnx"
@@ -219,7 +244,7 @@ async def lifespan(app: FastAPI):
 
     app.state.aioboto3_session = aioboto3.Session()
 
-    inference_queue = InferenceQueue(num_workers=2)
+    inference_queue = InferenceQueue(num_workers=INFERENCE_CONCURRENCY)
     await inference_queue.start_workers(
         face_app=face_app,
         clip_session=app.state.clip_session,
@@ -717,6 +742,18 @@ def _score_photo(
     }
 
 
+def _score_photo_and_release(
+    img_bgr: np.ndarray,
+    face_app: FaceAnalysis,
+    nima_session: ort.InferenceSession | None,
+) -> dict:
+    """_score_photo, then free the image in the same thread (never while in use)."""
+    try:
+        return _score_photo(img_bgr, face_app, nima_session)
+    finally:
+        release_image(img_bgr)
+
+
 class CullAnalyzeResponse(BaseModel):
     photo_id: str
     sharpness_score: float
@@ -932,7 +969,25 @@ def _score_mini_batch(
     clip_session: ort.InferenceSession,
     nima_session: ort.InferenceSession | None,
 ) -> list[BatchPhotoResult]:
-    """CLIP for the whole mini-batch in one ORT call, then per-image face scoring."""
+    """
+    CLIP for the whole mini-batch in one ORT call, then per-image face scoring.
+    Frees the images itself (in this thread, once nothing uses them), so memory
+    is reclaimed before the next mini-batch is downloaded.
+    """
+    try:
+        return _score_images(photo_ids, images_bgr, face_app, clip_session, nima_session)
+    finally:
+        images_bgr.clear()
+        gc.collect()
+
+
+def _score_images(
+    photo_ids: list[str],
+    images_bgr: list[np.ndarray],
+    face_app: FaceAnalysis,
+    clip_session: ort.InferenceSession,
+    nima_session: ort.InferenceSession | None,
+) -> list[BatchPhotoResult]:
     # images are BGR; flip to RGB for the CLIP preprocessor
     clip_inputs = np.stack([
         clip_preprocess(Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)))
@@ -1019,12 +1074,9 @@ async def cull_analyze_batch(body: AnalyzeBatchRequest, request: Request):
                     nima_session,
                 ))
 
-            # Explicit release after each mini-batch so GC can reclaim before
-            # the next batch's downloads start.
-            for img in valid_images:
-                release_image(img)
+            # The worker thread freed the images (see _score_mini_batch); drop
+            # the remaining references before the next batch's downloads start.
             del download_results, valid_images
-            gc.collect()
 
     return AnalyzeBatchResponse(
         results=results,

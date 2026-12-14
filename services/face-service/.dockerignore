@@ -3,3 +3,9 @@ __pycache__/
 .venv/
 venv/
 .env
+# Local model files never go into the build: the builder downloads and exports
+# them itself (a stale *_int8.onnx here would skip the export). Optional NIMA
+# weights are the one exception.
+models/*
+!models/.gitkeep
+!models/nima_mobilenet.pth
