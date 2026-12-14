@@ -1,43 +1,56 @@
-FROM python:3.11-slim
+# ---------------------------------------------------------------------------
+# Builder: compiles wheels and prepares the models. torch / open-clip live
+# only here (to export CLIP and NIMA to ONNX); the runtime image has neither.
+# ---------------------------------------------------------------------------
+FROM python:3.11-slim AS builder
 
-# System deps for OpenCV and InsightFace
-RUN apt-get update && apt-get install -y \
+# Compiler for packages without a wheel (insightface builds a C extension)
+RUN apt-get update && apt-get install -y --no-install-recommends \
         build-essential \
         libglib2.0-0 \
-        libgl1 \
-        libsm6 \
-        libxext6 \
-        libxrender-dev \
         libgomp1 \
-        wget \
+    && rm -rf /var/lib/apt/lists/*
+
+WORKDIR /app
+
+# Runtime wheels, built once and copied to the runtime stage
+COPY requirements.txt requirements-build.txt ./
+RUN pip wheel --no-cache-dir --wheel-dir /wheels -r requirements.txt
+RUN pip install --no-cache-dir --find-links /wheels -r requirements-build.txt
+
+# buffalo_l face models (~300 MB). ctx_id=-1 forces CPU: no GPU during build.
+RUN python -c "from insightface.app import FaceAnalysis; app = FaceAnalysis(name='buffalo_l', root='/app/models'); app.prepare(ctx_id=-1, det_size=(640, 640)); print('Model downloaded successfully')"
+
+# NIMA aesthetic model: to enable it, place pretrained MobileNet weights at
+# models/nima_mobilenet.pth in the build context (git-ignored) before building.
+COPY models/ /app/models/
+
+# Export CLIP (and NIMA if weights are present) to INT8-quantized ONNX.
+# CLIP: ~350MB → ~90MB, ~3x faster CPU inference.
+# NIMA: ~17MB → ~5MB, ~2x faster CPU inference (skipped if weights absent).
+COPY utils/model_optimizer.py utils/model_optimizer.py
+RUN python utils/model_optimizer.py && rm -f /app/models/nima_mobilenet.pth
+
+# ---------------------------------------------------------------------------
+# Runtime: FastAPI + InsightFace + ONNX Runtime, no torch, no compiler.
+# ---------------------------------------------------------------------------
+FROM python:3.11-slim
+
+RUN apt-get update && apt-get install -y --no-install-recommends \
+        libglib2.0-0 \
+        libgomp1 \
         curl \
     && rm -rf /var/lib/apt/lists/*
 
 WORKDIR /app
 
-# Install Python dependencies first so this layer is cached on code-only changes
 COPY requirements.txt .
-RUN pip install --no-cache-dir -r requirements.txt
+RUN --mount=type=bind,from=builder,source=/wheels,target=/wheels \
+    pip install --no-cache-dir --no-index --find-links /wheels -r requirements.txt
 
-# Pre-download the buffalo_l model (~300 MB) at build time so container
-# startup is fast.  ctx_id=-1 forces CPU — no GPU available during build.
-RUN python -c "from insightface.app import FaceAnalysis; app = FaceAnalysis(name='buffalo_l', root='/app/models'); app.prepare(ctx_id=-1, det_size=(640, 640)); print('Model downloaded successfully')"
-
-# CLIP model for burst deduplication (~350 MB, cached in HuggingFace hub dir)
-RUN python -c "import open_clip; model, _, preprocess = open_clip.create_model_and_transforms('ViT-B-32', pretrained='openai'); print('CLIP model ready')"
-
-# NIMA aesthetic model — place pretrained MobileNet weights at build time.
-# Download nima_mobilenet.pth from the neural-image-assessment releases and
-# ADD it to the build context before running docker-compose build:
-#   ADD models/nima_mobilenet.pth /app/models/nima_mobilenet.pth
-# Placeholder COPY is intentionally omitted until weights are available locally.
-
-COPY . .
-
-# Export CLIP (and NIMA if weights are present) to INT8-quantized ONNX.
-# CLIP: ~350MB → ~90MB, ~3x faster CPU inference.
-# NIMA: ~17MB → ~5MB, ~2x faster CPU inference (skipped if weights absent).
-RUN python utils/model_optimizer.py
+COPY --from=builder /app/models /app/models
+COPY main.py ./
+COPY utils/ ./utils/
 
 EXPOSE 8000
 

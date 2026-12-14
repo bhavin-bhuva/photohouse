@@ -2,7 +2,6 @@ import asyncio
 import gc
 import hmac
 import os
-import random
 import time
 import uuid
 from contextlib import asynccontextmanager
@@ -13,15 +12,12 @@ import cv2
 import numpy as np
 import onnxruntime as ort
 import psutil
-import torch
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from insightface.app import FaceAnalysis
 from PIL import Image
 from pydantic import BaseModel
-from scipy.spatial.distance import cdist
 from sklearn.cluster import DBSCAN
-from torchvision import transforms as T
 
 from utils.image import (
     bytes_to_rgb_array,
@@ -31,25 +27,37 @@ from utils.image import (
     resize_for_detection,
     rgb_to_bgr,
 )
+from utils.preprocess import clip_preprocess, nima_preprocess
 from utils.s3 import S3_CONFIG, download_image_bytes, upload_image_bytes
+from utils.similarity import (
+    chinese_whispers,
+    cosine_to_many,
+    l2_normalize,
+    most_central,
+    neighbour_lists,
+)
 
 # Cached process handle for memory monitoring (avoids per-request pid lookup)
 _process = psutil.Process()
 
-# Preprocessing pipelines (no model weights loaded at import time)
-_CLIP_PREPROCESS = T.Compose([
-    T.Resize(224, interpolation=T.InterpolationMode.BICUBIC),
-    T.CenterCrop(224),
-    T.ToTensor(),
-    T.Normalize(mean=(0.48145466, 0.4578275, 0.40821073), std=(0.26862954, 0.26130258, 0.27577711)),
-])
+# CPU-bound model work (InsightFace, CLIP, NIMA, clustering) runs in worker
+# threads so the event loop keeps serving /health and other requests. At most
+# INFERENCE_CONCURRENCY jobs run at once (default 2 = the server's cores), which
+# also caps peak memory. ONNX Runtime sessions are safe to call from threads.
+INFERENCE_CONCURRENCY = max(1, int(os.environ.get("INFERENCE_CONCURRENCY", "2")))
+_inference_slots = asyncio.Semaphore(INFERENCE_CONCURRENCY)
 
-_NIMA_PREPROCESS = T.Compose([
-    T.Resize(256, interpolation=T.InterpolationMode.BILINEAR),
-    T.CenterCrop(224),
-    T.ToTensor(),
-    T.Normalize(mean=(0.485, 0.456, 0.406), std=(0.229, 0.224, 0.225)),
-])
+
+async def run_cpu(fn, /, *args, **kwargs):
+    """Run blocking CPU work in a thread, bounded by the inference slots."""
+    async with _inference_slots:
+        return await asyncio.to_thread(fn, *args, **kwargs)
+
+
+async def run_io(fn, /, *args, **kwargs):
+    """Run blocking I/O (boto3 S3 calls) in a thread without taking a slot."""
+    return await asyncio.to_thread(fn, *args, **kwargs)
+
 
 _ORT_WEIGHTS_RATING = np.arange(1, 11, dtype=np.float32)
 
@@ -178,43 +186,15 @@ async def _run_single_inference(
         raise FileNotFoundError(f"S3 key not found: {thumbnail_s3_key}: {err}")
 
     try:
-        sharpness = _compute_sharpness(img_bgr)
-        faces = face_app.get(img_bgr)
-        valid_faces = [f for f in faces if float(f.det_score) >= DET_SCORE_THRESHOLD]
-
-        face_sharpness = sharpness
-        if valid_faces:
-            best = max(valid_faces, key=lambda f: float(f.det_score))
-            h, w = img_bgr.shape[:2]
-            bx1, by1, bx2, by2 = best.bbox
-            pad = 10
-            fx1 = max(0, int(bx1) - pad)
-            fy1 = max(0, int(by1) - pad)
-            fx2 = min(w, int(bx2) + pad)
-            fy2 = min(h, int(by2) + pad)
-            face_crop = img_bgr[fy1:fy2, fx1:fx2]
-            if face_crop.size > 0:
-                face_sharpness = _compute_sharpness(face_crop)
-
-        if valid_faces:
-            best = max(valid_faces, key=lambda f: float(f.det_score))
-            blink = _estimate_blink(best, img_bgr)
-        else:
-            blink = {"blink_probability": 0.0, "left_eye": "no_face", "right_eye": "no_face"}
-
-        return {
-            "photo_id": photo_id,
-            "sharpness_score": sharpness,
-            "face_sharpness_score": face_sharpness,
-            "blink_probability": blink["blink_probability"],
-            "left_eye_status": blink["left_eye"],
-            "right_eye_status": blink["right_eye"],
-            "faces_detected": len(valid_faces),
-            "aesthetic_score": _compute_aesthetic_score(img_bgr, nima_session),
-            "processing_ms": int((time.monotonic() - started) * 1000),
-        }
+        scores = await run_cpu(_score_photo, img_bgr, face_app, nima_session)
     finally:
         release_image(img_bgr)
+
+    return {
+        "photo_id": photo_id,
+        **scores,
+        "processing_ms": int((time.monotonic() - started) * 1000),
+    }
 
 
 # ---------------------------------------------------------------------------
@@ -365,6 +345,18 @@ class IndexResponse(BaseModel):
     processing_ms: int
 
 
+def _detect_and_crop(raw: bytes, face_app: FaceAnalysis) -> list[tuple[int, object, bytes]]:
+    """Decode, detect faces, and JPEG-encode a crop of each confident face."""
+    img_rgb = resize_for_detection(bytes_to_rgb_array(raw))
+    img_bgr = rgb_to_bgr(img_rgb)
+    out = []
+    for idx, face in enumerate(face_app.get(img_bgr)):
+        if float(face.det_score) < DET_SCORE_THRESHOLD:
+            continue
+        out.append((idx, face, crop_and_encode_face(img_rgb, face.bbox.tolist())))
+    return out
+
+
 @app.post("/index", response_model=IndexResponse)
 async def index_photo(body: IndexRequest, request: Request):
     face_app: FaceAnalysis = request.app.state.face_app
@@ -372,44 +364,32 @@ async def index_photo(body: IndexRequest, request: Request):
 
     # 1. Download image bytes from S3 — never touch disk
     try:
-        raw = download_image_bytes(body.s3_key, bucket=body.s3_bucket)
+        raw = await run_io(download_image_bytes, body.s3_key, bucket=body.s3_bucket)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"S3 key not found: {body.s3_key}")
 
-    # 2. Decode → RGB numpy array, downscale if needed, convert to BGR for InsightFace
-    img_rgb = bytes_to_rgb_array(raw)
-    img_rgb = resize_for_detection(img_rgb)
-    img_bgr = rgb_to_bgr(img_rgb)
+    # 2. Decode, downscale, detect + embed, crop (CPU, in a worker thread)
+    detected = await run_cpu(_detect_and_crop, raw, face_app)
+    del raw
 
-    # 3. Run InsightFace detection + embedding
-    faces = face_app.get(img_bgr)
-
-    # 4. Process each face that clears the confidence threshold
+    # 3. Upload each crop and build the response
     results: list[FaceResult] = []
-    for idx, face in enumerate(faces):
-        score: float = float(face.det_score)
-        if score < DET_SCORE_THRESHOLD:
-            continue
+    for idx, face, crop_bytes in detected:
+        crop_key = f"faces/{body.event_id}/{body.photo_id}_{idx}.jpg"
+        await run_io(upload_image_bytes, crop_bytes, crop_key, bucket=body.s3_bucket)
 
         bbox_arr: np.ndarray = face.bbox  # [x1, y1, x2, y2]
-        embedding: np.ndarray = face.embedding  # (512,) float32
-
-        # Crop face, encode to JPEG in memory, upload to S3
-        crop_bytes = crop_and_encode_face(img_rgb, bbox_arr.tolist())
-        crop_key = f"faces/{body.event_id}/{body.photo_id}_{idx}.jpg"
-        upload_image_bytes(crop_bytes, crop_key, bucket=body.s3_bucket)
-
         results.append(
             FaceResult(
                 face_index=idx,
-                confidence=round(score, 6),
+                confidence=round(float(face.det_score), 6),
                 bbox=BBox(
                     x1=float(bbox_arr[0]),
                     y1=float(bbox_arr[1]),
                     x2=float(bbox_arr[2]),
                     y2=float(bbox_arr[3]),
                 ),
-                embedding=embedding.tolist(),
+                embedding=face.embedding.tolist(),  # (512,) float32
                 crop_s3_key=crop_key,
             )
         )
@@ -427,13 +407,6 @@ async def index_photo(body: IndexRequest, request: Request):
 # ---------------------------------------------------------------------------
 # /search — match a selfie against a set of pre-computed embeddings
 # ---------------------------------------------------------------------------
-
-def _cosine_similarity(a: np.ndarray, b: np.ndarray) -> float:
-    denom = np.linalg.norm(a) * np.linalg.norm(b)
-    if denom == 0.0:
-        return 0.0
-    return float(np.dot(a, b) / denom)
-
 
 def _pick_best_face(faces: list) -> object | None:
     """
@@ -478,6 +451,31 @@ class SearchResponse(BaseModel):
     processing_ms: int
 
 
+def _detect_query_face(raw: bytes, face_app: FaceAnalysis):
+    img_rgb = resize_for_detection(bytes_to_rgb_array(raw))
+    return _pick_best_face(face_app.get(rgb_to_bgr(img_rgb)))
+
+
+def _match_embeddings(
+    query: np.ndarray, records: list["EmbeddingRecord"], threshold: float
+) -> list[MatchResult]:
+    """Cosine similarity of the query against every record in one matrix product."""
+    if not records:
+        return []
+    candidates = np.array([r.embedding for r in records], dtype=np.float32)
+    sims = cosine_to_many(query, candidates)
+    hits = np.flatnonzero(sims >= threshold)
+    hits = hits[np.argsort(-sims[hits], kind="stable")]
+    return [
+        MatchResult(
+            face_record_id=records[i].face_record_id,
+            similarity=round(float(sims[i]), 6),
+            is_match=True,
+        )
+        for i in hits
+    ]
+
+
 @app.post("/search", response_model=SearchResponse)
 async def search_faces(body: SearchRequest, request: Request):
     face_app: FaceAnalysis = request.app.state.face_app
@@ -485,21 +483,16 @@ async def search_faces(body: SearchRequest, request: Request):
 
     # 1. Download selfie from S3 into memory
     try:
-        raw = download_image_bytes(body.selfie_s3_key, bucket=body.selfie_s3_bucket)
+        raw = await run_io(download_image_bytes, body.selfie_s3_key, bucket=body.selfie_s3_bucket)
     except FileNotFoundError:
         raise HTTPException(
             status_code=404,
             detail=f"S3 key not found: {body.selfie_s3_key}",
         )
 
-    # 2. Decode → RGB, downscale, convert to BGR for InsightFace
-    img_rgb = bytes_to_rgb_array(raw)
-    img_rgb = resize_for_detection(img_rgb)
-    img_bgr = rgb_to_bgr(img_rgb)
-
-    # 3. Detect faces; pick the best one
-    faces = face_app.get(img_bgr)
-    best = _pick_best_face(faces)
+    # 2. Decode, downscale, detect; pick the best face (CPU, in a worker thread)
+    best = await run_cpu(_detect_query_face, raw, face_app)
+    del raw
 
     if best is None:
         elapsed_ms = int((time.monotonic() - started) * 1000)
@@ -510,24 +503,9 @@ async def search_faces(body: SearchRequest, request: Request):
             processing_ms=elapsed_ms,
         )
 
-    # 4. Build the query embedding as a normalised float32 array
-    query_emb: np.ndarray = np.array(best.embedding, dtype=np.float32)
-
-    # 5 & 6. Cosine similarity against every record, filter, sort descending
-    matches: list[MatchResult] = []
-    for record in body.embeddings:
-        candidate = np.array(record.embedding, dtype=np.float32)
-        sim = _cosine_similarity(query_emb, candidate)
-        if sim >= body.threshold:
-            matches.append(
-                MatchResult(
-                    face_record_id=record.face_record_id,
-                    similarity=round(sim, 6),
-                    is_match=True,
-                )
-            )
-
-    matches.sort(key=lambda m: m.similarity, reverse=True)
+    # 3. Cosine similarity against every record (vectorised), filter, sort descending
+    query_emb = np.asarray(best.embedding, dtype=np.float32)
+    matches = await run_cpu(_match_embeddings, query_emb, body.embeddings, body.threshold)
 
     elapsed_ms = int((time.monotonic() - started) * 1000)
 
@@ -542,70 +520,6 @@ async def search_faces(body: SearchRequest, request: Request):
 # ---------------------------------------------------------------------------
 # /cluster — Chinese Whispers face clustering
 # ---------------------------------------------------------------------------
-
-def _build_similarity_matrix(embeddings: np.ndarray) -> np.ndarray:
-    """
-    Compute the full N×N cosine similarity matrix in one vectorised call.
-    scipy cdist returns *distances* (1 - cosine_similarity), so we invert.
-    Diagonal is forced to 1.0 — distance of a vector to itself is 0 but
-    floating-point noise can make it slightly non-zero.
-    """
-    dist = cdist(embeddings, embeddings, metric="cosine")
-    sim = 1.0 - dist
-    np.fill_diagonal(sim, 1.0)
-    return sim
-
-
-def _chinese_whispers(
-    sim: np.ndarray,
-    threshold: float,
-    iterations: int = 20,
-) -> list[int]:
-    """
-    Chinese Whispers label propagation on a pre-computed similarity matrix.
-
-    Returns a list of integer labels, one per node, where equal labels mean
-    the same cluster.  Labels are arbitrary integers (initial node indices).
-    """
-    n = sim.shape[0]
-    labels = list(range(n))          # each node starts in its own cluster
-    indices = list(range(n))
-
-    for _ in range(iterations):
-        random.shuffle(indices)
-        for i in indices:
-            # Gather neighbours that clear the similarity threshold
-            votes: dict[int, float] = {}
-            for j in range(n):
-                if i == j:
-                    continue
-                weight = sim[i, j]
-                if weight <= threshold:
-                    continue
-                lbl = labels[j]
-                votes[lbl] = votes.get(lbl, 0.0) + weight
-
-            if votes:
-                labels[i] = max(votes, key=lambda lbl: votes[lbl])
-
-    return labels
-
-
-def _representative_face(indices_in_cluster: list[int], sim: np.ndarray) -> int:
-    """
-    Return the index of the face with the highest average cosine similarity
-    to every other face in the same cluster.
-    """
-    if len(indices_in_cluster) == 1:
-        return indices_in_cluster[0]
-    best_idx, best_avg = indices_in_cluster[0], -1.0
-    for i in indices_in_cluster:
-        others = [j for j in indices_in_cluster if j != i]
-        avg = float(sim[i, others].mean())
-        if avg > best_avg:
-            best_avg, best_idx = avg, i
-    return best_idx
-
 
 class ClusterFaceInput(BaseModel):
     face_record_id: str
@@ -632,6 +546,34 @@ class ClusterResponse(BaseModel):
     processing_ms: int
 
 
+def _cluster_faces(faces: list[ClusterFaceInput], threshold: float) -> list[ClusterInfo]:
+    """
+    Chinese Whispers clustering over a sparse similarity graph
+    (edges = pairs above the threshold), largest cluster first.
+    """
+    ids = [f.face_record_id for f in faces]
+    emb = l2_normalize(np.array([f.embedding for f in faces], dtype=np.float32))
+
+    labels = chinese_whispers(neighbour_lists(emb, threshold))
+
+    label_to_indices: dict[int, list[int]] = {}
+    for idx, lbl in enumerate(labels.tolist()):
+        label_to_indices.setdefault(lbl, []).append(idx)
+
+    clusters: list[ClusterInfo] = []
+    for members in sorted(label_to_indices.values(), key=len, reverse=True):
+        rep_idx = members[most_central(emb[members])]
+        clusters.append(
+            ClusterInfo(
+                cluster_id=str(uuid.uuid4()),
+                face_record_ids=[ids[i] for i in members],
+                size=len(members),
+                representative_face_id=ids[rep_idx],
+            )
+        )
+    return clusters
+
+
 @app.post("/cluster", response_model=ClusterResponse)
 async def cluster_faces(body: ClusterRequest):
     started = time.monotonic()
@@ -644,45 +586,13 @@ async def cluster_faces(body: ClusterRequest):
             processing_ms=0,
         )
 
-    n = len(body.faces)
-    ids = [f.face_record_id for f in body.faces]
-
-    # 1. Stack embeddings into an (N, 512) float32 matrix
-    embeddings = np.array(
-        [f.embedding for f in body.faces], dtype=np.float32
-    )
-
-    # 2. Pre-compute full similarity matrix — O(N² × D) but one vectorised call
-    sim = _build_similarity_matrix(embeddings)
-
-    # 3. Run Chinese Whispers — O(iterations × N²) worst case
-    labels = _chinese_whispers(sim, body.similarity_threshold)
-
-    # 4. Group indices by label
-    label_to_indices: dict[int, list[int]] = {}
-    for idx, lbl in enumerate(labels):
-        label_to_indices.setdefault(lbl, []).append(idx)
-
-    # 5. Build ClusterInfo for each group, sorted largest-first
-    clusters: list[ClusterInfo] = []
-    for member_indices in sorted(
-        label_to_indices.values(), key=len, reverse=True
-    ):
-        rep_idx = _representative_face(member_indices, sim)
-        clusters.append(
-            ClusterInfo(
-                cluster_id=str(uuid.uuid4()),
-                face_record_ids=[ids[i] for i in member_indices],
-                size=len(member_indices),
-                representative_face_id=ids[rep_idx],
-            )
-        )
+    clusters = await run_cpu(_cluster_faces, body.faces, body.similarity_threshold)
 
     elapsed_ms = int((time.monotonic() - started) * 1000)
 
     return ClusterResponse(
         clusters=clusters,
-        total_faces=n,
+        total_faces=len(body.faces),
         total_clusters=len(clusters),
         processing_ms=elapsed_ms,
     )
@@ -755,7 +665,7 @@ def _compute_aesthetic_score(img_bgr: np.ndarray, nima_session: ort.InferenceSes
     if nima_session is not None:
         img_rgb = cv2.cvtColor(img_bgr, cv2.COLOR_BGR2RGB)
         pil_img = Image.fromarray(img_rgb)
-        image_np = _NIMA_PREPROCESS(pil_img).unsqueeze(0).numpy()
+        image_np = nima_preprocess(pil_img)[np.newaxis]
         scores: np.ndarray = nima_session.run(["scores"], {"image": image_np})[0][0]
         return round(float(np.dot(scores, _ORT_WEIGHTS_RATING)), 2)
 
@@ -767,6 +677,44 @@ def _compute_aesthetic_score(img_bgr: np.ndarray, nima_session: ort.InferenceSes
     saturation = np.mean(hsv[:, :, 1]) / 255.0
     raw = brightness * 0.2 + min(float(contrast), 1.0) * 0.4 + saturation * 0.4
     return round(1.0 + raw * 9.0, 2)
+
+
+def _score_photo(
+    img_bgr: np.ndarray,
+    face_app: FaceAnalysis,
+    nima_session: ort.InferenceSession | None,
+) -> dict:
+    """Sharpness, face sharpness, blink, face count and aesthetic score of one BGR image."""
+    sharpness = _compute_sharpness(img_bgr)
+    faces = face_app.get(img_bgr)
+    valid_faces = [f for f in faces if float(f.det_score) >= DET_SCORE_THRESHOLD]
+
+    face_sharpness = sharpness
+    if valid_faces:
+        best = max(valid_faces, key=lambda f: float(f.det_score))
+        h, w = img_bgr.shape[:2]
+        bx1, by1, bx2, by2 = best.bbox
+        pad = 10
+        fx1 = max(0, int(bx1) - pad)
+        fy1 = max(0, int(by1) - pad)
+        fx2 = min(w, int(bx2) + pad)
+        fy2 = min(h, int(by2) + pad)
+        face_crop = img_bgr[fy1:fy2, fx1:fx2]
+        if face_crop.size > 0:
+            face_sharpness = _compute_sharpness(face_crop)
+        blink = _estimate_blink(best, img_bgr)
+    else:
+        blink = {"blink_probability": 0.0, "left_eye": "no_face", "right_eye": "no_face"}
+
+    return {
+        "sharpness_score": sharpness,
+        "face_sharpness_score": face_sharpness,
+        "blink_probability": blink["blink_probability"],
+        "left_eye_status": blink["left_eye"],
+        "right_eye_status": blink["right_eye"],
+        "faces_detected": len(valid_faces),
+        "aesthetic_score": _compute_aesthetic_score(img_bgr, nima_session),
+    }
 
 
 class CullAnalyzeResponse(BaseModel):
@@ -809,23 +757,26 @@ class CullEmbedResponse(BaseModel):
     processing_ms: int
 
 
+def _clip_embed_bytes(raw: bytes, clip_session: ort.InferenceSession) -> np.ndarray:
+    """Decode an image and return its L2-normalised (512,) CLIP embedding."""
+    pil_image = Image.fromarray(bytes_to_rgb_array(raw))
+    image_np = clip_preprocess(pil_image)[np.newaxis]
+    raw_embedding: np.ndarray = clip_session.run(["embedding"], {"image": image_np})[0]
+    return l2_normalize(raw_embedding)[0]
+
+
 @app.post("/cull/embed", response_model=CullEmbedResponse)
 async def cull_embed(body: CullEmbedRequest, request: Request):
     clip_session: ort.InferenceSession = request.app.state.clip_session
     started = time.monotonic()
 
     try:
-        raw = download_image_bytes(body.thumbnail_s3_key, bucket=body.s3_bucket)
+        raw = await run_io(download_image_bytes, body.thumbnail_s3_key, bucket=body.s3_bucket)
     except FileNotFoundError:
         raise HTTPException(status_code=404, detail=f"S3 key not found: {body.thumbnail_s3_key}")
 
-    img_rgb = bytes_to_rgb_array(raw)
-    pil_image = Image.fromarray(img_rgb)
-
-    image_np = _CLIP_PREPROCESS(pil_image).unsqueeze(0).numpy()
-    raw_embedding: np.ndarray = clip_session.run(["embedding"], {"image": image_np})[0][0]
-    norm = np.linalg.norm(raw_embedding)
-    features = raw_embedding / norm if norm > 0 else raw_embedding
+    features = await run_cpu(_clip_embed_bytes, raw, clip_session)
+    del raw
 
     embedding: list[float] = features.tolist()
     elapsed_ms = int((time.monotonic() - started) * 1000)
@@ -867,6 +818,34 @@ class ClusterBurstsResponse(BaseModel):
     processing_ms: int
 
 
+def _cluster_bursts(photos: list[BurstPhotoInput], similarity_threshold: float) -> list[BurstCluster]:
+    embeddings = l2_normalize(np.array([p.embedding for p in photos], dtype=np.float32))
+
+    # eps = cosine distance threshold; 0.85 similarity → 0.15 distance
+    eps = 1.0 - similarity_threshold
+    labels = DBSCAN(eps=eps, min_samples=2, metric="cosine").fit(embeddings).labels_
+
+    # Group photos by cluster label; label -1 = noise (unique photos)
+    label_to_indices: dict[int, list[int]] = {}
+    for i, label in enumerate(labels):
+        if label == -1:
+            continue
+        label_to_indices.setdefault(int(label), []).append(i)
+
+    burst_clusters: list[BurstCluster] = []
+    for label, indices in label_to_indices.items():
+        # Best photo = highest average cosine similarity to the others in the cluster
+        best_local_idx = most_central(embeddings[indices])
+        photo_ids = [photos[i].photo_id for i in indices]
+        burst_clusters.append(BurstCluster(
+            cluster_id=str(label),
+            photo_ids=photo_ids,
+            best_photo_id=photo_ids[best_local_idx],
+            size=len(photo_ids),
+        ))
+    return burst_clusters
+
+
 @app.post("/cull/cluster-bursts", response_model=ClusterBurstsResponse)
 async def cluster_bursts(body: ClusterBurstsRequest):
     started = time.monotonic()
@@ -883,39 +862,7 @@ async def cluster_bursts(body: ClusterBurstsRequest):
             processing_ms=elapsed_ms,
         )
 
-    embeddings = np.array([p.embedding for p in photos], dtype=np.float32)
-
-    # eps = cosine distance threshold; 0.85 similarity → 0.15 distance
-    eps = 1.0 - body.similarity_threshold
-    labels = DBSCAN(eps=eps, min_samples=2, metric="cosine").fit(embeddings).labels_
-
-    # Group photos by cluster label; label -1 = noise (unique photos)
-    label_to_indices: dict[int, list[int]] = {}
-    for i, label in enumerate(labels):
-        if label == -1:
-            continue
-        label_to_indices.setdefault(int(label), []).append(i)
-
-    burst_clusters: list[BurstCluster] = []
-    for label, indices in label_to_indices.items():
-        cluster_embeddings = embeddings[indices]
-        # Best photo = highest average cosine similarity to all others in cluster
-        # Embeddings are L2-normalised → dot product = cosine similarity
-        avg_sims = [
-            float(np.mean([np.dot(cluster_embeddings[j], cluster_embeddings[k])
-                           for k in range(len(indices)) if k != j]))
-            if len(indices) > 1 else 1.0
-            for j in range(len(indices))
-        ]
-        best_local_idx = int(np.argmax(avg_sims))
-        photo_ids = [photos[i].photo_id for i in indices]
-
-        burst_clusters.append(BurstCluster(
-            cluster_id=str(label),
-            photo_ids=photo_ids,
-            best_photo_id=photo_ids[best_local_idx],
-            size=len(photo_ids),
-        ))
+    burst_clusters = await run_cpu(_cluster_bursts, photos, body.similarity_threshold)
 
     total_clustered = sum(c.size for c in burst_clusters)
     total_unique = len(photos) - total_clustered
@@ -978,6 +925,38 @@ class AnalyzeBatchResponse(BaseModel):
     processing_ms: int
 
 
+def _score_mini_batch(
+    photo_ids: list[str],
+    images_bgr: list[np.ndarray],
+    face_app: FaceAnalysis,
+    clip_session: ort.InferenceSession,
+    nima_session: ort.InferenceSession | None,
+) -> list[BatchPhotoResult]:
+    """CLIP for the whole mini-batch in one ORT call, then per-image face scoring."""
+    # images are BGR; flip to RGB for the CLIP preprocessor
+    clip_inputs = np.stack([
+        clip_preprocess(Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB)))
+        for img in images_bgr
+    ])  # (N, 3, 224, 224)
+    clip_embeddings = l2_normalize(
+        clip_session.run(["embedding"], {"image": clip_inputs})[0]
+    )  # (N, 512)
+    del clip_inputs
+
+    out: list[BatchPhotoResult] = []
+    for j, (photo_id, img_bgr) in enumerate(zip(photo_ids, images_bgr)):
+        photo_started = time.monotonic()
+        scores = _score_photo(img_bgr, face_app, nima_session)
+        out.append(BatchPhotoResult(
+            photo_id=photo_id,
+            **scores,
+            clip_embedding=clip_embeddings[j].tolist(),
+            processing_ms=int((time.monotonic() - photo_started) * 1000),
+            error=None,
+        ))
+    return out
+
+
 @app.post("/cull/analyze-batch", response_model=AnalyzeBatchResponse)
 async def cull_analyze_batch(body: AnalyzeBatchRequest, request: Request):
     face_app: FaceAnalysis = request.app.state.face_app
@@ -1031,69 +1010,14 @@ async def cull_analyze_batch(body: AnalyzeBatchRequest, request: Request):
                     failed += 1
 
             if valid_images:
-                # CLIP batch inference — one ORT call for the whole mini-batch.
-                # valid_images are BGR; flip to RGB for the CLIP preprocessor.
-                clip_inputs = np.stack([
-                    _CLIP_PREPROCESS(
-                        Image.fromarray(cv2.cvtColor(img, cv2.COLOR_BGR2RGB))
-                    ).numpy()
-                    for img in valid_images
-                ])  # (N, 3, 224, 224)
-                raw_embeddings: np.ndarray = clip_session.run(
-                    ["embedding"], {"image": clip_inputs}
-                )[0]  # (N, 512)
-                norms = np.linalg.norm(raw_embeddings, axis=1, keepdims=True)
-                clip_embeddings = raw_embeddings / np.where(norms > 0, norms, 1.0)
-
-                # Per-image InsightFace + scoring (no batch API in InsightFace).
-                # Images are already BGR — no conversion needed.
-                for j, (photo_idx, img_bgr) in enumerate(zip(valid_indices, valid_images)):
-                    photo = mini_batch[photo_idx]
-                    photo_started = time.monotonic()
-
-                    sharpness = _compute_sharpness(img_bgr)
-                    faces = face_app.get(img_bgr)
-                    valid_faces = [f for f in faces if float(f.det_score) >= DET_SCORE_THRESHOLD]
-
-                    face_sharpness = sharpness
-                    if valid_faces:
-                        best_face = max(valid_faces, key=lambda f: float(f.det_score))
-                        h, w = img_bgr.shape[:2]
-                        bx1, by1, bx2, by2 = best_face.bbox
-                        pad = 10
-                        fx1 = max(0, int(bx1) - pad)
-                        fy1 = max(0, int(by1) - pad)
-                        fx2 = min(w, int(bx2) + pad)
-                        fy2 = min(h, int(by2) + pad)
-                        face_crop = img_bgr[fy1:fy2, fx1:fx2]
-                        if face_crop.size > 0:
-                            face_sharpness = _compute_sharpness(face_crop)
-
-                    if valid_faces:
-                        best_face = max(valid_faces, key=lambda f: float(f.det_score))
-                        blink = _estimate_blink(best_face, img_bgr)
-                    else:
-                        blink = {
-                            "blink_probability": 0.0,
-                            "left_eye": "no_face",
-                            "right_eye": "no_face",
-                        }
-
-                    results.append(BatchPhotoResult(
-                        photo_id=photo.photo_id,
-                        sharpness_score=sharpness,
-                        face_sharpness_score=face_sharpness,
-                        blink_probability=blink["blink_probability"],
-                        left_eye_status=blink["left_eye"],
-                        right_eye_status=blink["right_eye"],
-                        faces_detected=len(valid_faces),
-                        aesthetic_score=_compute_aesthetic_score(img_bgr, nima_session),
-                        clip_embedding=clip_embeddings[j].tolist(),
-                        processing_ms=int((time.monotonic() - photo_started) * 1000),
-                        error=None,
-                    ))
-
-                del clip_inputs, raw_embeddings, clip_embeddings
+                results.extend(await run_cpu(
+                    _score_mini_batch,
+                    [mini_batch[k].photo_id for k in valid_indices],
+                    valid_images,
+                    face_app,
+                    clip_session,
+                    nima_session,
+                ))
 
             # Explicit release after each mini-batch so GC can reclaim before
             # the next batch's downloads start.

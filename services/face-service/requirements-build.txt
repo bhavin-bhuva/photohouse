@@ -1,0 +1,6 @@
+# Build-time only (Docker builder stage): export CLIP / NIMA to INT8 ONNX.
+# Never installed in the runtime image; see Dockerfile and utils/model_optimizer.py.
+-r requirements.txt
+torch==2.1.0
+torchvision==0.16.0
+open-clip-torch==2.23.0

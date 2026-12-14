@@ -1,5 +1,7 @@
 import os
 import io
+import threading
+
 import boto3
 from botocore.config import Config
 from botocore.exceptions import ClientError
@@ -10,15 +12,29 @@ from botocore.exceptions import ClientError
 S3_CONFIG = Config(request_checksum_calculation="when_required", response_checksum_validation="when_required")
 
 
+_client = None
+_client_lock = threading.Lock()
+
+
 def get_s3_client():
-    return boto3.client(
-        "s3",
-        region_name=os.environ.get("S3_REGION", "auto"),
-        endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
-        config=S3_CONFIG,
-        aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
-    )
+    """
+    One shared client per process. Requests run in worker threads: a boto3
+    client is safe to share between threads, but creating clients concurrently
+    from the default session is not, so it is built once under a lock.
+    """
+    global _client
+    if _client is None:
+        with _client_lock:
+            if _client is None:
+                _client = boto3.session.Session().client(
+                    "s3",
+                    region_name=os.environ.get("S3_REGION", "auto"),
+                    endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+                    config=S3_CONFIG,
+                    aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+                    aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
+                )
+    return _client
 
 
 def download_image_bytes(s3_key: str, bucket: str | None = None) -> bytes:
