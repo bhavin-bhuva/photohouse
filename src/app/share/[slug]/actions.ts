@@ -96,7 +96,7 @@ export async function submitPhotoSelectionAction(
   // 3. Verify every photoId belongs to this event
   const photoIds = photos.map((p) => p.photoId);
   const validPhotos = await db.photo.findMany({
-    where: { id: { in: photoIds }, eventId: link.eventId },
+    where: { id: { in: photoIds }, eventId: link.eventId, status: "READY" },
     select: { id: true },
   });
   if (validPhotos.length !== photoIds.length) return { error: "One or more photos are invalid." };
@@ -214,6 +214,7 @@ export async function getPhotoDownloadUrl(
   const photo = await db.photo.findFirst({
     where: {
       id: photoId,
+      status: "READY",
       event: { sharedLinks: { some: { slug } } },
     },
     select: { s3Key: true, filename: true },

@@ -65,7 +65,7 @@ export default async function DashboardPage({
         events: {
           orderBy: { date: "desc" },
           include: {
-            _count: { select: { photos: true } },
+            _count: { select: { photos: { where: { status: "READY" } } } },
             // eslint-disable-next-line @typescript-eslint/no-explicit-any
             sharedLinks: { select: { accessType: true, expiresAt: true } as any },
             photoGroups: {

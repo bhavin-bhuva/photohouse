@@ -89,6 +89,7 @@ src/
     api/preview/[linkId]/           # Photographer-authenticated: sets share cookie, redirects to gallery
     api/qr/                         # Photographer-only QR code data URL
     api/cron/cleanup-face-sessions/ # Deletes expired FaceSearchSessions + selfies (CRON_SECRET)
+    api/cron/cleanup-stale-uploads/ # Deletes UPLOADING photos older than 24 h + aborts their multipart uploads (CRON_SECRET)
     api/stripe/webhook/             # Stripe webhook (secret from StripeWebhookConfig, encrypted)
     api/ping/                       # Health/connectivity ping (used by upload network monitor)
   components/
@@ -134,6 +135,7 @@ src/
 - Browser uploads directly to S3 via presigned URLs (single PUT or multipart for large files) — bucket CORS must allow it
 - Client pipeline: `UploadManager` (singleton via `getUploadManager()`) drives an IndexedDB-backed queue (`uploadQueue.ts`), retries with backoff (`retryEngine.ts`), adapts concurrency to measured speed, and pauses/resumes on offline/online (`networkMonitor.ts`)
 - UI notifications are decoupled: the manager dispatches `photohouse:toast` CustomEvents on `window`
+- Multipart uploads create the `Photo` row at start (`status: UPLOADING`) and mark it `READY` on completion. **Every read that shows, counts or serves photos must filter `status: "READY"`**; the storage limit counts READY plus UPLOADING younger than `STALE_UPLOAD_MS` (24 h); older ones are removed by `cleanup-stale-uploads`
 - After upload, `savePhotoRecord` (server action) creates the thumbnail, extracts EXIF, increments `storageUsedBytes`, and fires culling (if `cullingEnabled && autoCullOnUpload`)
 
 **Photo delivery flow**

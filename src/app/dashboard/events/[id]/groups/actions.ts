@@ -133,7 +133,7 @@ export async function deleteGroup(
 
   // Recount the target group after reassignment
   if (reassignToGroupId) {
-    const count = await db.photo.count({ where: { groupId: reassignToGroupId } });
+    const count = await db.photo.count({ where: { groupId: reassignToGroupId, status: "READY" } });
     await db.photoGroup.update({
       where: { id: reassignToGroupId },
       data: { photoCount: count },
@@ -291,7 +291,7 @@ export async function recalculateGroupPhotoCounts(
   const counts = await Promise.all(
     groups.map(async ({ id }) => ({
       id,
-      count: await db.photo.count({ where: { groupId: id } }),
+      count: await db.photo.count({ where: { groupId: id, status: "READY" } }),
     }))
   );
 

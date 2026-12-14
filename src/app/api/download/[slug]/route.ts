@@ -87,6 +87,7 @@ export async function GET(
   const photos = await db.photo.findMany({
     where: {
       eventId: event.id,
+      status: "READY",
       ...(groupId ? { groupId } : {}),
     },
     orderBy: { createdAt: "desc" },

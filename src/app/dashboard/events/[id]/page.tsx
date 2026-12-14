@@ -44,19 +44,19 @@ export default async function EventPage({
     await Promise.all([
       db.event.findUnique({
         where: { id },
-        include: { _count: { select: { photos: true, sharedLinks: true } } },
+        include: { _count: { select: { photos: { where: { status: "READY" } }, sharedLinks: true } } },
       }),
       db.photoSelection.count({
         where: { status: "PENDING", sharedLink: { eventId: id } },
       }),
       db.photo.findMany({
-        where: { eventId: id },
+        where: { eventId: id, status: "READY" },
         orderBy: { createdAt: "desc" },
         take: PAGE_SIZE,
         ...(cursor ? { skip: 1, cursor: { id: cursor } } : {}),
       }),
       db.photo.aggregate({
-        where: { eventId: id },
+        where: { eventId: id, status: "READY" },
         _sum: { size: true },
       }),
       db.photoGroup.findMany({
@@ -64,7 +64,7 @@ export default async function EventPage({
         orderBy: { sortOrder: "asc" },
         select: { id: true, name: true, color: true, isVisible: true, photoCount: true },
       }),
-      db.photo.count({ where: { eventId: id, groupId: null } }),
+      db.photo.count({ where: { eventId: id, groupId: null, status: "READY" } }),
       // People tab — always fetch so tab switch is instant
       db.faceCluster.findMany({
         where: { eventId: id },
@@ -134,7 +134,7 @@ export default async function EventPage({
   if (activeTab === "culling") {
     const [rawPhotos, cullingJob, rawBursts] = await Promise.all([
       db.photo.findMany({
-        where: { eventId: id },
+        where: { eventId: id, status: "READY" },
         orderBy: { createdAt: "desc" },
         select: {
           id: true,
