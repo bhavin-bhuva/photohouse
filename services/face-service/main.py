@@ -31,7 +31,7 @@ from utils.image import (
     resize_for_detection,
     rgb_to_bgr,
 )
-from utils.s3 import download_image_bytes, upload_image_bytes
+from utils.s3 import S3_CONFIG, download_image_bytes, upload_image_bytes
 
 # Cached process handle for memory monitoring (avoids per-request pid lookup)
 _process = psutil.Process()
@@ -165,7 +165,10 @@ async def _run_single_inference(
     started = time.monotonic()
 
     async with aioboto3_session.client(
-        "s3", region_name=os.environ.get("AWS_REGION")
+        "s3",
+        region_name=os.environ.get("AWS_REGION", "auto"),
+        endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+        config=S3_CONFIG,
     ) as s3_client:
         img_bgr, err = await _download_image_async(thumbnail_s3_key, s3_bucket, s3_client)
 
@@ -985,7 +988,10 @@ async def cull_analyze_batch(body: AnalyzeBatchRequest, request: Request):
     failed = 0
 
     async with aioboto3_session.client(
-        "s3", region_name=os.environ.get("AWS_REGION")
+        "s3",
+        region_name=os.environ.get("AWS_REGION", "auto"),
+        endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+        config=S3_CONFIG,
     ) as s3_client:
         for i in range(0, len(body.photos), body.batch_size):
             mini_batch = body.photos[i : i + body.batch_size]

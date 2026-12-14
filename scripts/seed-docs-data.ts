@@ -12,7 +12,8 @@ dotenv.config({ path: ".env.local" });
 
 import { PrismaClient } from "../src/generated/prisma/client";
 import { PrismaPg } from "@prisma/adapter-pg";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { createS3Client } from "../src/lib/storage-client";
 import bcrypt from "bcryptjs";
 import sharp from "sharp";
 import { randomBytes } from "crypto";
@@ -20,13 +21,7 @@ import { randomBytes } from "crypto";
 const adapter = new PrismaPg({ connectionString: process.env.DATABASE_URL! });
 const db = new PrismaClient({ adapter });
 
-const s3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId:     process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
 

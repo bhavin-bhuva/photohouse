@@ -6,21 +6,16 @@ import { cookies, headers } from "next/headers";
 import { signShareToken, verifyShareToken } from "@/lib/share-token";
 import { getPresignedDownloadUrl } from "@/lib/s3";
 import { sendNewSelectionEmail } from "@/lib/ses";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { searchFaceInEvent } from "@/lib/faceService";
 import { randomUUID } from "crypto";
 import { bufferToEmbedding } from "@/lib/embedding";
+import { createS3Client } from "@/lib/storage-client";
 
 // ─── Face search S3 client ────────────────────────────────────────────────────
 
-const faceS3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const faceS3 = createS3Client();
 const SELFIE_BUCKET = process.env.AWS_S3_BUCKET_NAME!;
 
 // ─── PIN rate limiter ─────────────────────────────────────────────────────────

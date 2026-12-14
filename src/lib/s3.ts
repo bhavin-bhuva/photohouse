@@ -1,7 +1,6 @@
 "use server";
 
 import {
-  S3Client,
   PutObjectCommand,
   DeleteObjectCommand,
   DeleteObjectsCommand,
@@ -11,14 +10,9 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getServerSession } from "next-auth";
 import { authOptions } from "./auth";
 import { checkStorageLimit } from "./storage";
+import { createS3Client } from "@/lib/storage-client";
 
-const s3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 export type PresignedUrlResult =
   | { url: string; key: string }

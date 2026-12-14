@@ -5,6 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { deleteS3Object, deleteS3Objects } from "@/lib/s3";
+import { previewKeyFor } from "@/lib/storage-keys";
 import { checkStorageLimit } from "@/lib/storage";
 import { getCloudfrontPreviewUrl, getCloudfrontSignedUrl } from "@/lib/cloudfront";
 import { createThumbnail } from "@/lib/thumbnail";
@@ -158,6 +159,7 @@ export async function deletePhotoAction(
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const thumbKey = (photo as any).thumbS3Key as string | null;
   if (thumbKey) await deleteS3Object(thumbKey).catch(() => undefined);
+  await deleteS3Object(previewKeyFor(photo.s3Key)).catch(() => undefined);
 
   await db.$transaction([
     db.photo.delete({ where: { id: photoId } }),
@@ -195,6 +197,7 @@ export async function bulkDeletePhotosAction(
   const keys: string[] = photos.flatMap((p) => [
     p.s3Key,
     ...(p.thumbS3Key ? [p.thumbS3Key] : []),
+    previewKeyFor(p.s3Key),
   ]);
   if (keys.length > 0) await deleteS3Objects(keys).catch(() => undefined);
 

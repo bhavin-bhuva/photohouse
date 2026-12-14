@@ -1,13 +1,21 @@
 import os
 import io
 import boto3
+from botocore.config import Config
 from botocore.exceptions import ClientError
+
+
+# Only send checksums when the API requires them (newer botocore adds them by
+# default, which S3-compatible stores such as R2 may reject).
+S3_CONFIG = Config(request_checksum_calculation="when_required", response_checksum_validation="when_required")
 
 
 def get_s3_client():
     return boto3.client(
         "s3",
-        region_name=os.environ["AWS_REGION"],
+        region_name=os.environ.get("AWS_REGION", "auto"),
+        endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+        config=S3_CONFIG,
         aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
         aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
     )

@@ -1,7 +1,6 @@
 "use server";
 
 import {
-  S3Client,
   CreateMultipartUploadCommand,
   UploadPartCommand,
   CompleteMultipartUploadCommand,
@@ -15,16 +14,11 @@ import { checkStorageLimit, incrementStorage } from "@/lib/storage";
 import { createThumbnail } from "@/lib/thumbnail";
 import { parseExifBuffer } from "@/lib/exif";
 import { processSinglePhotoFaces } from "@/lib/faceIndexing";
+import { createS3Client } from "@/lib/storage-client";
 
 // ─── S3 client ────────────────────────────────────────────────────────────────
 
-const s3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
 

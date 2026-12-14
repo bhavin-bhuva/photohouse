@@ -157,10 +157,16 @@ export async function getSesConfig(): Promise<SesConfig> {
     SETTING_KEYS.SES_AWS_KEY_ID,
     SETTING_KEYS.SES_AWS_SECRET,
   ]);
+  // The AWS_* env vars are the *storage* credentials. With an S3-compatible store
+  // (S3_ENDPOINT set, e.g. Cloudflare R2) they are not AWS keys, so SES must not
+  // fall back to them: email is then configured only via admin settings or SES_* env.
+  const awsEnv = process.env.S3_ENDPOINT
+    ? { region: "", key: "", secret: "" }
+    : { region: process.env.AWS_REGION ?? "", key: process.env.AWS_ACCESS_KEY_ID ?? "", secret: process.env.AWS_SECRET_ACCESS_KEY ?? "" };
   return {
-    region:          s[SETTING_KEYS.SES_AWS_REGION]  || process.env.AWS_REGION          || "",
-    accessKeyId:     s[SETTING_KEYS.SES_AWS_KEY_ID]  || process.env.AWS_ACCESS_KEY_ID   || "",
-    secretAccessKey: s[SETTING_KEYS.SES_AWS_SECRET]  || process.env.AWS_SECRET_ACCESS_KEY || "",
+    region:          s[SETTING_KEYS.SES_AWS_REGION]  || process.env.SES_REGION            || awsEnv.region,
+    accessKeyId:     s[SETTING_KEYS.SES_AWS_KEY_ID]  || process.env.SES_ACCESS_KEY_ID     || awsEnv.key,
+    secretAccessKey: s[SETTING_KEYS.SES_AWS_SECRET]  || process.env.SES_SECRET_ACCESS_KEY || awsEnv.secret,
     fromEmail:       s[SETTING_KEYS.SES_FROM_EMAIL]  || process.env.SES_FROM_EMAIL       || "",
   };
 }

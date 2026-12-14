@@ -4,6 +4,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteS3Objects } from "@/lib/s3";
+import { previewKeyFor } from "@/lib/storage-keys";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 
@@ -353,6 +354,7 @@ export async function deleteEventAction(
   const s3Keys = photos.flatMap((p) => [
     p.s3Key,
     ...(p.thumbS3Key ? [p.thumbS3Key] : []),
+    previewKeyFor(p.s3Key),
   ]);
 
   // Best-effort S3 cleanup
