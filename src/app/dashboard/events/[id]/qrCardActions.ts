@@ -3,19 +3,14 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { S3Client, PutObjectCommand } from "@aws-sdk/client-s3";
+import { PutObjectCommand } from "@aws-sdk/client-s3";
 import { generateQRCode } from "@/lib/qrGenerator";
 import { generateQRCard, generateA4Sheet } from "@/lib/qrCardGenerator";
+import { createS3Client } from "@/lib/storage-client";
 
 // Lazy-initialized to avoid module-level AWS SDK side effects during SSR prerender
 function getS3() {
-  return new S3Client({
-    region: process.env.AWS_REGION!,
-    credentials: {
-      accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-      secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-    },
-  });
+  return createS3Client();
 }
 
 async function fetchLinkCardData(sharedLinkId: string, userId: string) {

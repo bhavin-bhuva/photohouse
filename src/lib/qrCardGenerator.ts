@@ -1,15 +1,10 @@
 import sharp from "sharp";
-import { S3Client, GetObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand } from "@aws-sdk/client-s3";
 import type { Readable } from "stream";
 import { generateQRCode } from "./qrGenerator";
+import { createS3Client } from "@/lib/storage-client";
 
-const s3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 // Business card at 300dpi: 85mm × 54mm
 const CARD_W = 1004;

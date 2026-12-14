@@ -1,14 +1,9 @@
 import sharp from "sharp";
-import { S3Client, GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
+import { createS3Client } from "@/lib/storage-client";
 
 // Standalone S3 client — not imported from s3.ts which is "use server"
-const s3 = new S3Client({
-  region: process.env.AWS_REGION!,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 /**
  * Derives the thumbnail S3 key from the original key.

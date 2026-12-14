@@ -10,10 +10,10 @@ import dotenv from "dotenv";
 dotenv.config({ path: ".env.local" });
 
 import {
-  S3Client,
   PutBucketCorsCommand,
   GetBucketCorsCommand,
 } from "@aws-sdk/client-s3";
+import { createS3Client } from "../src/lib/storage-client";
 
 const bucket = process.env.AWS_S3_BUCKET_NAME;
 const region = process.env.AWS_REGION;
@@ -23,20 +23,19 @@ if (!bucket || !region) {
   process.exit(1);
 }
 
-const s3 = new S3Client({
-  region,
-  credentials: {
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID!,
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY!,
-  },
-});
+const s3 = createS3Client();
 
 const corsConfig = {
   CORSRules: [
     {
       // Allow direct browser uploads from any origin in dev; restrict in prod
       // by replacing "*" with your production domain.
-      AllowedOrigins: ["http://localhost:3000", "http://localhost:3001", "*"],
+      AllowedOrigins: [
+        "http://localhost:3000",
+        "http://localhost:3001",
+        ...(process.env.NEXTAUTH_URL ? [new URL(process.env.NEXTAUTH_URL).origin] : []),
+        "*",
+      ],
       AllowedMethods: ["PUT", "GET", "HEAD"],
       AllowedHeaders: ["*"],
       ExposeHeaders: ["ETag"],

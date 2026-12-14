@@ -1,6 +1,7 @@
 import { getSignedUrl } from "@aws-sdk/cloudfront-signer";
 import fs from "fs";
 import { getCachedUrl, setCachedUrl } from "@/lib/urlCache";
+import { presignGetUrlSync } from "@/lib/storage-client";
 
 /** How long a signed URL is kept in the server-side cache (10 minutes).
  *  CloudFront URLs expire after 1 hour, so the 50-minute safety margin
@@ -60,7 +61,8 @@ function getPrivateKey(): string | null {
 
 /**
  * Generates a CloudFront signed URL for a given S3 key.
- * Returns null when CloudFront is not fully configured.
+ * Falls back to a presigned bucket URL when CloudFront is not configured;
+ * returns null only when neither is configured.
  * Signed URLs expire in 1 hour.
  *
  * The RSA signing is CPU-bound and synchronous inside the AWS SDK.
@@ -77,7 +79,16 @@ function buildSignedUrl(s3Key: string, queryParams?: Record<string, string | num
   const keyPairId = process.env.CLOUDFRONT_KEY_PAIR_ID;
   const privateKey = getPrivateKey();
 
-  if (!domain || !keyPairId || !privateKey) return null;
+  // No CloudFront (e.g. Cloudflare R2 or another S3-compatible store): fall back to a
+  // presigned GET URL from the bucket itself, same 1 h expiry. Resize hints are
+  // ignored here (they need the CloudFront image-transform function).
+  if (!domain || !keyPairId || !privateKey) {
+    const cached = getCachedUrl(s3Key);
+    if (cached) return cached;
+    const presigned = presignGetUrlSync(s3Key, 60 * 60);
+    if (presigned) setCachedUrl(s3Key, presigned, URL_CACHE_TTL_MS);
+    return presigned;
+  }
 
   const qs = queryParams
     ? "?" + Object.entries(queryParams).map(([k, v]) => `${k}=${v}`).join("&")
