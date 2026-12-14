@@ -90,7 +90,7 @@ async function buildLogoWatermark(
 ): Promise<sharp.OverlayOptions> {
   const { Body } = await s3.send(
     new GetObjectCommand({
-      Bucket: process.env.AWS_S3_BUCKET_NAME!,
+      Bucket: process.env.S3_BUCKET!,
       Key: logoKey,
     })
   );

@@ -166,8 +166,10 @@ async def _run_single_inference(
 
     async with aioboto3_session.client(
         "s3",
-        region_name=os.environ.get("AWS_REGION", "auto"),
+        region_name=os.environ.get("S3_REGION", "auto"),
         endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+        aws_access_key_id=os.environ.get("S3_ACCESS_KEY_ID"),
+        aws_secret_access_key=os.environ.get("S3_SECRET_ACCESS_KEY"),
         config=S3_CONFIG,
     ) as s3_client:
         img_bgr, err = await _download_image_async(thumbnail_s3_key, s3_bucket, s3_client)
@@ -989,8 +991,10 @@ async def cull_analyze_batch(body: AnalyzeBatchRequest, request: Request):
 
     async with aioboto3_session.client(
         "s3",
-        region_name=os.environ.get("AWS_REGION", "auto"),
+        region_name=os.environ.get("S3_REGION", "auto"),
         endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
+        aws_access_key_id=os.environ.get("S3_ACCESS_KEY_ID"),
+        aws_secret_access_key=os.environ.get("S3_SECRET_ACCESS_KEY"),
         config=S3_CONFIG,
     ) as s3_client:
         for i in range(0, len(body.photos), body.batch_size):

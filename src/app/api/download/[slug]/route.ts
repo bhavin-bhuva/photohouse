@@ -70,7 +70,7 @@ export async function GET(
   }
 
   const { event } = link;
-  const bucket = process.env.AWS_S3_BUCKET_NAME!;
+  const bucket = process.env.S3_BUCKET!;
 
   // ── Resolve group name when filtering by group ───────────────────────────
   let groupName: string | null = null;

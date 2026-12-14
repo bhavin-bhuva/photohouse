@@ -4,7 +4,7 @@ import { embeddingToBuffer } from "@/lib/embedding";
 import { analyzeBatch, type BatchAnalysisResult } from "@/lib/cullClient";
 import type { CullingFeature } from "@/lib/storage";
 
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

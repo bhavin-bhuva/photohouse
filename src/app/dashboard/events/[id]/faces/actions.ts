@@ -9,7 +9,7 @@ import { embeddingToBuffer } from "@/lib/embedding";
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const BATCH_SIZE = 10;
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 
 // ─── Auth helper ──────────────────────────────────────────────────────────────
 

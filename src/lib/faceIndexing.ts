@@ -3,7 +3,7 @@ import { indexPhotoFaces, clusterEventFaces } from "@/lib/faceService";
 import { embeddingToBuffer } from "@/lib/embedding";
 
 const CLUSTERING_DEBOUNCE_MS = 60_000;
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 
 // ─── Shared face-record create helper ─────────────────────────────────────────
 

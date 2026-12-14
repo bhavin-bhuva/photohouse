@@ -165,7 +165,7 @@ export async function generateQRCard(params: QRCardParams): Promise<Buffer> {
     try {
       const { Body } = await s3.send(
         new GetObjectCommand({
-          Bucket: process.env.AWS_S3_BUCKET_NAME!,
+          Bucket: process.env.S3_BUCKET!,
           Key: studioLogoS3Key,
         })
       );

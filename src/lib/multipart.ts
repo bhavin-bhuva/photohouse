@@ -20,7 +20,7 @@ import { createS3Client } from "@/lib/storage-client";
 
 const s3 = createS3Client();
 
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 

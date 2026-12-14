@@ -33,7 +33,7 @@ export async function getPresignedUploadUrl(
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
 
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
   const { allowed, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
@@ -71,7 +71,7 @@ export async function getPresignedCoverUploadUrl(
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
 
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
   const { allowed, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
@@ -102,7 +102,7 @@ export async function getPresignedDownloadUrl(
   key: string,
   filename: string
 ): Promise<string> {
-  const bucket = process.env.AWS_S3_BUCKET_NAME!;
+  const bucket = process.env.S3_BUCKET!;
   const command = new GetObjectCommand({
     Bucket: bucket,
     Key: key,
@@ -123,7 +123,7 @@ export async function getPresignedLogoUploadUrl(
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
 
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
   const safeName = filename
@@ -144,7 +144,7 @@ export async function getPresignedLogoUploadUrl(
 }
 
 export async function deleteS3Object(key: string): Promise<{ error?: string }> {
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
   try {
@@ -160,7 +160,7 @@ export async function deleteS3Object(key: string): Promise<{ error?: string }> {
  * Best-effort — logs errors but never throws.
  */
 export async function deleteS3Objects(keys: string[]): Promise<{ deleted: number; errors: number }> {
-  const bucket = process.env.AWS_S3_BUCKET_NAME;
+  const bucket = process.env.S3_BUCKET;
   if (!bucket || keys.length === 0) return { deleted: 0, errors: 0 };
 
   const BATCH = 1000;

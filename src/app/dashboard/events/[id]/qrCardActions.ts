@@ -57,7 +57,7 @@ function buildCardParams(
 async function uploadToS3(key: string, buf: Buffer) {
   await getS3().send(
     new PutObjectCommand({
-      Bucket: process.env.AWS_S3_BUCKET_NAME!,
+      Bucket: process.env.S3_BUCKET!,
       Key: key,
       Body: buf,
       ContentType: "image/png",

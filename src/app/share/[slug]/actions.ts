@@ -16,7 +16,7 @@ import { createS3Client } from "@/lib/storage-client";
 // ─── Face search S3 client ────────────────────────────────────────────────────
 
 const faceS3 = createS3Client();
-const SELFIE_BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const SELFIE_BUCKET = process.env.S3_BUCKET!;
 
 // ─── PIN rate limiter ─────────────────────────────────────────────────────────
 // In-memory, process-scoped. Single-instance deployment is fine; a cache miss

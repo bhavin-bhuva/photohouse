@@ -86,7 +86,7 @@ export async function GET(
   // ── Fetch photo from S3 ────────────────────────────────────────────────────
   const { Body } = await s3.send(
     new GetObjectCommand({
-      Bucket: process.env.AWS_S3_BUCKET_NAME!,
+      Bucket: process.env.S3_BUCKET!,
       Key: photo.s3Key,
     })
   );

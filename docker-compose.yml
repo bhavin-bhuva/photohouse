@@ -46,7 +46,6 @@ services:
       DATABASE_URL: postgresql://postgres:postgres@db:5432/photo_share
       NEXTAUTH_URL: http://localhost:3000
       NODE_ENV: development
-      CLOUDFRONT_PRIVATE_KEY_PATH: /app/private_key.pem
       FACE_SERVICE_URL: http://face-service:8000
       CRON_SECRET: ${CRON_SECRET:-dev-cron-secret}
     volumes:

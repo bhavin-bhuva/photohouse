@@ -45,3 +45,6 @@ next-env.d.ts
 # claude (personal settings only — agents, skills and workflow are shared)
 .claude/settings.local.json
 
+
+# env template (no secrets)
+!.env.example

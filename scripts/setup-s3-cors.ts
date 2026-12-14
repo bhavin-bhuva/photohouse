@@ -15,11 +15,11 @@ import {
 } from "@aws-sdk/client-s3";
 import { createS3Client } from "../src/lib/storage-client";
 
-const bucket = process.env.AWS_S3_BUCKET_NAME;
-const region = process.env.AWS_REGION;
+const bucket = process.env.S3_BUCKET;
+const region = process.env.S3_REGION;
 
 if (!bucket || !region) {
-  console.error("❌  AWS_S3_BUCKET_NAME and AWS_REGION must be set in .env.local");
+  console.error("❌  S3_BUCKET and S3_REGION must be set in .env.local (Cloudflare R2: S3_REGION=auto)");
   process.exit(1);
 }
 

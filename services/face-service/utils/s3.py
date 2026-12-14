@@ -13,18 +13,18 @@ S3_CONFIG = Config(request_checksum_calculation="when_required", response_checks
 def get_s3_client():
     return boto3.client(
         "s3",
-        region_name=os.environ.get("AWS_REGION", "auto"),
+        region_name=os.environ.get("S3_REGION", "auto"),
         endpoint_url=os.environ.get("S3_ENDPOINT") or None,  # e.g. Cloudflare R2
         config=S3_CONFIG,
-        aws_access_key_id=os.environ["AWS_ACCESS_KEY_ID"],
-        aws_secret_access_key=os.environ["AWS_SECRET_ACCESS_KEY"],
+        aws_access_key_id=os.environ["S3_ACCESS_KEY_ID"],
+        aws_secret_access_key=os.environ["S3_SECRET_ACCESS_KEY"],
     )
 
 
 def download_image_bytes(s3_key: str, bucket: str | None = None) -> bytes:
     """Download an image from S3 and return its raw bytes."""
     client = get_s3_client()
-    bucket = bucket or os.environ["AWS_S3_BUCKET_NAME"]
+    bucket = bucket or os.environ["S3_BUCKET"]
     try:
         response = client.get_object(Bucket=bucket, Key=s3_key)
         return response["Body"].read()
@@ -43,7 +43,7 @@ def upload_image_bytes(
 ) -> None:
     """Upload raw bytes to S3 without writing to disk."""
     client = get_s3_client()
-    bucket = bucket or os.environ["AWS_S3_BUCKET_NAME"]
+    bucket = bucket or os.environ["S3_BUCKET"]
     client.put_object(
         Bucket=bucket,
         Key=s3_key,
