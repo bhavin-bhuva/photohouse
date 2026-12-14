@@ -65,7 +65,8 @@ export default async function SharePage({
       include: {
         event: {
           include: {
-            photos: { orderBy: { createdAt: "desc" } },
+            // Only finished uploads: in-progress/failed ones have no file yet.
+            photos: { where: { status: "READY" }, orderBy: { createdAt: "desc" } },
             photoGroups: {
               where: { photoCount: { gt: 0 } },
               orderBy: { sortOrder: "asc" },

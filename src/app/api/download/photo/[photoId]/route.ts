@@ -39,6 +39,7 @@ export async function GET(
   const photo = await db.photo.findFirst({
     where: {
       id: photoId,
+      status: "READY",
       event: { sharedLinks: { some: { slug } } },
     },
     select: {
