@@ -23,7 +23,7 @@ const db = new PrismaClient({ adapter });
 
 const s3 = createS3Client();
 
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 
 const COLORS = [
   "#667eea", "#f093fb", "#4facfe",

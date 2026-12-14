@@ -22,7 +22,7 @@ const db = new PrismaClient({ adapter });
 
 const s3 = createS3Client();
 
-const BUCKET = process.env.AWS_S3_BUCKET_NAME!;
+const BUCKET = process.env.S3_BUCKET!;
 const CONCURRENCY = 5;
 
 async function fetchBuffer(s3Key: string): Promise<Buffer> {

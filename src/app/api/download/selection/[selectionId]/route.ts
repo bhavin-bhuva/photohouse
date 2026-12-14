@@ -74,7 +74,7 @@ export async function GET(
     return NextResponse.json({ error: "Forbidden" }, { status: 403 });
   }
 
-  const bucket = process.env.AWS_S3_BUCKET_NAME!;
+  const bucket = process.env.S3_BUCKET!;
   const plan = event.user.subscription?.planTier ?? "FREE";
   const applyWm = plan !== "FREE";
   const sp = event.user.studioProfile;

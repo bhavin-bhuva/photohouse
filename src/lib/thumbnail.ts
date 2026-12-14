@@ -23,7 +23,7 @@ export interface ThumbnailResult {
  * Throws on any error — callers should handle failures as best-effort.
  */
 export async function createThumbnail(s3Key: string): Promise<ThumbnailResult> {
-  const bucket = process.env.AWS_S3_BUCKET_NAME!;
+  const bucket = process.env.S3_BUCKET!;
 
   const { Body } = await s3.send(new GetObjectCommand({ Bucket: bucket, Key: s3Key }));
 

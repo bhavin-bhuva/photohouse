@@ -52,7 +52,7 @@ name; commit, push and open PRs only when asked; no force-push or history rewrit
 - **Next.js 16** App Router (`output: "standalone"`, server actions body limit 50 MB), React 19, TypeScript (strict), Tailwind CSS v4
 - **PostgreSQL** via **Prisma 7** with `@prisma/adapter-pg` (AWS RDS in prod, `postgres:16` in docker-compose). Generated client lives at `src/generated/prisma` (import from `@/generated/prisma/client`); config in `prisma.config.ts` (loads `.env.local`)
 - **NextAuth v4** — credentials provider, JWT sessions, roles `PHOTOGRAPHER` | `SUPER_ADMIN`. Config in `src/lib/auth.ts`, types extended in `src/types/next-auth.d.ts`
-- **S3-compatible object storage** (private bucket: AWS S3 or Cloudflare R2 via `S3_ENDPOINT`; every client comes from `createS3Client()` in `src/lib/storage-client.ts`) + optional **CloudFront CDN** for photo delivery; **SES** for email (`src/lib/ses.ts`, templates in `src/emails/` via react-email; skipped when not configured)
+- **S3-compatible object storage** (private bucket, `S3_*` env: Cloudflare R2 in production, or AWS S3; every client comes from `createS3Client()` in `src/lib/storage-client.ts`) + optional **CloudFront CDN** (not used now: photos are served by presigned bucket links); **SES** for email (`src/lib/ses.ts`, templates in `src/emails/` via react-email; skipped when not configured)
 - **Stripe** — checkout + billing portal. Webhook handler at `src/app/api/stripe/webhook/route.ts`
 - **sharp** — thumbnails (`src/lib/thumbnail.ts`), EXIF (`src/lib/exif.ts`), watermarking (`src/lib/watermark.ts`), QR cards
 - **Python face service** (`services/face-service`, FastAPI + InsightFace + open-clip) — face indexing/search/clustering and photo culling. Auth via `X-API-Key: FACE_SERVICE_API_KEY`
@@ -139,7 +139,7 @@ src/
 **Photo delivery flow**
 - All photos served via CloudFront signed URLs (1 h expiry, cached 10 min in-process); when CloudFront is not configured, `src/lib/cloudfront.ts` falls back to presigned bucket GET URLs (`presignGetUrlSync()`, same expiry). Preview calls then use the derived JPEGs made at upload (`createThumbnail`: 800 px `thumbKeyFor`, 1920 px `previewKeyFor` in `src/lib/storage-keys.ts`), never the original
 - The s3Key is never passed to client components — server generates signed URLs and passes those
-- CloudFront private key: `CLOUDFRONT_PRIVATE_KEY_PATH` (file) or `CLOUDFRONT_PRIVATE_KEY` (escaped PEM or base64)
+- CloudFront (optional) private key: `CLOUDFRONT_PRIVATE_KEY_PATH` (file) or `CLOUDFRONT_PRIVATE_KEY` (escaped PEM or base64)
 - All downloads route through server endpoints (never direct S3/CloudFront URLs):
   - Single photo: `GET /api/download/photo/[photoId]?slug={slug}`
   - Full ZIP: `GET /api/download/[slug]` (PRO/STUDIO only, and the link must have `downloadsEnabled` + `zipDownloadEnabled`)
@@ -221,27 +221,33 @@ src/
 
 ### Environment variables required
 
+Template with every variable: `.env.example` (copy to `.env.local`). Storage is S3-compatible and uses its own
+`S3_*` variables (Cloudflare R2 in production); `AWS_*` are only a fallback for SES email.
+
 ```
 DATABASE_URL
 NEXTAUTH_SECRET            # also signs share-page tokens
 NEXTAUTH_URL
-AWS_REGION                 # "auto" for Cloudflare R2
-S3_ENDPOINT                # optional: S3-compatible endpoint, e.g. https://<account>.r2.cloudflarestorage.com
-S3_FORCE_PATH_STYLE        # optional: "true" for path-style URLs
-AWS_ACCESS_KEY_ID
-AWS_SECRET_ACCESS_KEY
-AWS_S3_BUCKET_NAME
-CLOUDFRONT_DOMAIN          # optional (with the two below); unset = presigned bucket URLs
-CLOUDFRONT_KEY_PAIR_ID
-CLOUDFRONT_PRIVATE_KEY     # or CLOUDFRONT_PRIVATE_KEY_PATH (docker-compose uses /app/private_key.pem)
+S3_ENDPOINT                # Cloudflare R2: https://<account-id>.r2.cloudflarestorage.com (unset = AWS S3)
+S3_REGION                  # "auto" for R2
+S3_FORCE_PATH_STYLE        # "true" for R2
+S3_ACCESS_KEY_ID
+S3_SECRET_ACCESS_KEY
+S3_BUCKET
 STRIPE_SECRET_KEY
 STRIPE_WEBHOOK_SECRET      # fallback; normally stored encrypted in StripeWebhookConfig
-ENCRYPTION_KEY             # encrypts secrets stored in the DB
+ENCRYPTION_KEY             # 64 hex chars; encrypts secrets stored in the DB
 FACE_SERVICE_URL           # http://face-service:8000 in docker-compose
 FACE_SERVICE_API_KEY       # shared with services/face-service
 CRON_SECRET                # protects /api/cron/*
-SES_FROM_EMAIL             # fallback; SES settings normally come from PlatformSettings
-SES_REGION / SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY  # optional env fallback; AWS_* are used for SES only when S3_ENDPOINT is unset
+```
+
+Optional:
+```
+CLOUDFRONT_DOMAIN / CLOUDFRONT_KEY_PAIR_ID / CLOUDFRONT_PRIVATE_KEY (or _PATH)
+                           # CDN; unset (current setup) = presigned bucket links, previews from derived JPEGs
+SES_FROM_EMAIL / SES_REGION / SES_ACCESS_KEY_ID / SES_SECRET_ACCESS_KEY
+                           # email fallback; normally set in admin settings. Unset = emails skipped
 ```
 
 Optional: `DOCS_BASE_URL`, `PUPPETEER_EXECUTABLE_PATH` (screenshot scripts).

@@ -7,17 +7,17 @@ import { createHash, createHmac } from "crypto";
  *
  *   S3_ENDPOINT           e.g. https://<account-id>.r2.cloudflarestorage.com (unset = AWS S3)
  *   S3_FORCE_PATH_STYLE   "true" → https://endpoint/bucket/key instead of https://bucket.endpoint/key
- *   AWS_REGION            "auto" for R2
- *   AWS_ACCESS_KEY_ID / AWS_SECRET_ACCESS_KEY / AWS_S3_BUCKET_NAME
+ *   S3_REGION             "auto" for R2
+ *   S3_ACCESS_KEY_ID / S3_SECRET_ACCESS_KEY / S3_BUCKET
  */
 function storageConfig() {
   return {
-    region: process.env.AWS_REGION || "auto",
+    region: process.env.S3_REGION || "auto",
     endpoint: process.env.S3_ENDPOINT || undefined,
     forcePathStyle: process.env.S3_FORCE_PATH_STYLE === "true",
-    accessKeyId: process.env.AWS_ACCESS_KEY_ID ?? "",
-    secretAccessKey: process.env.AWS_SECRET_ACCESS_KEY ?? "",
-    bucket: process.env.AWS_S3_BUCKET_NAME ?? "",
+    accessKeyId: process.env.S3_ACCESS_KEY_ID ?? "",
+    secretAccessKey: process.env.S3_SECRET_ACCESS_KEY ?? "",
+    bucket: process.env.S3_BUCKET ?? "",
   };
 }
 
