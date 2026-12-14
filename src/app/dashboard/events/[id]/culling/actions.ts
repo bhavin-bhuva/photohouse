@@ -170,7 +170,7 @@ export async function getCullingStats(eventId: string): Promise<{
     latestJob,
     event,
   ] = await Promise.all([
-    db.photo.count({ where: { eventId } }),
+    db.photo.count({ where: { eventId, status: "READY" } }),
     // Photographer-locked decisions
     db.photoCullScore.groupBy({
       by: ["cullStatus"],

@@ -54,6 +54,9 @@ export async function getStorageUsed(userId: string): Promise<bigint> {
   return user.storageUsedBytes;
 }
 
+/** An UPLOADING photo older than this is treated as abandoned. */
+export const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
+
 export async function checkStorageLimit(
   userId: string,
   incomingFileBytes: number
@@ -64,7 +67,16 @@ export async function checkStorageLimit(
       select: { storageLimit: true },
     }),
     db.photo.aggregate({
-      where: { event: { userId } },
+      where: {
+        event: { userId },
+        // Finished photos, plus uploads still in progress (they reserve their size).
+        // Uploads abandoned for longer than STALE_UPLOAD_MS stop counting and are
+        // removed by /api/cron/cleanup-stale-uploads.
+        OR: [
+          { status: "READY" },
+          { status: "UPLOADING", createdAt: { gte: new Date(Date.now() - STALE_UPLOAD_MS) } },
+        ],
+      },
       _sum: { size: true },
     }),
   ]);

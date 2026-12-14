@@ -44,7 +44,7 @@ export default async function EventPage({
     await Promise.all([
       db.event.findUnique({
         where: { id },
-        include: { _count: { select: { photos: true, sharedLinks: true } } },
+        include: { _count: { select: { photos: { where: { status: "READY" } }, sharedLinks: true } } },
       }),
       db.photoSelection.count({
         where: { status: "PENDING", sharedLink: { eventId: id } },
