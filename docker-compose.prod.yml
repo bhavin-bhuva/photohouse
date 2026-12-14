@@ -1,0 +1,57 @@
+# Production stack (server). Usage:
+#   docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build
+# Secrets live in .env.production (git-ignored, chmod 600); template: .env.example.
+# Nothing is published publicly: the app listens on 127.0.0.1:3100 and is reached
+# through the Cloudflare Tunnel. No seed data is ever loaded.
+name: photohouse-prod
+
+services:
+  db:
+    image: postgres:16-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: photohouse
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?set POSTGRES_PASSWORD in .env.production}
+      POSTGRES_DB: photohouse
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U photohouse -d photohouse"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  face-service:
+    build: ./services/face-service
+    restart: unless-stopped
+    env_file:
+      - .env.production
+    volumes:
+      - face_models:/app/models
+    healthcheck:
+      test: ["CMD", "curl", "-f", "http://localhost:8000/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 3
+      start_period: 60s
+
+  app:
+    build:
+      context: .
+      target: runner
+    restart: unless-stopped
+    ports:
+      - "127.0.0.1:3100:3000"
+    env_file:
+      - .env.production
+    environment:
+      NODE_ENV: production
+      DATABASE_URL: postgresql://photohouse:${POSTGRES_PASSWORD}@db:5432/photohouse
+      FACE_SERVICE_URL: http://face-service:8000
+    depends_on:
+      db:
+        condition: service_healthy
+
+volumes:
+  postgres_data:
+  face_models:

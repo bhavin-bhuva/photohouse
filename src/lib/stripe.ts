@@ -1,8 +1,20 @@
 import Stripe from "stripe";
 import { db } from "@/lib/db";
 
-export const stripe = new Stripe(process.env.STRIPE_SECRET_KEY!, {
-  typescript: true,
+// Created on first use, not at import: `next build` imports this module while
+// collecting page data, and the secret key is only present at runtime.
+let _stripe: Stripe | null = null;
+function getStripe(): Stripe {
+  if (!_stripe) {
+    const key = process.env.STRIPE_SECRET_KEY;
+    if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+    _stripe = new Stripe(key, { typescript: true });
+  }
+  return _stripe;
+}
+
+export const stripe = new Proxy({} as Stripe, {
+  get: (_target, prop) => Reflect.get(getStripe(), prop),
 });
 
 // Warn once at startup if no active paid plans are configured in the DB
