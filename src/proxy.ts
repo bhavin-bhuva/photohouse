@@ -1,12 +1,22 @@
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
+import { activeAccount } from "@/lib/account-status";
 
 const authRoutes = ["/login", "/register"];
 
 export async function proxy(request: NextRequest) {
-  const token = await getToken({ req: request });
+  const decoded = await getToken({ req: request });
   const { pathname } = request.nextUrl;
+
+  // The token says who signed in, the database says whether they still may: a suspended or deleted
+  // account is signed out (cookies cleared), and the role comes from the database, not the token.
+  let token = decoded;
+  if (decoded) {
+    const account = await activeAccount(decoded.id ?? decoded.sub);
+    if (!account) return NextResponse.redirect(new URL("/api/auth/force-signout", request.url));
+    token = { ...decoded, role: account.role };
+  }
 
   // Root → redirect based on auth state
   if (pathname === "/") {

@@ -56,6 +56,8 @@ export async function GET(
   });
 
   if (!link) return NextResponse.json({ error: "Not found" }, { status: 404 });
+  // A suspended photographer's galleries are unavailable, downloads included
+  if (link.event.user.isSuspended) return NextResponse.json({ error: "Gallery unavailable" }, { status: 403 });
 
   if (link.expiresAt && new Date() > link.expiresAt) {
     return NextResponse.json({ error: "Link expired" }, { status: 410 });

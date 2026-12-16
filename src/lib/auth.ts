@@ -4,6 +4,7 @@ import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { getSetting, SETTING_KEYS } from "./platform-settings";
 import { clientIp } from "@/lib/client-ip";
+import { activeAccount } from "@/lib/account-status";
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -59,14 +60,21 @@ export const authOptions: NextAuthOptions = {
     }),
   ],
   callbacks: {
-    jwt({ token, user }) {
+    async jwt({ token, user }) {
       if (user) {
         token.id = user.id;
         token.role = (user as unknown as { role: "PHOTOGRAPHER" | "SUPER_ADMIN" }).role;
+        return token;
       }
+      // Every session read re-checks the account: suspended or deleted → no session; role from the DB.
+      const account = await activeAccount(token.id);
+      if (!account) return { ...token, revoked: true };
+      token.role = account.role;
       return token;
     },
     session({ session, token }) {
+      // An empty object makes getServerSession() return null, so every action and route sees no session
+      if (token?.revoked) return {} as typeof session;
       if (token && session.user) {
         session.user.id = token.id as string;
         session.user.role = token.role;

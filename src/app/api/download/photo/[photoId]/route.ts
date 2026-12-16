@@ -56,6 +56,7 @@ export async function GET(
           },
           user: {
             select: {
+              isSuspended: true,
               subscription: { select: { planTier: true } },
               studioProfile: {
                 select: {
@@ -75,6 +76,11 @@ export async function GET(
 
   if (!photo) {
     return NextResponse.json({ error: "Photo not found" }, { status: 404 });
+  }
+
+  // A suspended photographer's galleries are unavailable, downloads included
+  if (photo.event.user.isSuspended) {
+    return NextResponse.json({ error: "Gallery unavailable" }, { status: 403 });
   }
 
   // Check link expiry
