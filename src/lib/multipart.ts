@@ -5,6 +5,8 @@ import {
   UploadPartCommand,
   CompleteMultipartUploadCommand,
   AbortMultipartUploadCommand,
+  HeadObjectCommand,
+  DeleteObjectCommand,
 } from "@aws-sdk/client-s3";
 import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getServerSession } from "next-auth";
@@ -61,8 +63,10 @@ export async function createMultipartUpload(
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
+  if (!Number.isSafeInteger(fileSize) || fileSize <= 0) return { error: "Invalid file size." };
 
-  // Check storage capacity before allocating anything in S3
+  // Check storage capacity before allocating anything in S3 (the size is the browser's claim: it only
+  // reserves space; completeMultipartUpload checks the real size of the stored object)
   const { allowed } = await checkStorageLimit(userId, fileSize);
   if (!allowed) return { error: "Storage limit reached. Upgrade your plan to upload more." };
 
@@ -146,22 +150,27 @@ export async function completeMultipartUpload(
   // Also fetch eventId, groupId, and faceIndexingEnabled so we can trigger
   // group count update and face indexing below.
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: { userId: session.user.id }, status: "UPLOADING" },
     select: {
       id: true,
       s3Key: true,
+      size: true,
       eventId: true,
       groupId: true,
       event: { select: { faceIndexingEnabled: true, autoGroupByDate: true } },
     },
   });
   if (!photo) return { error: "Photo not found." };
+  // The key and size the browser sends are not trusted: the photo row's key is used, and the size is
+  // read from storage once the object exists.
+  void s3Key; void fileSize;
+  const key = photo.s3Key;
 
   // Tell S3 the upload is finished — it will assemble the parts into the final object
   await s3.send(
     new CompleteMultipartUploadCommand({
       Bucket: BUCKET,
-      Key: s3Key,
+      Key: key,
       UploadId: uploadId,
       MultipartUpload: {
         Parts: parts.map((p) => ({ PartNumber: p.PartNumber, ETag: p.ETag })),
@@ -169,20 +178,32 @@ export async function completeMultipartUpload(
     })
   );
 
-  // Mark the photo as ready and store final metadata
+  // Real size of what was stored, checked against the limit (this upload's own reservation is swapped
+  // for its real size). Over the limit: the object and the row are removed.
+  const head = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }));
+  const realSize = Number(head.ContentLength ?? 0);
+  const { allowed } = await checkStorageLimit(session.user.id, realSize - photo.size);
+  if (!allowed) {
+    await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
+    await db.photo.delete({ where: { id: photoId } });
+    return { error: "Storage limit reached. Upgrade your plan to upload more." };
+  }
+
+  // Mark the photo as ready — only once, so a repeated call cannot count the storage twice
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await (db.photo.update as any)({
-    where: { id: photoId },
+  const { count } = await (db.photo.updateMany as any)({
+    where: { id: photoId, status: "UPLOADING" },
     data: {
       status: "READY",
-      size: fileSize,
+      size: realSize,
       width: width ?? undefined,
       height: height ?? undefined,
     },
   });
+  if (count === 0) return { error: "Photo not found." };
 
   // Increment the user's storage quota now that the file is permanently stored
-  await incrementStorage(session.user.id, fileSize);
+  await incrementStorage(session.user.id, realSize);
 
   // Increment the group's photo count — fire-and-forget, best-effort
   if (photo.groupId) {
@@ -196,7 +217,7 @@ export async function completeMultipartUpload(
 
   // Thumbnail generation is intentionally fire-and-forget:
   // the photo is already usable; the thumb + EXIF appear once processing finishes.
-  createThumbnail(s3Key)
+  createThumbnail(key)
     .then(({ thumbKey, width: tw, height: th, exifBuffer }) => {
       const exif = exifBuffer ? parseExifBuffer(exifBuffer) : null;
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -254,18 +275,20 @@ export async function abortMultipartUpload(
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
 
-  // Verify ownership before touching anything
+  // Verify ownership before touching anything; only unfinished uploads can be aborted (a finished photo
+  // is removed through the normal delete, which also frees its storage and files)
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
-    select: { id: true },
+    where: { id: photoId, event: { userId: session.user.id }, status: "UPLOADING" },
+    select: { id: true, s3Key: true },
   });
   if (!photo) return { error: "Photo not found." };
+  void s3Key; // the browser's key is not trusted
 
   // Tell S3 to discard all uploaded parts — this releases S3 storage
   await s3.send(
     new AbortMultipartUploadCommand({
       Bucket: BUCKET,
-      Key: s3Key,
+      Key: photo.s3Key,
       UploadId: uploadId,
     })
   );
