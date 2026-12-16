@@ -38,6 +38,8 @@ Project skills and agents live in `.claude/`. Use them for day-to-day work:
 - `/devops [doctor|build|audit|deploy-prep]` — devops agent; outward-facing actions need explicit confirmation
 - `/learn <feedback>` — record feedback; agents read `.claude/workflow/learnings/` before every task
 
+Other agents (Antigravity, Codex) follow `AGENTS.md`; task briefs live in `.ai/tasks/`.
+
 See `.claude/workflow/README.md` for the architecture. Shared agent rules are in `.claude/workflow/engineering-rules.md`.
 
 **Git** (full rules in `.claude/workflow/git-rules.md`): never commit to `main`; branches are
