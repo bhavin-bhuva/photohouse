@@ -30,7 +30,8 @@ Never start servers on 3000/3100, and never touch the Docker containers (`photoh
 - Commits: `<type>(<scope>): <summary>` (`feat|fix|docs|chore|refactor`), one logical change each.
 - Stage files by name. Never `git add -A`, `git add .` or `git commit -a`.
 - Never commit `.env*`, `*.pem`, `src/generated/prisma/`, `.next/`, `node_modules/`, scratch scripts or secrets.
-- You may push your own task branch and open a PR. Only Claude merges, after its final review.
+- You may push your own task branch. Who opens the PR depends on your step (below). Only Claude merges, after its
+  final review.
 
 ## Never
 
@@ -41,8 +42,12 @@ Never start servers on 3000/3100, and never touch the Docker containers (`photoh
 
 ## When you finish
 
-1. All checks above pass (or the brief says which ones to skip and why).
-2. Review your own diff against the brief (the `ponytail-review` skill) and write `.ai/tasks/<n>-<name>.review-agy.md`:
-   what you changed, check results with numbers, what you did not do or could not check.
-3. Fix what your review found (at most 2 rounds), commit, push the branch, open the PR (`gh pr create --base main`,
-   body with Summary, Changes, Verification, Manual test steps), and report the PR link on the issue.
+On the Multica board each column has its own step instructions; follow those. In short:
+Planner (Claude) writes the brief -> Bhavin approves the plan -> Builder (Antigravity) builds, runs the checks, pushes the
+branch -> Reviewer (Antigravity) reviews it fresh, writes `.ai/tasks/<n>-<name>.review-agy.md` and opens the PR
+(`gh pr create --base main`, title `<ISSUE-KEY>: <summary>`) or sends findings back to the Builder -> Final reviewer
+(Claude) reviews and merges -> DevOps (Claude) deploys and verifies. Anything unusual: comment why and move the issue
+to Blocked. Flow and agents: `ops/multica/` in the ai-workspace repo.
+
+Without the board: run the checks, review your own diff (the `ponytail-review` skill), write the review file, push
+and open the PR, and report the link.
