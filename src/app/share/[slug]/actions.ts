@@ -430,8 +430,8 @@ export async function searchFaceInGallery(
   }
 
   // ── 5. Upload selfie to S3 ─────────────────────────────────────────────────
-  // Key under selfies/ prefix — a bucket lifecycle rule auto-deletes this
-  // prefix after 1 day, honouring the 24-hour privacy promise.
+  // Key under selfies/ prefix — removed with its FaceSearchSession by the hourly
+  // cleanup-face-sessions cron after 24 h, honouring the 24-hour privacy promise.
   const ext = selfieFile.type === "image/png" ? "png" : "jpg";
   const s3Key = `selfies/${slug}/${randomUUID()}.${ext}`;
   const fileBuffer = Buffer.from(await selfieFile.arrayBuffer());
@@ -442,8 +442,8 @@ export async function searchFaceInGallery(
       Key: s3Key,
       Body: fileBuffer,
       ContentType: selfieFile.type || "image/jpeg",
-      // Tag consumed by the S3 lifecycle rule: expire selfies after 24 h
-      Tagging: "auto-delete=true",
+      // No object tags: R2 rejects x-amz-tagging (NotImplemented). Selfies are deleted after 24 h by
+      // /api/cron/cleanup-face-sessions, which removes each FaceSearchSession's selfieS3Key.
     })
   );
 
