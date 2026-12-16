@@ -41,7 +41,8 @@ export async function impersonateUser(targetUserId: string) {
   if (!adminTokenValue) throw new Error("Admin session token not found.");
 
   const targetUser = await db.user.findUniqueOrThrow({
-    where:  { id: targetUserId, role: "PHOTOGRAPHER" },
+    // Not a suspended account: its session would be ended at once (and the admin's with it)
+    where:  { id: targetUserId, role: "PHOTOGRAPHER", isSuspended: false },
     select: { id: true, email: true, name: true, role: true },
   });
 

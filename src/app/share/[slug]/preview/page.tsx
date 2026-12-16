@@ -118,6 +118,8 @@ export default async function PreviewPage({
   ]);
 
   if (!link) redirect("/dashboard");
+  // A suspended photographer's galleries are unavailable, the preview included
+  if (link.event.user.isSuspended) redirect("/dashboard");
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const linkExtra = linkExtraRows[0] ?? {

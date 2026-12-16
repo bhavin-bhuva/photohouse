@@ -16,5 +16,7 @@ declare module "next-auth/jwt" {
   interface JWT {
     id: string;
     role: "PHOTOGRAPHER" | "SUPER_ADMIN";
+    /** Set when the account was suspended or deleted after sign-in (see lib/account-status.ts) */
+    revoked?: boolean;
   }
 }

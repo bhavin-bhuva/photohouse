@@ -85,6 +85,7 @@ export async function submitPhotoSelectionAction(
             select: {
               email: true,
               name: true,
+              isSuspended: true,
               studioProfile: { select: { studioName: true } },
             },
           },
@@ -95,6 +96,7 @@ export async function submitPhotoSelectionAction(
   if (!link) return { error: "Link not found." };
   if (link.expiresAt && new Date() > link.expiresAt) return { error: "This link has expired." };
   if (!link.selectionEnabled) return { error: "Photo selection is disabled for this gallery." };
+  if (link.event.user.isSuspended) return { error: "This gallery is unavailable." };
 
   // 3. Verify every photoId belongs to this event
   const photoIds = photos.map((p) => p.photoId);
@@ -382,7 +384,7 @@ type LinkForFaceSearch = {
   faceSearchEnabled: boolean;
   expiresAt: Date | null;
   groupVisibilityOverrides: unknown;
-  event: { id: string; faceIndexingEnabled: boolean };
+  event: { id: string; faceIndexingEnabled: boolean; user?: { isSuspended: boolean } };
 };
 
 /**
@@ -418,11 +420,12 @@ export async function searchFaceInGallery(
       faceSearchEnabled: true,
       expiresAt: true,
       groupVisibilityOverrides: true,
-      event: { select: { id: true, faceIndexingEnabled: true } },
+      event: { select: { id: true, faceIndexingEnabled: true, user: { select: { isSuspended: true } } } },
     },
   }) as LinkForFaceSearch | null;
 
   if (!link) return { error: "Link not found." };
+  if (link.event.user?.isSuspended) return { error: "This gallery is unavailable." };
   if (link.expiresAt && new Date() > link.expiresAt) return { error: "This link has expired." };
   if (!link.faceSearchEnabled) return { error: "Face search is not enabled for this gallery." };
 

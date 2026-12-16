@@ -22,7 +22,15 @@ export async function GET() {
 
   for (const name of sessionCookieNames) {
     if (cookieStore.has(name)) {
-      response.cookies.delete(name);
+      // A __Secure-/__Host- cookie is only replaced by one with the same attributes (Secure, path /):
+      // a plain delete is ignored by the browser on https, and the user would stay signed in.
+      response.cookies.set(name, "", {
+        maxAge: 0,
+        path: "/",
+        secure: name.startsWith("__Secure-") || name.startsWith("__Host-"),
+        httpOnly: true,
+        sameSite: "lax",
+      });
     }
   }
 
