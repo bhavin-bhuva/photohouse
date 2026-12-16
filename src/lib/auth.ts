@@ -3,6 +3,7 @@ import CredentialsProvider from "next-auth/providers/credentials";
 import bcrypt from "bcryptjs";
 import { db } from "./db";
 import { getSetting, SETTING_KEYS } from "./platform-settings";
+import { clientIp } from "@/lib/client-ip";
 
 export const authOptions: NextAuthOptions = {
   session: { strategy: "jwt" },
@@ -47,16 +48,7 @@ export const authOptions: NextAuthOptions = {
 
         // ── Record login timestamp + IP (fire and forget) ───────────────────
         const rawHeaders = req?.headers;
-        let ip: string | null = null;
-        if (rawHeaders) {
-          const fwd = rawHeaders instanceof Headers
-            ? rawHeaders.get("x-forwarded-for")
-            : (rawHeaders as Record<string, string>)["x-forwarded-for"];
-          const real = rawHeaders instanceof Headers
-            ? rawHeaders.get("x-real-ip")
-            : (rawHeaders as Record<string, string>)["x-real-ip"];
-          ip = (typeof fwd === "string" ? fwd.split(",")[0].trim() : null) ?? real ?? null;
-        }
+        const ip = clientIp(rawHeaders as Parameters<typeof clientIp>[0]);
 
         db.user
           .update({ where: { id: user.id }, data: { lastLoginAt: new Date(), lastLoginIp: ip } })

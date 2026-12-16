@@ -13,6 +13,7 @@ import { searchFaceInEvent } from "@/lib/faceService";
 import { randomUUID } from "crypto";
 import { bufferToEmbedding } from "@/lib/embedding";
 import { createS3Client } from "@/lib/storage-client";
+import { clientIp, rateLimitKey } from "@/lib/client-ip";
 
 // ─── Face search S3 client ────────────────────────────────────────────────────
 
@@ -604,6 +605,9 @@ type GalleryAccessAttemptRow = { id: string; attemptedAt: Date };
 
 const WINDOW_MS = 15 * 60 * 1000; // 15-minute sliding window
 const MAX_ATTEMPTS = 5;
+// Wrong tries per link from all visitors together, per window. A 4-digit PIN (10,000 values) then takes
+// days to guess even from many addresses; real visitors rarely get it wrong more than a few times.
+const MAX_ATTEMPTS_PER_LINK = 50;
 
 /** Sets the share-access cookie that allows the client to view the gallery. */
 async function grantGalleryAccess(slug: string): Promise<void> {
@@ -671,10 +675,7 @@ export async function verifyGalleryAccess(
 
   // 4 & 5. PIN or PASSWORD — housekeeping, rate-limit, then bcrypt
   const headerStore = await headers();
-  const ip =
-    headerStore.get("x-forwarded-for")?.split(",")[0].trim() ??
-    headerStore.get("x-real-ip") ??
-    "unknown";
+  const ip = rateLimitKey(clientIp(headerStore));
 
   const now = Date.now();
   const windowStart  = new Date(now - WINDOW_MS);
@@ -686,61 +687,46 @@ export async function verifyGalleryAccess(
     where: { attemptedAt: { lt: cleanupBefore } },
   });
 
-  // Count recent attempts from this IP for this slug
+  // Record the attempt BEFORE checking it, then count: parallel requests all see each other's rows,
+  // so a burst of guesses cannot slip past the limit. A correct answer removes the row again.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const recentAttempts = await (db as any).galleryAccessAttempt.findMany({
-    where: { slug, ipAddress: ip, attemptedAt: { gte: windowStart } },
-    orderBy: { attemptedAt: "asc" },
-    select: { id: true, attemptedAt: true },
-  }) as GalleryAccessAttemptRow[];
-
-  if (recentAttempts.length >= MAX_ATTEMPTS) {
-    // Already locked — unlocksAt is when the oldest attempt leaves the window
-    const unlocksAt = recentAttempts[0].attemptedAt.getTime() + WINDOW_MS;
-    return { error: "TOO_MANY_ATTEMPTS", unlocksAt };
-  }
-
-  // Verify credential
-  const hash = type === "PIN" ? link.pin : link.passwordHash;
-  if (!value || !hash) {
-    // Misconfigured link — count as a wrong attempt
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db as any).galleryAccessAttempt.create({ data: { slug, ipAddress: ip } });
-    const attemptsLeft = MAX_ATTEMPTS - (recentAttempts.length + 1);
-    return type === "PIN"
-      ? { error: "WRONG_PIN", attemptsLeft }
-      : { error: "WRONG_PASSWORD", attemptsLeft };
-  }
-
-  const valid = await bcrypt.compare(value, hash);
-
-  if (!valid) {
-    // Log the failed attempt
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    await (db as any).galleryAccessAttempt.create({ data: { slug, ipAddress: ip } });
-
-    // Re-query (slug + IP) for accurate post-insert count and oldest timestamp
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    const updatedAttempts = await (db as any).galleryAccessAttempt.findMany({
+  const attempts = (db as any).galleryAccessAttempt;
+  const attempt = await attempts.create({ data: { slug, ipAddress: ip }, select: { id: true } }) as { id: string };
+  const [mine, forLink] = await Promise.all([
+    attempts.findMany({
       where: { slug, ipAddress: ip, attemptedAt: { gte: windowStart } },
       orderBy: { attemptedAt: "asc" },
       select: { id: true, attemptedAt: true },
-    }) as GalleryAccessAttemptRow[];
+    }) as Promise<GalleryAccessAttemptRow[]>,
+    // All visitors together: a guesser spreading tries over many addresses still meets a limit.
+    attempts.count({ where: { slug, attemptedAt: { gte: windowStart } } }) as Promise<number>,
+  ]);
 
-    if (updatedAttempts.length >= MAX_ATTEMPTS) {
-      const unlocksAt = updatedAttempts[0].attemptedAt.getTime() + WINDOW_MS;
-      return { error: "TOO_MANY_ATTEMPTS", unlocksAt };
+  if (mine.length > MAX_ATTEMPTS || forLink > MAX_ATTEMPTS_PER_LINK) {
+    // Locked: this try is not counted, so waiting really ends the lockout.
+    await attempts.delete({ where: { id: attempt.id } });
+    const unlocksAt = mine.length > MAX_ATTEMPTS
+      ? mine[0].attemptedAt.getTime() + WINDOW_MS
+      : now + WINDOW_MS;
+    return { error: "TOO_MANY_ATTEMPTS", unlocksAt };
+  }
+
+  // Verify credential (a misconfigured link with no hash counts as a wrong attempt)
+  const hash = type === "PIN" ? link.pin : link.passwordHash;
+  const valid = !!value && !!hash && await bcrypt.compare(value, hash);
+
+  if (!valid) {
+    if (mine.length >= MAX_ATTEMPTS) {
+      return { error: "TOO_MANY_ATTEMPTS", unlocksAt: mine[0].attemptedAt.getTime() + WINDOW_MS };
     }
-
-    const attemptsLeft = MAX_ATTEMPTS - updatedAttempts.length;
+    const attemptsLeft = MAX_ATTEMPTS - mine.length;
     return type === "PIN"
       ? { error: "WRONG_PIN", attemptsLeft }
       : { error: "WRONG_PASSWORD", attemptsLeft };
   }
 
-  // Correct — clear this IP's attempts for this slug and grant access
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  await (db as any).galleryAccessAttempt.deleteMany({ where: { slug, ipAddress: ip } });
+  // Correct — clear this visitor's attempts for this slug and grant access
+  await attempts.deleteMany({ where: { slug, ipAddress: ip } });
   await grantGalleryAccess(slug);
   return { success: true };
 }

@@ -5,6 +5,7 @@ import { redirect } from "next/navigation";
 import { encode, decode } from "next-auth/jwt";
 import { db } from "./db";
 import { requireSuperAdmin } from "./admin";
+import { clientIp } from "@/lib/client-ip";
 
 // ─── Cookie names ─────────────────────────────────────────────────────────────
 
@@ -25,7 +26,7 @@ const COOKIE_BASE = {
 
 async function getIp(): Promise<string | null> {
   const h = await headers();
-  return h.get("x-forwarded-for")?.split(",")[0].trim() ?? h.get("x-real-ip") ?? null;
+  return clientIp(h);
 }
 
 // ─── Impersonate ──────────────────────────────────────────────────────────────
