@@ -14,6 +14,10 @@ import { createS3Client } from "@/lib/storage-client";
 
 const s3 = createS3Client();
 
+// Caps for the small uploads that are not counted against the storage limit
+const MAX_COVER_BYTES = 25 * 1024 * 1024;
+const MAX_LOGO_BYTES = 5 * 1024 * 1024;
+
 export type PresignedUrlResult =
   | { url: string; key: string }
   | { error: "STORAGE_LIMIT_REACHED"; used: bigint; limit: bigint }
@@ -74,6 +78,9 @@ export async function getPresignedCoverUploadUrl(
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
+  if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_COVER_BYTES) {
+    return { error: "Cover photos can be at most 25 MB." };
+  }
   const { allowed, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
   if (!allowed) return { error: "STORAGE_LIMIT_REACHED", used, limit };
 
@@ -84,10 +91,12 @@ export async function getPresignedCoverUploadUrl(
 
   const key = `photographers/${session.user.id}/events/${eventId}/cover/${Date.now()}-${safeName}`;
 
+  // The size is signed into the link: storage refuses an upload of any other size.
   const command = new PutObjectCommand({
     Bucket: bucket,
     Key: key,
     ContentType: contentType,
+    ContentLength: fileSizeBytes,
   });
 
   const url = await getSignedUrl(s3, command, { expiresIn: 300 }); // 5 min
@@ -118,7 +127,8 @@ export async function getPresignedDownloadUrl(
  */
 export async function getPresignedLogoUploadUrl(
   filename: string,
-  contentType: string
+  contentType: string,
+  fileSizeBytes: number
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
@@ -133,10 +143,15 @@ export async function getPresignedLogoUploadUrl(
 
   const key = `branding/${session.user.id}/logo/${Date.now()}-${safeName}`;
 
+  if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_LOGO_BYTES) {
+    return { error: "Logos can be at most 5 MB." };
+  }
+  // The size is signed into the link: storage refuses an upload of any other size.
   const command = new PutObjectCommand({
     Bucket: bucket,
     Key: key,
     ContentType: contentType,
+    ContentLength: fileSizeBytes,
   });
 
   const url = await getSignedUrl(s3, command, { expiresIn: 300 });

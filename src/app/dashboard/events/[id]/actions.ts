@@ -244,6 +244,11 @@ export async function setCoverPhotoAction(
   });
   if (!event) return { error: "Event not found." };
 
+  // Only a cover uploaded for this event (getPresignedCoverUploadUrl's prefix): any other key would let a
+  // photographer view another user's photo through the signed cover URL, and delete it with the event.
+  const coverPrefix = `photographers/${session.user.id}/events/${eventId}/cover/`;
+  if (!s3Key.startsWith(coverPrefix) || s3Key.includes("..")) return { error: "Invalid cover photo." };
+
   await db.event.update({
     where: { id: eventId },
     data: { coverPhotoKey: s3Key },
