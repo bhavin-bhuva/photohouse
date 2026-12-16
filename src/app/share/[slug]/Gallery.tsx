@@ -152,6 +152,22 @@ function InfoIcon() {
 
 // ─── Download helper ──────────────────────────────────────────────────────────
 
+/** Extracts the server-provided filename from a Content-Disposition header. */
+function filenameFromContentDisposition(header: string | null): string | null {
+  if (!header) return null;
+  const utf8Match = header.match(/filename\*\s*=\s*UTF-8''([^;]+)/i);
+  if (utf8Match?.[1]) {
+    try {
+      return decodeURIComponent(utf8Match[1].trim());
+    } catch {
+      // Fall through to quoted filename fallback if malformed
+    }
+  }
+  const asciiMatch = header.match(/filename\s*=\s*"([^"]*)"/i);
+  if (asciiMatch?.[1]) return asciiMatch[1];
+  return null;
+}
+
 async function triggerDownload(slug: string, photoId: string, filename: string) {
   const res = await fetch(
     `/api/download/photo/${encodeURIComponent(photoId)}?slug=${encodeURIComponent(slug)}`
@@ -160,11 +176,13 @@ async function triggerDownload(slug: string, photoId: string, filename: string) 
     const body = await res.json().catch(() => ({}));
     throw new Error((body as { error?: string }).error ?? "Download failed.");
   }
+  const resolvedFilename =
+    filenameFromContentDisposition(res.headers.get("Content-Disposition")) ?? filename;
   const blob = await res.blob();
   const url = URL.createObjectURL(blob);
   const a = document.createElement("a");
   a.href = url;
-  a.download = filename;
+  a.download = resolvedFilename;
   document.body.appendChild(a);
   a.click();
   document.body.removeChild(a);
