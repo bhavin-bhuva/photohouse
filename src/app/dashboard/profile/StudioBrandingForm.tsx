@@ -128,7 +128,7 @@ function LogoUpload({ currentLogoUrl }: { currentLogoUrl: string | null }) {
     setError("");
 
     try {
-      const presigned = await getPresignedLogoUploadUrl(file.name, file.type);
+      const presigned = await getPresignedLogoUploadUrl(file.name, file.type, file.size);
       if ("error" in presigned) throw new Error(presigned.error);
 
       const res = await fetch(presigned.url, {
