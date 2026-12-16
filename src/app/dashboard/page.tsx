@@ -24,11 +24,6 @@ function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
 }
 
-/** Film-edge style frame count: 7 → "007". */
-function frameNo(n: number): string {
-  return n < 1000 ? String(n).padStart(3, "0") : n.toLocaleString();
-}
-
 // ─── Page ─────────────────────────────────────────────────────────────────────
 
 export default async function DashboardPage({
@@ -226,7 +221,7 @@ export default async function DashboardPage({
         <dl className="grid grid-cols-2 overflow-hidden rounded-xl border border-neutral-200 bg-white dark:border-white/[0.08] dark:bg-neutral-900 lg:grid-cols-4">
           <Figure label={t.dashboard.stats.events}>
             {events.length}
-            {eventLimit !== null && <span className="text-neutral-400 dark:text-neutral-500"> of {eventLimit}</span>}
+            {eventLimit !== null && <span className="text-neutral-400 dark:text-neutral-500"> {t.dashboard.stats.ofLimit(eventLimit)}</span>}
             {atEventLimit && (
               <span className="ml-2 align-middle text-xs font-normal text-brand-700 dark:text-brand-300">
                 {t.dashboard.stats.atEventLimit}
@@ -321,7 +316,7 @@ export default async function DashboardPage({
                         <>
                           <span aria-hidden="true" className="text-neutral-300 dark:text-neutral-600">·</span>
                           <span className="font-mono text-xs tabular-nums">
-                            {frameNo(event._count.photos)} {event._count.photos === 1 ? "frame" : "frames"}
+                            {t.dashboard.events.frameCount(event._count.photos)}
                           </span>
                         </>
                       )}
@@ -345,7 +340,7 @@ export default async function DashboardPage({
                               : t.shareModal.accessBadgePassword}
                           </span>
                         ))}
-                        {review > 0 && <span className="text-brand-700 dark:text-brand-300">{review} to review</span>}
+                        {review > 0 && <span className="text-brand-700 dark:text-brand-300">{t.dashboard.events.toReview(review)}</span>}
                       </div>
                     )}
                   </div>

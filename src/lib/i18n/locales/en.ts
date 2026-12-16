@@ -73,12 +73,15 @@ export const en = {
       storageDetail: (used: string, limit: string) => `${used} / ${limit}`,
       storagePercent: (pct: number) => `${pct}% used`,
       atEventLimit: "Plan limit reached",
+      ofLimit: (n: number) => `of ${n}`,
     },
     events: {
       sectionTitle: "Events",
       empty: "No events yet",
       emptySubtitle: "Create an event, upload the photos, then share one link with your client",
       showArchived: (n: number) => `Archived (${n})`,
+      frameCount: (n: number) => `${(n < 1000 ? String(n).padStart(3, "0") : n.toLocaleString())} ${n === 1 ? "frame" : "frames"}`,
+      toReview: (n: number) => `${n} to review`,
       hideArchived: "Back to active events",
     },
     upgrade: {

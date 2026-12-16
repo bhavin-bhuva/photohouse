@@ -174,8 +174,11 @@ body {
 .theme-transition video,
 .theme-transition canvas { transition: none !important; }
 
-/* Keyboard focus is always visible */
-:focus-visible { outline: 2px solid var(--brand-fill); outline-offset: 2px; }
+/* Keyboard focus is always visible. In the base layer and zero-specificity, so a
+   component's own outline-none + ring utilities still win. */
+@layer base {
+  :where(:focus-visible) { outline: 2px solid var(--brand-fill); outline-offset: 2px; }
+}
 
 /* ── Scrollbars ── */
 :root {
