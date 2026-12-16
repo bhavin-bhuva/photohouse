@@ -1,0 +1,7 @@
+# Multica task worktrees get their own copy of the heavy git-ignored folders (no reflink on this ext4 disk, so a
+# real copy). Not `shared` symlinks: Turbopack refuses a symlinked node_modules ("points out of the filesystem root").
+cow = ["node_modules", "src/generated/prisma"]
+
+[copy_budget]
+max_bytes = 2147483648   # 2 GiB; node_modules is about 1.1 GB
+max_entries = 100000     # node_modules has about 61k entries
