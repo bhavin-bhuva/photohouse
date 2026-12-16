@@ -90,6 +90,9 @@ export async function updateWatermarkSettingsAction(
 export async function saveLogoKeyAction(key: string): Promise<ActionResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  // Only a logo uploaded by this user (getPresignedLogoUploadUrl's prefix): any other key would be signed
+  // for viewing and used in watermarks, exposing another user's photo.
+  if (!key.startsWith(`branding/${session.user.id}/logo/`) || key.includes("..")) return { error: "Invalid logo." };
 
   await db.studioProfile.upsert({
     where:  { userId: session.user.id },
