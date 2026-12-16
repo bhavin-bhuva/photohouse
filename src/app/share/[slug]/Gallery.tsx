@@ -589,7 +589,7 @@ function PhotoCard({
   // In select mode: tapping a selected photo opens the note sheet; unselected → select
   const handleClick = selectMode ? (isSelected ? onOpenNote : onToggle) : onOpen;
   const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === "") handleClick();
+    if (e.key === "Enter" || e.key === " ") handleClick();
   };
 
   return (

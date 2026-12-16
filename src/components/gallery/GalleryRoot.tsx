@@ -69,6 +69,30 @@ export function GalleryRoot({
   const { activeTheme, tokens } = themeState
   const cssVars = themeToCssVars(tokens)
 
+  // Modals and sheets are portaled to <body>, outside this wrapper: mirror the
+  // theme variables there so their buttons and surfaces follow the gallery theme.
+  const cssVarsKey = JSON.stringify(cssVars)
+  useEffect(() => {
+    const vars: Record<string, string> = {
+      ...(JSON.parse(cssVarsKey) as Record<string, string>),
+      '--theme-bg': 'var(--g-bg)',
+      '--theme-surface': 'var(--g-surface)',
+      '--theme-text': 'var(--g-text)',
+      '--theme-text-muted': 'var(--g-text-muted)',
+      '--theme-border': 'var(--g-border)',
+      '--theme-accent': 'var(--g-accent)',
+    }
+    const body = document.body
+    const previous = Object.keys(vars).map((k) => [k, body.style.getPropertyValue(k)] as const)
+    for (const [k, v] of Object.entries(vars)) body.style.setProperty(k, String(v))
+    return () => {
+      for (const [k, v] of previous) {
+        if (v) body.style.setProperty(k, v)
+        else body.style.removeProperty(k)
+      }
+    }
+  }, [cssVarsKey])
+
   return (
     <div
       style={{

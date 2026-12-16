@@ -97,10 +97,10 @@ export function NewSelectionEmail({
 
             <Text style={footer}>
               You received this email because a client submitted a photo
-              selection via your gallery link. Visit{""}
+              selection via your gallery link. Visit{" "}
               <Link href={eventUrl} style={link}>
                 {eventUrl}
-              </Link>{""}
+              </Link>{" "}
               to review it.
             </Text>
           </Section>

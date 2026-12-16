@@ -125,7 +125,7 @@ function Section({
     <div className="rounded-xl border border-neutral-200 dark:border-neutral-800">
       <div className="flex cursor-pointer items-center justify-between px-4 py-2.5" onClick={onToggle}>
         <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
-          {title}{""}
+          {title}{" "}
           <span className="ml-1 font-normal normal-case text-neutral-400">({count})</span>
         </span>
         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
@@ -806,7 +806,7 @@ export function UploadModal({
                       ) : (
                         <>
                           <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                            {t.uploadModal.dropzonePrompt}{""}
+                            {t.uploadModal.dropzonePrompt}{" "}
                             <span className="text-neutral-900 underline dark:text-neutral-50">
                               {t.uploadModal.dropzoneBrowse}
                             </span>

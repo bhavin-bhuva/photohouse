@@ -112,7 +112,7 @@ export default async function PhotographerDetailPage({
           p.price && Number(p.price) > 0 ? `$${Number(p.price).toFixed(0)}/mo` : null,
           p.maxEvents != null ? `${p.maxEvents} events` : "Unlimited",
           formatStorageSize(p.storageBytes),
-        ].filter(Boolean).join("·"),
+        ].filter(Boolean).join(" · "),
       })),
   ];
 

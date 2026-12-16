@@ -391,8 +391,8 @@ export function WelcomeScreen({
             onClick={handleContinue}
             className="group flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
             style={{
-              background: `var(--theme-accent, ${brandColor ?? "#1a1a1a"})`,
-              color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#1a1a1a")})`,
+              background: `var(--theme-accent, ${brandColor ?? "#d99a4e"})`,
+              color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#d99a4e")})`,
               maxWidth: 320,
               width: "100%",
               justifyContent: "center",

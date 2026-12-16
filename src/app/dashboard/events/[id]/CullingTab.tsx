@@ -670,7 +670,7 @@ export function CullingTab({
                     tabIndex={0}
                     onClick={() => setLightboxId(photo.id)}
                     onKeyDown={(e) => {
-                      if (e.key === "Enter" || e.key === "") {
+                      if (e.key === "Enter" || e.key === " ") {
                         e.preventDefault();
                         setLightboxId(photo.id);
                       }

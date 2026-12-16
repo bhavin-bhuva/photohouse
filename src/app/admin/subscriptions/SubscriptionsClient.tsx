@@ -34,8 +34,8 @@ const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   active:     { label: "Active",     cls: "bg-emerald-100 text-emerald-700" },
   trialing:   { label: "Trial",      cls: "bg-brand-100 text-brand-700" },
-  past_due:   { label: "Past due",   cls: "bg-amber-100 text-amber-700" },
-  canceled:   { label: "Canceled",   cls: "bg-red-100 text-red-700" },
+  past_due:   { label: "Past due",   cls: "bg-amber-100   text-amber-700" },
+  canceled:   { label: "Canceled",   cls: "bg-red-100     text-red-700" },
   incomplete: { label: "Incomplete", cls: "bg-neutral-100 text-neutral-500" },
 };
 

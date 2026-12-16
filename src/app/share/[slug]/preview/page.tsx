@@ -132,7 +132,7 @@ export default async function PreviewPage({
 
   const { event } = link;
   const sp = event.user.studioProfile;
-  const brandColor = sp?.brandColor ?? "#1a1a1a";
+  const brandColor = sp?.brandColor ?? "#d99a4e";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const eventAny = event as any;
   const themeKey = (eventAny?.theme ?? linkExtra.theme ?? 'dark') as ThemeKey;
@@ -246,7 +246,7 @@ export default async function PreviewPage({
 
       <GalleryHero
         coverUrl={coverUrl}
-        brandColor={brandColor ?? null}
+        brandColor={sp?.brandColor ?? null}
         logoUrl={logoUrl ?? null}
         studioName={sp?.studioName ?? null}
         title={event.name}

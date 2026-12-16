@@ -31,14 +31,14 @@ function StatCard({
     green:  "bg-emerald-50 text-emerald-600",
     blue:   "bg-brand-50 text-brand-700",
     violet: "bg-brand-50 text-brand-700",
-    red:    "bg-red-50 text-red-600",
-    amber:  "bg-amber-50 text-amber-600",
+    red:    "bg-red-50    text-red-600",
+    amber:  "bg-amber-50  text-amber-600",
   };
   const cls = accent ? accentCls[accent] : "bg-neutral-50 text-neutral-600";
   return (
     <div className={`rounded-xl border border-neutral-200 bg-white p-5 shadow-sm`}>
       <p className="text-xs font-medium text-neutral-500">{label}</p>
-      <p className={`mt-1 text-2xl font-semibold tracking-tight ${accent ? accentCls[accent].split("")[1] : "text-neutral-900"}`}>
+      <p className={`mt-1 text-2xl font-semibold tracking-tight ${accent ? accentCls[accent].split(" ")[1] : "text-neutral-900"}`}>
         {value}
       </p>
       {sub && <p className="mt-0.5 text-xs text-neutral-400">{sub}</p>}

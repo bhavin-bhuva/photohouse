@@ -609,7 +609,7 @@ export function GalleryCustomisationSection({
         </div>
         {upgradeNotice && (
           <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-            Cinematic, Warm, and Custom themes require PRO or STUDIO.{""}
+            Cinematic, Warm, and Custom themes require PRO or STUDIO.{" "}
             <a href="/pricing" target="_blank" className="underline">View plans →</a>
           </p>
         )}
@@ -771,7 +771,7 @@ export function GalleryCustomisationSection({
         </div>
         {upgradeNotice && (
           <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-            Reveal, Typewriter, and Filmstrip require PRO or STUDIO.{""}
+            Reveal, Typewriter, and Filmstrip require PRO or STUDIO.{" "}
             <a href="/pricing" target="_blank" className="underline">View plans →</a>
           </p>
         )}

@@ -299,7 +299,7 @@ function EventModal({
 
             <div>
               <label htmlFor="event-description" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
-                {t.dashboard.createEvent.descriptionLabel}{""}
+                {t.dashboard.createEvent.descriptionLabel}{" "}
                 <span className="font-normal text-neutral-400">({t.common.optional})</span>
               </label>
               <textarea

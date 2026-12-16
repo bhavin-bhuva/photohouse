@@ -262,11 +262,11 @@ export function DangerZoneSection({
                   Delete this event?
                 </h3>
                 <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
-                  This will permanently delete{""}
+                  This will permanently delete{" "}
                   <span className="font-medium text-neutral-800 dark:text-neutral-200">
                     {photoCount} photo{photoCount !== 1 ? "s" : ""}
-                  </span>{""}
-                  and{""}
+                  </span>{" "}
+                  and{" "}
                   <span className="font-medium text-neutral-800 dark:text-neutral-200">
                     {linkCount} shared link{linkCount !== 1 ? "s" : ""}
                   </span>

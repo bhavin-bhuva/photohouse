@@ -299,7 +299,7 @@ export function WebhookClient({
               autoComplete="new-password"
             />
             <p className="mt-1.5 text-xs text-neutral-400">
-              Paste from{""}
+              Paste from{" "}
               <span className="font-medium text-neutral-500">Stripe Dashboard → Webhooks → your endpoint → Signing secret</span>
             </p>
           </div>
@@ -412,7 +412,7 @@ export function WebhookClient({
       <section className={sectionCls}>
         <div className="mb-5 flex items-center justify-between gap-4">
           <h2 className="text-sm font-semibold text-neutral-400">
-            Event Log{""}
+            Event Log{" "}
             <span className="ml-1 rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-normal normal-case tracking-normal text-neutral-500">
               last 20
             </span>

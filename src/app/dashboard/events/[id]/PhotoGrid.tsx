@@ -529,7 +529,7 @@ function AssignAllBanner({
         <span className="font-medium">
           {count.toLocaleString()} ungrouped {count === 1 ? "photo" : "photos"}
         </span>
-        {""}— assign all to a group?
+        {" "}— assign all to a group?
       </span>
 
       <div className="relative" ref={ref}>
@@ -690,7 +690,7 @@ function PhotoCard({
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === "") {
+          if (e.key === "Enter" || e.key === " ") {
             selectionMode ? onToggleSelect(false) : onOpen();
           }
         }}

@@ -225,7 +225,7 @@ function DeleteModal({ userId, userName, onClose, onDone }: {
     <ModalShell title="Delete account" onClose={onClose}>
       {error && <ErrMsg msg={error} />}
       <p className="mb-3 text-sm text-neutral-500">
-        Permanently deletes <strong className="text-neutral-800">{userName}</strong>&apos;s account and all associated events, photos, and gallery links.{""}
+        Permanently deletes <strong className="text-neutral-800">{userName}</strong>&apos;s account and all associated events, photos, and gallery links.{" "}
         <strong className="text-red-600">This cannot be undone.</strong>
       </p>
       <div className="mb-4">

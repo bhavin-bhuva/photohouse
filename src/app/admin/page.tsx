@@ -261,13 +261,13 @@ export default async function AdminDashboardPage() {
                 <li key={log.id} className="flex items-start gap-3 px-5 py-3">
                   {/* Action badge */}
                   <span className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${actionBadgeClass(log.action)}`}>
-                    {log.action.replace(/_/g, "")}
+                    {log.action.replace(/_/g, " ")}
                   </span>
                   {/* Target + admin */}
                   <div className="min-w-0 flex-1">
                     <p className="truncate text-xs text-neutral-500">
                       <span className="font-medium text-neutral-700">{log.targetType}</span>
-                      {"·"}
+                      {" · "}
                       <span className="font-mono">{log.targetId.slice(0, 10)}…</span>
                     </p>
                     <p className="truncate text-xs text-neutral-400">

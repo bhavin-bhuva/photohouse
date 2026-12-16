@@ -179,7 +179,7 @@ export default async function SharePage({
     studioLogoUrl: logoUrl ?? undefined,
     welcomeMessage: linkExtra.welcomeMessage ?? undefined,
     heroPhotoUrl: heroPhotoUrl ?? undefined,
-    brandColor: brandColor ?? "#1a1a1a",
+    brandColor: brandColor ?? "#d99a4e",
     theme: linkExtra.theme ?? "minimal",
     introAnimation: linkExtra.introAnimation ?? "fade",
     filmstripPhotos: [] as string[],

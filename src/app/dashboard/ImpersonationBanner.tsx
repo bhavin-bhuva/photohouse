@@ -29,9 +29,9 @@ export async function ImpersonationBanner() {
           />
         </svg>
         <span>
-          You are viewing as{""}
+          You are viewing as{" "}
           <strong className="font-semibold">{name}</strong>
-          {""}— actions you take here affect a real account.
+          {" "}— actions you take here affect a real account.
         </span>
       </div>
 

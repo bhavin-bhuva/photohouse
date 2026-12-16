@@ -60,7 +60,7 @@ function positionStyle(pos: string): React.CSSProperties {
 }
 
 function positionLabel(pos: string): string {
-  return pos.replace("_", "").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
+  return pos.replace("_", " ").toLowerCase().replace(/\b\w/g, (c) => c.toUpperCase());
 }
 
 // ─── Component ────────────────────────────────────────────────────────────────
@@ -143,7 +143,7 @@ export function WatermarkSection({
             <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clipRule="evenodd" />
           </svg>
           <p className="text-xs text-amber-700 dark:text-amber-400">
-            Watermarks are applied to downloads on PRO and STUDIO plans.{""}
+            Watermarks are applied to downloads on PRO and STUDIO plans.{" "}
             <a href="/pricing" target="_blank" className="underline">Upgrade →</a>
           </p>
         </div>

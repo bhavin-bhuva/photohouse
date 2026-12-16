@@ -9,11 +9,11 @@ import { ActivityClient, type AdminOption } from "./ActivityClient";
 function actionBadgeCls(action: string): string {
   const prefix = action.split("_")[0];
   const map: Record<string, string> = {
-    DELETED:      "bg-red-100 text-red-700",
-    SUSPENDED:    "bg-red-100 text-red-700",
+    DELETED:      "bg-red-100     text-red-700",
+    SUSPENDED:    "bg-red-100     text-red-700",
     UNSUSPENDED:  "bg-emerald-100 text-emerald-700",
     RESTORED:     "bg-emerald-100 text-emerald-700",
-    CHANGED:      "bg-amber-100 text-amber-700",
+    CHANGED:      "bg-amber-100   text-amber-700",
     RESET:        "bg-brand-100 text-brand-700",
     IMPERSONATED: "bg-brand-100 text-brand-700",
     EXITED:       "bg-neutral-100 text-neutral-600",
@@ -145,7 +145,7 @@ export default async function ActivityPage({
                 href={`?action=${encodeURIComponent(action)}`}
                 className={`flex items-center gap-1.5 rounded-full px-3 py-1 text-xs font-medium transition-opacity hover:opacity-80 ${actionBadgeCls(action)}`}
               >
-                <span>{action.replace(/_/g, "")}</span>
+                <span>{action.replace(/_/g, " ")}</span>
                 <span className="opacity-70">× {_count.id}</span>
               </Link>
             ))}

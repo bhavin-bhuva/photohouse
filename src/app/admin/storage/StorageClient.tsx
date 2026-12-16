@@ -87,7 +87,7 @@ function IncreaseLimitModal({
         <div className="border-b border-neutral-100 px-5 py-4">
           <h2 className="text-sm font-semibold text-neutral-900">Increase storage limit</h2>
           <p className="mt-0.5 text-xs text-neutral-400">
-            For <strong className="text-neutral-700">{row.name ?? row.email}</strong> — current limit:{""}
+            For <strong className="text-neutral-700">{row.name ?? row.email}</strong> — current limit:{" "}
             <strong className="text-neutral-700">{fmtBytes(BigInt(row.storageLimit))}</strong>
           </p>
         </div>
@@ -139,7 +139,7 @@ function IncreaseLimitModal({
           {/* Reason */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-neutral-400">
-              Reason{""}
+              Reason{" "}
               <span className="normal-case font-normal text-neutral-300">(logged to activity)</span>
             </label>
             <textarea

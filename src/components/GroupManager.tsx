@@ -173,7 +173,7 @@ function DeleteModal({
         </h3>
 
         <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
-          This group contains{""}
+          This group contains{" "}
           <span className="font-medium text-neutral-700 dark:text-neutral-300">
             {group.photoCount} {group.photoCount === 1 ? "photo" : "photos"}
           </span>

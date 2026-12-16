@@ -38,11 +38,11 @@ function formatTs(iso: string): { date: string; time: string } {
 
 // Action badge
 const ACTION_STYLE: Record<string, string> = {
-  DELETED:          "bg-red-100 text-red-700",
-  SUSPENDED:        "bg-red-100 text-red-700",
+  DELETED:          "bg-red-100     text-red-700",
+  SUSPENDED:        "bg-red-100     text-red-700",
   UNSUSPENDED:      "bg-emerald-100 text-emerald-700",
   RESTORED:         "bg-emerald-100 text-emerald-700",
-  CHANGED:          "bg-amber-100 text-amber-700",
+  CHANGED:          "bg-amber-100   text-amber-700",
   RESET:            "bg-brand-100 text-brand-700",
   IMPERSONATED:     "bg-brand-100 text-brand-700",
   EXITED:           "bg-neutral-100 text-neutral-600",
@@ -55,7 +55,7 @@ function actionBadgeCls(action: string): string {
 }
 
 function actionLabel(action: string): string {
-  return action.replace(/_/g, "");
+  return action.replace(/_/g, " ");
 }
 
 // Target type badge

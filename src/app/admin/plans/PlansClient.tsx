@@ -594,15 +594,15 @@ function SyncModal({
                     <p className="font-medium text-neutral-800">{r.planName}</p>
                     {r.priceChanged && (
                       <p className="text-neutral-600">
-                        Price: <span className="line-through text-neutral-400">${r.oldPrice}</span>{""}
+                        Price: <span className="line-through text-neutral-400">${r.oldPrice}</span>{" "}
                         → <span className="font-medium text-amber-700">${r.newPrice}</span>
                       </p>
                     )}
                     {r.productIdChanged && (
                       <p className="text-neutral-600 text-xs mt-0.5">
                         Product ID changed
-                        {r.oldProductId ? `: ${r.oldProductId.slice(-8)}` : "(was null)"}
-                        {"→"}
+                        {r.oldProductId ? `: ${r.oldProductId.slice(-8)}` : " (was null)"}
+                        {" → "}
                         {r.newProductId ? r.newProductId.slice(-8) : "null"}
                       </p>
                     )}

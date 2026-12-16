@@ -85,7 +85,7 @@ export function StorageChart({ data }: { data: PlanBreakdown[] }) {
           tickLine={false}
         />
         <YAxis
-          tickFormatter={(v: number) => v >= 1 ? `${v.toFixed(0)} GB`:`${(v * 1024).toFixed(0)} MB`}
+          tickFormatter={(v: number) => v >= 1 ? `${v.toFixed(0)} GB` : `${(v * 1024).toFixed(0)} MB`}
           tick={{ fontSize: 11, fill: chartColors.tickSecondary }}
           axisLine={false}
           tickLine={false}

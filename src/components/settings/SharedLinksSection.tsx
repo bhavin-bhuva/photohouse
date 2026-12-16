@@ -312,7 +312,7 @@ function LinkCard({
       <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
         Created {formatDate(link.createdAt)}
         {link.expiresAt && (
-          <> · {isExpired ? `Expired ${formatDateShort(link.expiresAt)}`:`Exp ${formatDateShort(link.expiresAt)}`}</>
+          <> · {isExpired ? `Expired ${formatDateShort(link.expiresAt)}` : `Exp ${formatDateShort(link.expiresAt)}`}</>
         )}
       </p>
 
@@ -544,7 +544,7 @@ function CreateEditDrawer({
     setQrGenerating(null);
     if ("error" in result) { setQrError(result.error); return; }
     const slug = editLink.slug;
-    triggerQrDownload(result.data, type === "card" ? `qr-card-${slug}.png` : type === "a4" ? `qr-a4-${slug}.png`:`qr-${slug}.png`);
+    triggerQrDownload(result.data, type === "card" ? `qr-card-${slug}.png` : type === "a4" ? `qr-a4-${slug}.png` : `qr-${slug}.png`);
   }
 
   const galleryUrl = editLink ? `${baseUrl}/share/${editLink.slug}` : "";
@@ -815,14 +815,14 @@ function CreateEditDrawer({
           <DrawerSection label="Gallery">
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
               <p className="text-sm text-neutral-600 dark:text-neutral-400">
-                Gallery theme, welcome screen, and animation are configured in the{""}
+                Gallery theme, welcome screen, and animation are configured in the{" "}
                 <a
                   href="#gallery"
                   onClick={(e) => { e.preventDefault(); onClose(); setTimeout(() => document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" }), 50); }}
                   className="font-medium text-brand-700 hover:underline dark:text-brand-400"
                 >
                   Gallery customisation
-                </a>{""}
+                </a>{" "}
                 section and apply to all links for this event.
               </p>
             </div>
