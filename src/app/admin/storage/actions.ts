@@ -56,7 +56,8 @@ export async function recalculateAllStorageAction(): Promise<{
     const updates = await Promise.all(
       users.map(async (u) => {
         const agg = await db.photo.aggregate({
-          where: { event: { userId: u.id } },
+          // Only finished photos are counted (uploads add on completion, deletes subtract READY only)
+          where: { event: { userId: u.id }, status: "READY" },
           _sum:  { size: true },
         });
         return db.user.update({

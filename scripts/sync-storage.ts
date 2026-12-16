@@ -35,7 +35,8 @@ async function main() {
 
   for (const user of users) {
     const agg = await db.photo.aggregate({
-      where: { event: { userId: user.id } },
+      // Only finished photos are counted (uploads add on completion, deletes subtract READY only)
+      where: { event: { userId: user.id }, status: "READY" },
       _sum: { size: true },
     });
 

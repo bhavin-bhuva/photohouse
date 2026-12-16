@@ -6,6 +6,7 @@ import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { deleteS3Object, deleteS3Objects } from "@/lib/s3";
 import { previewKeyFor } from "@/lib/storage-keys";
+import { deletePhotoRowsCounted, faceCropKeys, refreshFaceClusters } from "@/lib/photo-cleanup";
 import { checkStorageLimit } from "@/lib/storage";
 import { getCloudfrontPreviewUrl, getCloudfrontSignedUrl } from "@/lib/cloudfront";
 import { createThumbnail } from "@/lib/thumbnail";
@@ -155,19 +156,25 @@ export async function deletePhotoAction(
   const s3Result = await deleteS3Object(photo.s3Key);
   if (s3Result.error) return { error: s3Result.error };
 
-  // Best-effort thumbnail cleanup — orphaned thumb is acceptable if this fails
+  // Best-effort cleanup of derived files: thumbnail, preview and face crops (a cluster cover is one of
+  // these crops). Their rows cascade with the photo, so this is the last chance to find the keys.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const thumbKey = (photo as any).thumbS3Key as string | null;
-  if (thumbKey) await deleteS3Object(thumbKey).catch(() => undefined);
-  await deleteS3Object(previewKeyFor(photo.s3Key)).catch(() => undefined);
-
-  await db.$transaction([
-    db.photo.delete({ where: { id: photoId } }),
-    db.user.update({
-      where: { id: session.user.id },
-      data: { storageUsedBytes: { decrement: BigInt(photo.size) } },
-    }),
+  // The original is already deleted: nothing here may throw before the row goes (a failed lookup only
+  // means fewer crops removed). If the row delete below fails, the user's retry finishes the job.
+  const [crops, cropsByPath] = await Promise.all([
+    db.faceRecord.findMany({ where: { photoId }, select: { cropS3Key: true } }).catch(() => []),
+    faceCropKeys(photo.event.id, [photoId]),
   ]);
+  await deleteS3Objects([...new Set([
+    ...(thumbKey ? [thumbKey] : []),
+    previewKeyFor(photo.s3Key),
+    ...crops.map((c) => c.cropS3Key),
+    ...cropsByPath,
+  ])]).catch(() => undefined);
+
+  const { clusterIds } = await deletePhotoRowsCounted(session.user.id, { id: photoId });
+  await refreshFaceClusters(clusterIds).catch((e) => console.error("[deletePhoto] cluster refresh:", e));
 
   revalidatePath(`/dashboard/events/${photo.event.id}`);
   revalidatePath("/dashboard");
@@ -181,7 +188,7 @@ export async function bulkDeletePhotosAction(
   if (!session) return { deleted: 0, error: "Unauthorized." };
   if (photoIds.length === 0) return { deleted: 0 };
 
-  type PhotoRow = { id: string; s3Key: string; thumbS3Key?: string | null; size: number; event: { id: string } };
+  type PhotoRow = { id: string; s3Key: string; thumbS3Key?: string | null; size: number; status: string; event: { id: string } };
   // Verify ownership of all photos in a single query
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const photos = (await db.photo.findMany({
@@ -193,24 +200,27 @@ export async function bulkDeletePhotosAction(
 
   if (photos.length === 0) return { deleted: 0 };
 
-  // Delete S3 objects — best-effort; orphaned objects are acceptable over blocking the delete
-  const keys: string[] = photos.flatMap((p) => [
-    p.s3Key,
-    ...(p.thumbS3Key ? [p.thumbS3Key] : []),
-    previewKeyFor(p.s3Key),
-  ]);
-  if (keys.length > 0) await deleteS3Objects(keys).catch(() => undefined);
-
-  const totalSize = photos.reduce((sum, p) => sum + p.size, 0);
   const ids = photos.map((p) => p.id);
+  // Face crops (cluster covers are among them) cascade with the photos: collect their keys first
+  const crops = await db.faceRecord.findMany({ where: { photoId: { in: ids } }, select: { cropS3Key: true } });
+  const byEvent = new Map<string, string[]>();
+  for (const p of photos) byEvent.set(p.event.id, [...(byEvent.get(p.event.id) ?? []), p.id]);
+  const cropsByPath = (await Promise.all([...byEvent].map(([e, pIds]) => faceCropKeys(e, pIds)))).flat();
 
-  await db.$transaction([
-    db.photo.deleteMany({ where: { id: { in: ids } } }),
-    db.user.update({
-      where: { id: session.user.id },
-      data: { storageUsedBytes: { decrement: BigInt(totalSize) } },
-    }),
-  ]);
+  // Delete S3 objects — best-effort; orphaned objects are acceptable over blocking the delete
+  const keys: string[] = [
+    ...photos.flatMap((p) => [
+      p.s3Key,
+      ...(p.thumbS3Key ? [p.thumbS3Key] : []),
+      previewKeyFor(p.s3Key),
+    ]),
+    ...crops.map((c) => c.cropS3Key),
+    ...cropsByPath,
+  ];
+  if (keys.length > 0) await deleteS3Objects([...new Set(keys)]).catch(() => undefined);
+
+  const { clusterIds } = await deletePhotoRowsCounted(session.user.id, { id: { in: ids } });
+  await refreshFaceClusters(clusterIds).catch((e) => console.error("[bulkDeletePhotos] cluster refresh:", e));
 
   const eventIds = [...new Set(photos.map((p) => p.event.id))];
   for (const eId of eventIds) revalidatePath(`/dashboard/events/${eId}`);
