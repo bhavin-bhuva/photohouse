@@ -34,6 +34,7 @@ export interface CompletedPart {
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 class StorageLimitError extends Error {}
+class GoneError extends Error {}
 
 /** Photo.size is a Postgres int4: one file can be at most 2 GiB - 1 byte. */
 const MAX_FILE_BYTES = 2_147_483_647;
@@ -159,6 +160,7 @@ export async function completeMultipartUpload(
     select: {
       id: true,
       status: true,
+      createdAt: true,
       s3Key: true,
       size: true,
       eventId: true,
@@ -170,6 +172,9 @@ export async function completeMultipartUpload(
   // A retry after a lost response: the first call already finished this photo
   if (photo.status === "READY") return { success: true, photoId };
   if (photo.status !== "UPLOADING") return { error: "Photo not found." };
+  // Older than a day: its reservation has lapsed and the stale-upload cron may be removing it right now,
+  // so it is not assembled (the client starts the file again).
+  if (photo.createdAt.getTime() < Date.now() - STALE_UPLOAD_MS) return { error: "Upload expired. Please upload the file again." };
   // The key and size the browser sends are not trusted: the photo row's key is used, and the size is
   // read from storage once the object exists.
   void s3Key; void fileSize;
@@ -231,7 +236,12 @@ export async function completeMultipartUpload(
         where: { id: photoId, status: "UPLOADING" },
         data: { status: "READY", size: realSize, width: dimension(width), height: dimension(height) },
       });
-      if (count === 0) return false; // a parallel call already finished it
+      if (count === 0) {
+        // Finished by a parallel call (success), or removed meanwhile (failure)
+        const now = await tx.photo.findUnique({ where: { id: photoId }, select: { status: true } });
+        if (now?.status === "READY") return false;
+        throw new GoneError();
+      }
       await tx.user.update({
         where: { id: session.user.id },
         data: { storageUsedBytes: { increment: BigInt(realSize) } },
@@ -241,6 +251,7 @@ export async function completeMultipartUpload(
     // false: a parallel call finished it first
     if (!done) return { success: true, photoId };
   } catch (err) {
+    if (err instanceof GoneError) return { error: "Photo not found." };
     if (!(err instanceof StorageLimitError)) throw err;
     // Only if the row is still unfinished: a parallel call may have completed this photo meanwhile.
     const { count } = await db.photo
@@ -331,17 +342,23 @@ export async function abortMultipartUpload(
   if (!photo) return { error: "Photo not found." };
   void s3Key; // the browser's key is not trusted
 
-  // Tell S3 to discard all uploaded parts — this releases S3 storage
-  await s3.send(
-    new AbortMultipartUploadCommand({
-      Bucket: BUCKET,
-      Key: photo.s3Key,
-      UploadId: uploadId,
-    })
-  );
+  // Tell S3 to discard all uploaded parts — this releases S3 storage. NoSuchUpload: the parts were
+  // already assembled (a completion failed after that step), so the assembled object goes instead.
+  try {
+    await s3.send(
+      new AbortMultipartUploadCommand({
+        Bucket: BUCKET,
+        Key: photo.s3Key,
+        UploadId: uploadId,
+      })
+    );
+  } catch (err) {
+    if ((err as { name?: string }).name !== "NoSuchUpload") throw err;
+  }
 
   // Remove the in-progress Photo row — storage was never incremented so no decrement needed
-  await db.photo.delete({ where: { id: photoId } });
+  const { count } = await db.photo.deleteMany({ where: { id: photoId, status: "UPLOADING" } });
+  if (count > 0) await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: photo.s3Key })).catch(() => undefined);
 
   return { success: true };
 }
