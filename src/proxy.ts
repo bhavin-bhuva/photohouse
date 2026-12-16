@@ -14,7 +14,12 @@ export async function proxy(request: NextRequest) {
   let token = decoded;
   if (decoded) {
     const account = await activeAccount(decoded.id ?? decoded.sub);
-    if (!account) return NextResponse.redirect(new URL("/api/auth/force-signout", request.url));
+    if (!account) {
+      // On the sign-in pages a dead session simply counts as signed out (no redirect loop, even if a
+      // browser kept the cookie); everywhere else the cookies are cleared first.
+      if (authRoutes.includes(pathname)) return NextResponse.next();
+      return NextResponse.redirect(new URL("/api/auth/force-signout", request.url));
+    }
     token = { ...decoded, role: account.role };
   }
 

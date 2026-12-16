@@ -67,9 +67,11 @@ export const authOptions: NextAuthOptions = {
         return token;
       }
       // Every session read re-checks the account: suspended or deleted → no session; role from the DB.
+      // Recomputed on every read, so an account that is unsuspended again works without a new sign-in.
       const account = await activeAccount(token.id);
       if (!account) return { ...token, revoked: true };
       token.role = account.role;
+      delete token.revoked;
       return token;
     },
     session({ session, token }) {
