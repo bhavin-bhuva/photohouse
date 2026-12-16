@@ -22,23 +22,17 @@ export function resolveTheme(theme: Theme): ResolvedTheme {
 export function applyTheme(resolved: ResolvedTheme, animate: boolean = true) {
   const root = document.documentElement
 
-  if (!animate) {
-    root.classList.add('no-transitions')
-  }
+  // Colours cross-fade only while the user toggles the theme; at every other
+  // moment elements keep their own (named) transitions.
+  if (animate) root.classList.add('theme-transition')
 
   root.setAttribute('data-theme', resolved)
   // Also set class for any libraries that use .dark class
   root.classList.remove('light', 'dark')
   root.classList.add(resolved)
 
-  if (!animate) {
-    // Two rAF frames: first lets the DOM update, second lets paint happen
-    // before re-enabling transitions
-    requestAnimationFrame(() => {
-      requestAnimationFrame(() => {
-        root.classList.remove('no-transitions')
-      })
-    })
+  if (animate) {
+    window.setTimeout(() => root.classList.remove('theme-transition'), 240)
   }
 }
 

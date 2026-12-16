@@ -47,7 +47,7 @@ export function NewSelectionEmail({
 
           {/* Body */}
           <Section style={content}>
-            <Heading style={h1}>New Photo Selection</Heading>
+            <Heading style={h1}>New photo selection</Heading>
             <Text style={paragraph}>
               <strong>{customerName}</strong> has submitted a photo selection
               from your event <strong>{eventTitle}</strong>.
@@ -89,7 +89,7 @@ export function NewSelectionEmail({
 
             <Section style={{ textAlign: "center" as const, marginTop: "32px" }}>
               <Link href={eventUrl} style={button}>
-                View Selection
+                View selection
               </Link>
             </Section>
 

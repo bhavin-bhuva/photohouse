@@ -323,7 +323,7 @@ export function WelcomeScreen({
             />
           ) : (
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl text-base font-bold tracking-wide shadow-lg"
+              className="flex h-16 w-16 items-center justify-center rounded-2xl text-base font-semibold tracking-wide shadow-lg"
               style={{
                 background: brandColor,
                 color: "#fff",
@@ -333,7 +333,7 @@ export function WelcomeScreen({
             </div>
           )}
           <p
-            className="text-lg font-medium tracking-widest uppercase"
+            className="text-lg font-medium"
             style={{ color: mutedColor, letterSpacing: "0.15em" }}
           >
             {studioName}
@@ -389,16 +389,16 @@ export function WelcomeScreen({
           {/* CTA button */}
           <button
             onClick={handleContinue}
-            className="group flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition-all duration-200 hover:scale-105 active:scale-95"
+            className="group flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
             style={{
-              background: `var(--theme-accent, ${brandColor ?? "#4f46e5"})`,
-              color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#4f46e5")})`,
+              background: `var(--theme-accent, ${brandColor ?? "#d99a4e"})`,
+              color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#d99a4e")})`,
               maxWidth: 320,
               width: "100%",
               justifyContent: "center",
             }}
           >
-            View Your Photos
+            View your photos
             <svg
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
               viewBox="0 0 20 20"

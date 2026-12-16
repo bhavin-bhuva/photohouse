@@ -40,16 +40,16 @@ function ConfirmDialog({
 }) {
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+      <div className="w-full max-w-sm overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-900">
         <div className="p-6">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">{title}</h3>
-          <div className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">{body}</div>
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">{title}</h3>
+          <div className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">{body}</div>
         </div>
-        <div className="flex justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="flex justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
           <button
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
           >
             Cancel
           </button>
@@ -57,7 +57,7 @@ function ConfirmDialog({
             onClick={onConfirm}
             disabled={busy}
             className={`flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold text-white disabled:opacity-40 ${
-              destructive ? "bg-red-600 hover:bg-red-500" : "bg-zinc-900 hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900"
+              destructive ? "bg-red-600 hover:bg-red-500" : "bg-neutral-900 hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900"
             }`}
           >
             {busy && (
@@ -95,8 +95,8 @@ function DangerRow({
   return (
     <div className="flex items-start justify-between gap-6">
       <div className="min-w-0">
-        <p className="text-sm font-medium text-zinc-800 dark:text-zinc-200">{title}</p>
-        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">{description}</p>
+        <p className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{title}</p>
+        <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">{description}</p>
       </div>
       <button
         type="button"
@@ -183,11 +183,11 @@ export function DangerZoneSection({
     >
       {/* Archive */}
       <DangerRow
-        title={archived ? "Event Archived" : "Archive Event"}
+        title={archived ? "Event archived" : "Archive event"}
         description={archived
           ? "This event is hidden from your dashboard. Photos and links remain accessible."
           : "Hide this event from your dashboard. Photos and links remain accessible."}
-        buttonLabel={archived ? "Unarchive Event" : "Archive Event"}
+        buttonLabel={archived ? "Unarchive event" : "Archive event"}
         disabled={archiving}
         onClick={archived ? handleUnarchive : () => setShowArchiveDialog(true)}
       />
@@ -196,9 +196,9 @@ export function DangerZoneSection({
 
       {/* Revoke all links */}
       <DangerRow
-        title="Revoke All Links"
+        title="Revoke all links"
         description="Immediately disable all shared links. Clients will lose access instantly."
-        buttonLabel="Revoke All Links"
+        buttonLabel="Revoke all links"
         disabled={linkCount === 0 || revoking}
         onClick={() => setShowRevokeDialog(true)}
       />
@@ -207,9 +207,9 @@ export function DangerZoneSection({
 
       {/* Delete event */}
       <DangerRow
-        title="Delete Event"
+        title="Delete event"
         description="Permanently delete this event, all photos, and all shared links. This cannot be undone."
-        buttonLabel="Delete Event"
+        buttonLabel="Delete event"
         filled
         disabled={deleting}
         onClick={() => { setDeleteTyped(""); setShowDeleteDialog(true); }}
@@ -227,7 +227,7 @@ export function DangerZoneSection({
         <ConfirmDialog
           title="Archive this event?"
           body="The event will be hidden from your dashboard. Photos and shared links remain accessible to clients."
-          confirmLabel="Archive Event"
+          confirmLabel="Archive event"
           onConfirm={handleArchive}
           onCancel={() => setShowArchiveDialog(false)}
           busy={archiving}
@@ -240,7 +240,7 @@ export function DangerZoneSection({
         <ConfirmDialog
           title={`Revoke ${linkCount} ${linkCount === 1 ? "link" : "links"}?`}
           body="All shared links for this event will be permanently deleted. Clients will lose access immediately."
-          confirmLabel="Revoke All Links"
+          confirmLabel="Revoke all links"
           onConfirm={handleRevoke}
           onCancel={() => setShowRevokeDialog(false)}
           busy={revoking}
@@ -251,32 +251,32 @@ export function DangerZoneSection({
       {showDeleteDialog &&
         createPortal(
           <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-            <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+            <div className="w-full max-w-md overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-900">
               <div className="p-6">
                 <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/50">
                   <svg className="h-5 w-5 text-red-600 dark:text-red-400" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clipRule="evenodd" />
                   </svg>
                 </div>
-                <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                <h3 className="mt-4 text-base font-semibold text-neutral-900 dark:text-neutral-50">
                   Delete this event?
                 </h3>
-                <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+                <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
                   This will permanently delete{" "}
-                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                  <span className="font-medium text-neutral-800 dark:text-neutral-200">
                     {photoCount} photo{photoCount !== 1 ? "s" : ""}
                   </span>{" "}
                   and{" "}
-                  <span className="font-medium text-zinc-800 dark:text-zinc-200">
+                  <span className="font-medium text-neutral-800 dark:text-neutral-200">
                     {linkCount} shared link{linkCount !== 1 ? "s" : ""}
                   </span>
                   . This cannot be undone.
                 </p>
 
                 <div className="mt-5">
-                  <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400">
                     To confirm, type the event name:
-                    <span className="ml-1 font-mono font-semibold text-zinc-700 dark:text-zinc-300">
+                    <span className="ml-1 font-mono font-semibold text-neutral-700 dark:text-neutral-300">
                       {eventName}
                     </span>
                   </label>
@@ -284,18 +284,18 @@ export function DangerZoneSection({
                     type="text"
                     value={deleteTyped}
                     onChange={(e) => setDeleteTyped(e.target.value)}
-                    className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
+                    className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50"
                     placeholder={eventName}
                     autoFocus
                   />
                 </div>
               </div>
 
-              <div className="flex justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+              <div className="flex justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
                 <button
                   onClick={() => setShowDeleteDialog(false)}
                   disabled={deleting}
-                  className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                  className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
                 >
                   Cancel
                 </button>
@@ -310,7 +310,7 @@ export function DangerZoneSection({
                       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
                     </svg>
                   )}
-                  Delete Event
+                  Delete event
                 </button>
               </div>
             </div>

@@ -14,12 +14,12 @@ function actionBadgeCls(action: string): string {
     UNSUSPENDED:  "bg-emerald-100 text-emerald-700",
     RESTORED:     "bg-emerald-100 text-emerald-700",
     CHANGED:      "bg-amber-100   text-amber-700",
-    RESET:        "bg-sky-100     text-sky-700",
-    IMPERSONATED: "bg-violet-100  text-violet-700",
-    EXITED:       "bg-zinc-100    text-zinc-600",
-    INCREASED:    "bg-blue-100    text-blue-700",
+    RESET:        "bg-brand-100 text-brand-700",
+    IMPERSONATED: "bg-brand-100 text-brand-700",
+    EXITED:       "bg-neutral-100 text-neutral-600",
+    INCREASED:    "bg-brand-100 text-brand-700",
   };
-  return map[prefix] ?? "bg-zinc-100 text-zinc-600";
+  return map[prefix] ?? "bg-neutral-100 text-neutral-600";
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -116,27 +116,27 @@ export default async function ActivityPage({
       {/* ── Summary stats ── */}
       <div className="grid grid-cols-3 gap-4">
         <div className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <p className="text-xs font-medium text-zinc-500">Total Actions</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{totalLogs.toLocaleString()}</p>
-          <p className="mt-0.5 text-xs text-zinc-400">all time</p>
+          <p className="text-xs font-medium text-neutral-500">Total actions</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{totalLogs.toLocaleString()}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">all time</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <p className="text-xs font-medium text-zinc-500">Today</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{todayLogs.toLocaleString()}</p>
-          <p className="mt-0.5 text-xs text-zinc-400">actions logged</p>
+          <p className="text-xs font-medium text-neutral-500">Today</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{todayLogs.toLocaleString()}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">actions logged</p>
         </div>
         <div className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <p className="text-xs font-medium text-zinc-500">Last 7 Days</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{weekLogs.toLocaleString()}</p>
-          <p className="mt-0.5 text-xs text-zinc-400">actions logged</p>
+          <p className="text-xs font-medium text-neutral-500">Last 7 Days</p>
+          <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{weekLogs.toLocaleString()}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">actions logged</p>
         </div>
       </div>
 
       {/* ── Action breakdown ── */}
       {recentByAction.length > 0 && (
         <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
-          <div className="border-b border-zinc-100 px-5 py-3">
-            <h2 className="text-xs font-semibold uppercase tracking-wide text-zinc-500">Action Breakdown</h2>
+          <div className="border-b border-neutral-100 px-5 py-3">
+            <h2 className="text-xs font-semibold text-neutral-500">Action breakdown</h2>
           </div>
           <div className="flex flex-wrap gap-3 px-5 py-3">
             {recentByAction.map(({ action, _count }) => (
@@ -155,7 +155,7 @@ export default async function ActivityPage({
 
       {/* ── Full audit table ── */}
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-zinc-900">Audit Trail</h2>
+        <h2 className="text-sm font-semibold text-neutral-900">Audit trail</h2>
         <ActivityClient
           rows={rows}
           total={total}

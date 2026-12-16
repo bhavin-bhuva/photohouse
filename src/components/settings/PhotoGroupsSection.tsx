@@ -17,13 +17,13 @@ export function PhotoGroupsSection({ eventId, initialGroups, ungroupedCount }: P
   return (
     <div className="space-y-4">
       {/* Stats bar */}
-      <div className="flex flex-wrap items-center gap-1.5 text-sm text-zinc-500 dark:text-zinc-400">
-        <span className="font-medium text-zinc-700 dark:text-zinc-300">
+      <div className="flex flex-wrap items-center gap-1.5 text-sm text-neutral-500 dark:text-neutral-400">
+        <span className="font-medium text-neutral-700 dark:text-neutral-300">
           {groupCount} {groupCount === 1 ? "group" : "groups"}
         </span>
-        <span className="text-zinc-300 dark:text-zinc-600">·</span>
+        <span className="text-neutral-300 dark:text-neutral-600">·</span>
         <span>{totalGrouped} photos grouped</span>
-        <span className="text-zinc-300 dark:text-zinc-600">·</span>
+        <span className="text-neutral-300 dark:text-neutral-600">·</span>
         <span>{ungroupedCount} ungrouped</span>
       </div>
 

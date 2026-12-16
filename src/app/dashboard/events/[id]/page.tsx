@@ -243,10 +243,10 @@ export default async function EventPage({
     : null;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
 
       {/* ── Top bar ── */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/90">
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90">
 
         {/* ── Desktop header (sm+) ── */}
         <div className="mx-auto hidden max-w-6xl px-6 py-4 sm:block">
@@ -254,7 +254,7 @@ export default async function EventPage({
             <div className="flex min-w-0 flex-1 items-center gap-3">
               <Link
                 href="/dashboard"
-                className="shrink-0 rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                 aria-label={t.nav.backToDashboard}
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -262,29 +262,29 @@ export default async function EventPage({
                 </svg>
               </Link>
               <div className="min-w-0">
-                <h1 className="truncate text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                <h1 className="truncate text-lg font-semibold text-neutral-900 dark:text-neutral-50">
                   {event.name}
                 </h1>
                 <div className="flex flex-wrap items-center gap-x-3 gap-y-0.5">
-                  <span className="text-sm text-zinc-500 dark:text-zinc-400">{formatDate(event.date)}</span>
-                  <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                  <span className="text-sm text-zinc-500 dark:text-zinc-400">{t.common.photoCount(event._count.photos)}</span>
+                  <span className="text-sm text-neutral-500 dark:text-neutral-400">{formatDate(event.date)}</span>
+                  <span className="text-neutral-300 dark:text-neutral-600">·</span>
+                  <span className="text-sm text-neutral-500 dark:text-neutral-400">{t.common.photoCount(event._count.photos)}</span>
                   {groups.length > 0 && (
                     <>
-                      <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400">{groups.length} {groups.length === 1 ? "group" : "groups"}</span>
+                      <span className="text-neutral-300 dark:text-neutral-600">·</span>
+                      <span className="text-sm text-neutral-500 dark:text-neutral-400">{groups.length} {groups.length === 1 ? "group" : "groups"}</span>
                     </>
                   )}
                   {event._count.sharedLinks > 0 && (
                     <>
-                      <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400">{event._count.sharedLinks} {event._count.sharedLinks === 1 ? "link" : "links"}</span>
+                      <span className="text-neutral-300 dark:text-neutral-600">·</span>
+                      <span className="text-sm text-neutral-500 dark:text-neutral-400">{event._count.sharedLinks} {event._count.sharedLinks === 1 ? "link" : "links"}</span>
                     </>
                   )}
                   {totalSizeBytes > 0 && (
                     <>
-                      <span className="text-zinc-300 dark:text-zinc-600">·</span>
-                      <span className="text-sm text-zinc-500 dark:text-zinc-400">{formatBytes(totalSizeBytes)}</span>
+                      <span className="text-neutral-300 dark:text-neutral-600">·</span>
+                      <span className="text-sm text-neutral-500 dark:text-neutral-400">{formatBytes(totalSizeBytes)}</span>
                     </>
                   )}
                 </div>
@@ -294,13 +294,13 @@ export default async function EventPage({
               <UploadModal
                 eventId={id}
                 groups={groups as GroupOption[]}
-                triggerClassName="flex items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+                triggerClassName="flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
               />
               <Link
                 href={`/dashboard/events/${id}/settings`}
-                title="Event Settings"
-                aria-label="Event Settings"
-                className="flex h-10 w-10 items-center justify-center rounded-lg border border-zinc-300 bg-white text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                title="Event settings"
+                aria-label="Event settings"
+                className="flex h-10 w-10 items-center justify-center rounded-lg border border-neutral-300 bg-white text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" />
@@ -309,7 +309,7 @@ export default async function EventPage({
             </div>
           </div>
           {event.description && (
-            <p className="mt-2 ml-9 text-sm text-zinc-500 dark:text-zinc-400">{event.description}</p>
+            <p className="mt-2 ml-9 text-sm text-neutral-500 dark:text-neutral-400">{event.description}</p>
           )}
         </div>
 
@@ -319,30 +319,30 @@ export default async function EventPage({
           <div className="flex min-w-0 items-center gap-2">
             <Link
               href="/dashboard"
-              className="shrink-0 rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
               aria-label={t.nav.backToDashboard}
             >
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clipRule="evenodd" />
               </svg>
             </Link>
-            <h1 className="min-w-0 truncate text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <h1 className="min-w-0 truncate text-base font-semibold text-neutral-900 dark:text-neutral-50">
               {event.name}
             </h1>
           </div>
 
           {/* Row 2: Stats */}
-          <div className="flex flex-wrap items-center gap-x-2 gap-y-0 text-[13px] text-zinc-500 dark:text-zinc-400">
+          <div className="flex flex-wrap items-center gap-x-2 gap-y-0 text-[13px] text-neutral-500 dark:text-neutral-400">
             <span>{t.common.photoCount(event._count.photos)}</span>
             {groups.length > 0 && (
               <>
-                <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                <span className="text-neutral-300 dark:text-neutral-600">·</span>
                 <span>{groups.length} {groups.length === 1 ? "group" : "groups"}</span>
               </>
             )}
             {totalSizeBytes > 0 && (
               <>
-                <span className="text-zinc-300 dark:text-zinc-600">·</span>
+                <span className="text-neutral-300 dark:text-neutral-600">·</span>
                 <span>{formatBytes(totalSizeBytes)}</span>
               </>
             )}
@@ -353,13 +353,13 @@ export default async function EventPage({
             <UploadModal
               eventId={id}
               groups={groups as GroupOption[]}
-              triggerClassName="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-zinc-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+              triggerClassName="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-neutral-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
             />
             <Link
               href={`/dashboard/events/${id}/settings`}
-              aria-label="Event Settings"
-              title="Event Settings"
-              className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-zinc-300 bg-white text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              aria-label="Event settings"
+              title="Event settings"
+              className="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M7.84 1.804A1 1 0 0 1 8.82 1h2.36a1 1 0 0 1 .98.804l.331 1.652a6.993 6.993 0 0 1 1.929 1.115l1.598-.54a1 1 0 0 1 1.186.447l1.18 2.044a1 1 0 0 1-.205 1.251l-1.267 1.113a7.047 7.047 0 0 1 0 2.228l1.267 1.113a1 1 0 0 1 .206 1.25l-1.18 2.045a1 1 0 0 1-1.187.447l-1.598-.54a6.993 6.993 0 0 1-1.929 1.115l-.33 1.652a1 1 0 0 1-.98.804H8.82a1 1 0 0 1-.98-.804l-.331-1.652a6.993 6.993 0 0 1-1.929-1.115l-1.598.54a1 1 0 0 1-1.186-.447l-1.18-2.044a1 1 0 0 1 .205-1.251l1.267-1.114a7.05 7.05 0 0 1 0-2.227L1.821 7.773a1 1 0 0 1-.206-1.25l1.18-2.045a1 1 0 0 1 1.187-.447l1.598.54A6.992 6.992 0 0 1 7.51 3.456l.33-1.652ZM10 13a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" />
@@ -375,14 +375,14 @@ export default async function EventPage({
       <CoverPhotoUpload eventId={id} currentCoverUrl={coverSignedUrl} />
 
       {/* ── Tab bar ── */}
-      <div className="border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+      <div className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mx-auto flex max-w-6xl gap-1 px-3 sm:px-6">
           <Link
             href={`/dashboard/events/${id}${group ? `?group=${group}` : ""}`}
             className={`-mb-px flex min-h-[44px] items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 sm:py-3 ${
               activeTab === "photos"
-                ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
-                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100"
+                : "border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             {/* Camera icon — mobile only */}
@@ -392,7 +392,7 @@ export default async function EventPage({
             </svg>
             <span className="hidden sm:inline">{t.eventPage.tabPhotos}</span>
             <span className="sr-only sm:hidden">{t.eventPage.tabPhotos}</span>
-            <span className="hidden rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400 sm:inline">
+            <span className="hidden font-mono text-xs tabular-nums text-neutral-400 dark:text-neutral-500 sm:inline">
               {event._count.photos}
             </span>
           </Link>
@@ -400,8 +400,8 @@ export default async function EventPage({
             href={`/dashboard/events/${id}?tab=people${group ? `&group=${group}` : ""}`}
             className={`-mb-px flex min-h-[44px] items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 sm:py-3 ${
               activeTab === "people"
-                ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
-                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100"
+                : "border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             {/* Person icon — mobile only */}
@@ -411,7 +411,7 @@ export default async function EventPage({
             <span className="hidden sm:inline">{t.eventPage.tabPeople}</span>
             <span className="sr-only sm:hidden">{t.eventPage.tabPeople}</span>
             {clusters.length > 0 && (
-              <span className="hidden rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-700 dark:text-zinc-400 sm:inline">
+              <span className="hidden font-mono text-xs tabular-nums text-neutral-400 dark:text-neutral-500 sm:inline">
                 {clusters.length}
               </span>
             )}
@@ -420,8 +420,8 @@ export default async function EventPage({
             href={`/dashboard/events/${id}?tab=culling`}
             className={`-mb-px flex min-h-[44px] items-center gap-2 border-b-2 px-3 py-2.5 text-sm font-medium transition-colors sm:px-4 sm:py-3 ${
               activeTab === "culling"
-                ? "border-zinc-900 text-zinc-900 dark:border-zinc-100 dark:text-zinc-100"
-                : "border-transparent text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                ? "border-neutral-900 text-neutral-900 dark:border-neutral-100 dark:text-neutral-100"
+                : "border-transparent text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
             }`}
           >
             {/* Scissors icon — mobile only */}
@@ -485,7 +485,7 @@ export default async function EventPage({
               <div className="mt-8 flex justify-center">
                 <Link
                   href={`/dashboard/events/${id}?cursor=${nextCursor}`}
-                  className="rounded-lg border border-zinc-300 bg-white px-5 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                  className="rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
                 >
                   {t.eventPage.loadMore}
                 </Link>

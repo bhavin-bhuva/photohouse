@@ -26,7 +26,7 @@ export function ThemeSwitcher() {
 
           {/* Panel */}
           <div className="g-card absolute bottom-14 right-0 p-3 w-52">
-            <p className="g-text-muted text-xs uppercase tracking-wider mb-2 px-1">
+            <p className="g-text-muted text-xs mb-2 px-1">
               Gallery theme
             </p>
             <div className="flex flex-col gap-1">
@@ -40,7 +40,7 @@ export function ThemeSwitcher() {
                       onThemeChange(key)
                       setOpen(false)
                     }}
-                    className="flex items-center gap-3 px-2 py-2 rounded-lg text-left transition-all g-hover w-full"
+                    className="flex items-center gap-3 px-2 py-2 rounded-lg text-left transition g-hover w-full"
                   >
                     {/* Theme colour preview swatch */}
                     <div className="flex gap-0.5 shrink-0">

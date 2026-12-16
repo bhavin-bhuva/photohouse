@@ -153,15 +153,15 @@ export function WatermarkSection({
       <label className="flex cursor-pointer items-start gap-3">
         <div className="relative mt-0.5 shrink-0">
           <input type="checkbox" className="sr-only" checked={override} onChange={(e) => setOverride(e.target.checked)} />
-          <div className={`h-5 w-9 rounded-full transition-colors ${override ? "bg-indigo-600" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+          <div className={`h-5 w-9 rounded-full transition-colors ${override ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700"}`} />
           {/* Toggle knob — intentionally white on all themes */}
           <div className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white dark:bg-white shadow transition-transform ${override ? "translate-x-4" : "translate-x-0"}`} />
         </div>
         <div>
-          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
             Use custom watermark for this event
           </span>
-          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+          <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
             Override your studio default settings
           </p>
         </div>
@@ -169,18 +169,18 @@ export function WatermarkSection({
 
       {/* Studio defaults (read-only when not overriding) */}
       {!override && (
-        <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/40">
-          <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">Studio default</p>
-          <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-300">
+        <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+          <p className="text-xs font-medium text-neutral-500 dark:text-neutral-400">Studio default</p>
+          <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-300">
             {studioWatermarkEnabled
               ? `${studioName} watermark · ${positionLabel(studioWatermarkPosition)} · ${studioWatermarkOpacity}% opacity`
               : "Watermarks disabled"}
           </p>
           <Link
             href="/dashboard/profile"
-            className="mt-2 flex items-center gap-1 text-xs font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+            className="mt-2 flex items-center gap-1 text-xs font-medium text-brand-700 hover:underline dark:text-brand-400"
           >
-            Edit Studio Defaults
+            Edit Studio defaults
             <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z" clipRule="evenodd" />
             </svg>
@@ -195,18 +195,18 @@ export function WatermarkSection({
           <label className="flex cursor-pointer items-center gap-3">
             <div className="relative shrink-0">
               <input type="checkbox" className="sr-only" checked={enabled} onChange={(e) => setEnabled(e.target.checked)} />
-              <div className={`h-5 w-9 rounded-full transition-colors ${enabled ? "bg-indigo-600" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+              <div className={`h-5 w-9 rounded-full transition-colors ${enabled ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700"}`} />
               {/* Toggle knob — intentionally white on all themes */}
               <div className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white dark:bg-white shadow transition-transform ${enabled ? "translate-x-4" : "translate-x-0"}`} />
             </div>
-            <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Apply watermark</span>
+            <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Apply watermark</span>
           </label>
 
           {enabled && (
             <>
               {/* Source */}
               <div>
-                <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Source</p>
+                <p className="mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">Source</p>
                 <div className="flex gap-2">
                   {(["logo", "name", "none"] as const).map((s) => {
                     const labels = { logo: "Studio Logo", name: "Studio Name", none: "None" };
@@ -218,10 +218,10 @@ export function WatermarkSection({
                         onClick={() => !disabled && setSource(s)}
                         disabled={disabled}
                         title={disabled ? "No logo uploaded in studio profile" : undefined}
-                        className={`flex-1 rounded-lg border-2 py-2 text-sm font-medium transition-all ${
+                        className={`flex-1 rounded-lg border-2 py-2 text-sm font-medium transition ${
                           source === s
-                            ? "border-indigo-500 bg-indigo-50 text-indigo-700 dark:bg-indigo-950/30 dark:text-indigo-400"
-                            : "border-zinc-200 text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:text-zinc-400"
+                            ? "border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/30 dark:text-brand-400"
+                            : "border-neutral-200 text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:text-neutral-400"
                         } disabled:cursor-not-allowed disabled:opacity-40`}
                       >
                         {labels[s]}
@@ -233,7 +233,7 @@ export function WatermarkSection({
 
               {/* Position picker */}
               <div>
-                <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Position</p>
+                <p className="mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">Position</p>
                 <div className="inline-grid grid-cols-3 gap-1.5">
                   {POSITIONS.map((row) =>
                     row.map((pos) => {
@@ -244,10 +244,10 @@ export function WatermarkSection({
                           type="button"
                           onClick={() => setPosition(pos)}
                           aria-label={positionLabel(pos)}
-                          className={`flex h-10 w-10 items-center justify-center rounded-lg text-lg font-medium transition-all ${
+                          className={`flex h-10 w-10 items-center justify-center rounded-lg text-lg font-medium transition ${
                             active
-                              ? "bg-indigo-600 text-white shadow-sm"
-                              : "border border-zinc-200 bg-white text-zinc-500 hover:border-zinc-300 hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                              ? "bg-brand-600 text-neutral-950 shadow-sm"
+                              : "border border-neutral-200 bg-white text-neutral-500 hover:border-neutral-300 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
                           }`}
                         >
                           {POSITION_ICONS[pos]}
@@ -256,14 +256,14 @@ export function WatermarkSection({
                     })
                   )}
                 </div>
-                <p className="mt-1.5 text-xs text-zinc-400 dark:text-zinc-500">{positionLabel(position)}</p>
+                <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">{positionLabel(position)}</p>
               </div>
 
               {/* Opacity slider */}
               <div>
                 <div className="mb-2 flex items-center justify-between">
-                  <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Opacity</p>
-                  <span className="text-sm font-semibold text-zinc-600 dark:text-zinc-400">{opacity}%</span>
+                  <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Opacity</p>
+                  <span className="text-sm font-semibold text-neutral-600 dark:text-neutral-400">{opacity}%</span>
                 </div>
                 <input
                   type="range"
@@ -272,9 +272,9 @@ export function WatermarkSection({
                   step={5}
                   value={opacity}
                   onChange={(e) => setOpacity(Number(e.target.value))}
-                  className="w-full accent-indigo-600"
+                  className="w-full accent-brand-600"
                 />
-                <div className="mt-1 flex justify-between text-[10px] text-zinc-400">
+                <div className="mt-1 flex justify-between text-[11px] text-neutral-400">
                   <span>10%</span>
                   <span>80%</span>
                 </div>
@@ -286,9 +286,9 @@ export function WatermarkSection({
 
       {/* Live preview */}
       <div>
-        <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">Preview</p>
+        <p className="mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">Preview</p>
         <div
-          className="relative overflow-hidden rounded-xl bg-zinc-100 dark:bg-zinc-800"
+          className="relative overflow-hidden rounded-xl bg-neutral-100 dark:bg-neutral-900"
           style={{ height: 200 }}
         >
           {firstPhotoUrl ? (
@@ -296,7 +296,7 @@ export function WatermarkSection({
             <img src={firstPhotoUrl} alt="" className="h-full w-full object-cover" />
           ) : (
             <div className="flex h-full items-center justify-center">
-              <svg className="h-12 w-12 text-zinc-300 dark:text-zinc-600" viewBox="0 0 24 24" fill="currentColor">
+              <svg className="h-12 w-12 text-neutral-300 dark:text-neutral-600" viewBox="0 0 24 24" fill="currentColor">
                 <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
               </svg>
             </div>
@@ -352,7 +352,7 @@ export function WatermarkSection({
         type="button"
         onClick={handleSave}
         disabled={!isDirty || isPending}
-        className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+        className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
       >
         {isPending ? (
           <>

@@ -47,7 +47,7 @@ function buildCardParams(
     eventTitle: link.event.name,
     studioName: studio?.studioName ?? "PhotoHouse",
     studioLogoS3Key: studio?.logoS3Key ?? undefined,
-    brandColor: studio?.brandColor ?? "#4f46e5",
+    brandColor: studio?.brandColor ?? "#1a1a1a",
     showPin: opts.showPin && link.accessType === "PIN",
     pin: link.pinPlain ?? undefined,
     customMessage: opts.customMessage?.trim() || undefined,

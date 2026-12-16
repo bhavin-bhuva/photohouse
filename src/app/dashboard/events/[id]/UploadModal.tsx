@@ -68,7 +68,7 @@ function formatEta(seconds: number): string {
 
 function SpinnerIcon() {
   return (
-    <svg className="h-4 w-4 shrink-0 animate-spin text-blue-500" viewBox="0 0 24 24" fill="none">
+    <svg className="h-4 w-4 shrink-0 animate-spin text-brand-700" viewBox="0 0 24 24" fill="none">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
     </svg>
@@ -100,7 +100,7 @@ function PauseIcon() {
 }
 
 function QueuedDot() {
-  return <div className="h-4 w-4 shrink-0 rounded-full border-2 border-zinc-300 dark:border-zinc-600" />;
+  return <div className="h-4 w-4 shrink-0 rounded-full border-2 border-neutral-300 dark:border-neutral-700" />;
 }
 
 // ─── Section ──────────────────────────────────────────────────────────────────
@@ -122,16 +122,16 @@ function Section({
 }) {
   if (count === 0) return null;
   return (
-    <div className="rounded-xl border border-zinc-200 dark:border-zinc-700">
+    <div className="rounded-xl border border-neutral-200 dark:border-neutral-800">
       <div className="flex cursor-pointer items-center justify-between px-4 py-2.5" onClick={onToggle}>
-        <span className="text-xs font-semibold uppercase tracking-wide text-zinc-500 dark:text-zinc-400">
+        <span className="text-xs font-semibold text-neutral-500 dark:text-neutral-400">
           {title}{" "}
-          <span className="ml-1 font-normal normal-case text-zinc-400">({count})</span>
+          <span className="ml-1 font-normal normal-case text-neutral-400">({count})</span>
         </span>
         <div className="flex items-center gap-2" onClick={(e) => e.stopPropagation()}>
           {action}
           <svg
-            className={`h-4 w-4 text-zinc-400 transition-transform ${collapsed ? "" : "rotate-180"}`}
+            className={`h-4 w-4 text-neutral-400 transition-transform ${collapsed ? "" : "rotate-180"}`}
             viewBox="0 0 20 20"
             fill="currentColor"
           >
@@ -140,7 +140,7 @@ function Section({
         </div>
       </div>
       {!collapsed && (
-        <ul className="divide-y divide-zinc-100 dark:divide-zinc-700/50">
+        <ul className="divide-y divide-neutral-100 dark:divide-neutral-800/50">
           {children}
         </ul>
       )}
@@ -159,23 +159,23 @@ function UploadingRow({ item }: { item: QueueItem }) {
       <div className="flex items-center gap-3">
         <SpinnerIcon />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <p className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
             {item.filename}
           </p>
           {/* Chunk info — desktop only */}
-          <p className="hidden text-xs text-zinc-400 sm:block">
+          <p className="hidden text-xs text-neutral-400 sm:block">
             {formatBytes(item.size)} · Chunk {activeChunk} of {totalChunks}
           </p>
           {/* Size only — mobile */}
-          <p className="text-xs text-zinc-400 sm:hidden">
+          <p className="text-xs text-neutral-400 sm:hidden">
             {formatBytes(item.size)}
           </p>
         </div>
-        <span className="shrink-0 tabular-nums text-xs text-zinc-400">{item.progress}%</span>
+        <span className="shrink-0 tabular-nums text-xs text-neutral-400">{item.progress}%</span>
       </div>
-      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-600">
+      <div className="mt-1.5 h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
         <div
-          className="h-full rounded-full bg-blue-500 transition-all duration-150"
+          className="h-full rounded-full bg-brand-500 transition duration-150"
           style={{ width: `${item.progress}%` }}
         />
       </div>
@@ -189,10 +189,10 @@ function QueuedRow({ item }: { item: QueueItem }) {
     <li className="flex min-h-[56px] items-center gap-3 px-4 py-2.5 sm:min-h-0">
       {isPaused ? <PauseIcon /> : <QueuedDot />}
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">
+        <p className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
           {item.filename}
         </p>
-        <p className="text-xs text-zinc-400">{formatBytes(item.size)}</p>
+        <p className="text-xs text-neutral-400">{formatBytes(item.size)}</p>
       </div>
       {isPaused && (
         <span className="shrink-0 text-xs text-amber-500">Paused</span>
@@ -213,7 +213,7 @@ function FailedRow({
       <div className="flex items-center gap-3">
         <ErrorIcon />
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">
+          <p className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
             {item.filename}
           </p>
           {item.lastError && (
@@ -222,7 +222,7 @@ function FailedRow({
         </div>
         <button
           onClick={() => onRetry(item.id)}
-          className="shrink-0 rounded-md border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+          className="shrink-0 rounded-md border border-neutral-300 px-2 py-0.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
         >
           Retry
         </button>
@@ -236,10 +236,10 @@ function CompletedRow({ item }: { item: QueueItem }) {
     <li className="flex min-h-[56px] items-center gap-3 px-4 py-2.5 sm:min-h-0">
       <CheckIcon />
       <div className="min-w-0 flex-1">
-        <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-200">
+        <p className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-200">
           {item.filename}
         </p>
-        <p className="text-xs text-zinc-400">{formatBytes(item.size)}</p>
+        <p className="text-xs text-neutral-400">{formatBytes(item.size)}</p>
       </div>
     </li>
   );
@@ -279,10 +279,10 @@ function CreateGroupModal({
       <div className="fixed inset-0 bg-black/60 backdrop-blur-sm" />
       <div className="fixed inset-x-0 bottom-0 z-10 animate-in slide-in-from-bottom sm:flex sm:inset-0 sm:items-center sm:justify-center sm:p-4">
       <div
-        className="w-full rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-zinc-800 sm:max-w-xs sm:rounded-2xl"
+        className="w-full rounded-t-2xl bg-white p-5 shadow-2xl dark:bg-neutral-900 sm:max-w-xs sm:rounded-2xl"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           Create new group
         </h3>
 
@@ -296,12 +296,12 @@ function CreateGroupModal({
             if (e.key === "Enter") { e.preventDefault(); submit(); }
             if (e.key === "Escape") onCancel();
           }}
-          className="mt-3 w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+          className="mt-3 w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
         />
         {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
 
         <div className="mt-3">
-          <p className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">Color</p>
+          <p className="mb-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Color</p>
           <div className="flex flex-wrap gap-1.5">
             {GROUP_PRESET_COLORS.map((c) => (
               <button
@@ -309,7 +309,7 @@ function CreateGroupModal({
                 type="button"
                 aria-label={c}
                 onClick={() => setColor(c)}
-                className="h-5 w-5 rounded-full transition-transform hover:scale-110"
+                className="h-5 w-5 rounded-full transition-transform"
                 style={{
                   backgroundColor: c,
                   outline: color === c ? `2px solid ${c}` : "2px solid transparent",
@@ -330,14 +330,14 @@ function CreateGroupModal({
           <button
             onClick={onCancel}
             disabled={saving}
-            className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+            className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
           >
             Cancel
           </button>
           <button
             onClick={submit}
             disabled={saving || !name.trim()}
-            className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900"
+            className="flex items-center gap-1.5 rounded-lg bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900"
           >
             {saving && (
               <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -389,12 +389,12 @@ function GroupSelector({
   return (
     <>
       <div className="flex w-full flex-col gap-1.5 sm:flex-row sm:items-center sm:gap-2">
-        <span className="shrink-0 text-sm font-medium text-zinc-600 dark:text-zinc-400">Upload to group:</span>
+        <span className="shrink-0 text-sm font-medium text-neutral-600 dark:text-neutral-400">Upload to group:</span>
         <div className="relative w-full sm:w-auto" ref={dropdownRef}>
           <button
             type="button"
             onClick={() => setOpen((v) => !v)}
-            className="flex h-12 w-full items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600 sm:h-auto sm:w-auto sm:py-1.5"
+            className="flex h-12 w-full items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 sm:h-auto sm:w-auto sm:py-1.5"
           >
             {selected ? (
               <>
@@ -405,26 +405,26 @@ function GroupSelector({
                 <span className="max-w-[160px] truncate">{selected.name}</span>
               </>
             ) : (
-              <span className="text-zinc-500 dark:text-zinc-400">All Groups</span>
+              <span className="text-neutral-500 dark:text-neutral-400">All groups</span>
             )}
-            <svg className="h-3.5 w-3.5 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="h-3.5 w-3.5 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
             </svg>
           </button>
 
           {open && (
-            <div className="absolute left-0 top-[calc(100%+4px)] z-20 w-full min-w-[200px] rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-800 sm:w-auto">
+            <div className="absolute left-0 top-[calc(100%+4px)] z-20 w-full min-w-[200px] rounded-xl border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900 sm:w-auto">
               {/* No group option */}
               <button
-                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
                 onClick={() => { onSelect(null); setOpen(false); }}
               >
                 <span className="flex h-4 w-4 shrink-0 items-center justify-center">
-                  <span className="h-2 w-2 rounded-full border border-zinc-400 dark:border-zinc-500" />
+                  <span className="h-2 w-2 rounded-full border border-neutral-400 dark:border-neutral-500" />
                 </span>
-                <span className="text-zinc-600 dark:text-zinc-300">No Group</span>
+                <span className="text-neutral-600 dark:text-neutral-300">No group</span>
                 {selectedId === null && (
-                  <svg className="ml-auto h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+                  <svg className="ml-auto h-4 w-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
                     <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
                   </svg>
                 )}
@@ -432,21 +432,21 @@ function GroupSelector({
 
               {/* Existing groups */}
               {groups.length > 0 && (
-                <div className="my-1 border-t border-zinc-100 dark:border-zinc-700" />
+                <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
               )}
               {groups.map((g) => (
                 <button
                   key={g.id}
-                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-zinc-50 dark:hover:bg-zinc-700"
+                  className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm hover:bg-neutral-50 dark:hover:bg-neutral-800"
                   onClick={() => { onSelect(g.id); setOpen(false); }}
                 >
                   <span
                     className="h-2 w-2 shrink-0 rounded-full ring-1 ring-black/10"
                     style={{ backgroundColor: g.color ?? "#6366f1" }}
                   />
-                  <span className="flex-1 truncate text-zinc-700 dark:text-zinc-200">{g.name}</span>
+                  <span className="flex-1 truncate text-neutral-700 dark:text-neutral-200">{g.name}</span>
                   {selectedId === g.id && (
-                    <svg className="h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+                    <svg className="h-4 w-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
                       <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
                     </svg>
                   )}
@@ -454,9 +454,9 @@ function GroupSelector({
               ))}
 
               {/* Create new group */}
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-700" />
+              <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
               <button
-                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-500 hover:bg-zinc-50 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-500 hover:bg-neutral-50 dark:text-neutral-400 dark:hover:bg-neutral-800"
                 onClick={() => { setOpen(false); setShowCreate(true); }}
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
@@ -671,7 +671,7 @@ export function UploadModal({
       {/* Trigger */}
       <button
         onClick={() => setOpen(true)}
-        className={triggerClassName ?? "flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"}
+        className={triggerClassName ?? "flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"}
       >
         <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
           <path d="M9.25 13.25a.75.75 0 0 0 1.5 0V4.636l2.955 3.129a.75.75 0 0 0 1.09-1.03l-4.25-4.5a.75.75 0 0 0-1.09 0l-4.25 4.5a.75.75 0 1 0 1.09 1.03L9.25 4.636v8.614Z" />
@@ -694,19 +694,19 @@ export function UploadModal({
             <div className="fixed inset-x-0 bottom-0 z-60 flex flex-col animate-in slide-in-from-bottom sm:inset-0 sm:flex-none sm:items-center sm:justify-center sm:p-4">
               {/* Card */}
               <div
-                className="relative flex w-full flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-zinc-800 sm:max-w-lg sm:rounded-2xl"
+                className="relative flex w-full flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-neutral-900 sm:max-w-lg sm:rounded-2xl"
                 style={{ maxHeight: "90vh" }}
               >
                 {/* Header */}
-                <div className="relative flex items-center justify-between border-b border-zinc-100 px-6 py-4 dark:border-zinc-700">
+                <div className="relative flex items-center justify-between border-b border-neutral-100 px-6 py-4 dark:border-neutral-800">
                   {/* Drag handle — mobile only */}
-                  <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-zinc-200 dark:bg-zinc-600 sm:hidden" />
-                  <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+                  <div className="absolute left-1/2 top-2 h-1 w-10 -translate-x-1/2 rounded-full bg-neutral-200 dark:bg-neutral-700 sm:hidden" />
+                  <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
                     {t.uploadModal.title}
                   </h2>
                   <button
                     onClick={handleClose}
-                    className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+                    className="rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
                     aria-label={t.common.close_aria}
                   >
                     <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -737,17 +737,17 @@ export function UploadModal({
 
                   {/* Overall progress */}
                   {queue.totalCount > 0 && (
-                    <div className="sticky top-0 z-10 -mx-6 bg-white px-6 pb-3 pt-1 dark:bg-zinc-800">
+                    <div className="sticky top-0 z-10 -mx-6 bg-white px-6 pb-3 pt-1 dark:bg-neutral-900">
                       <div className="mb-1.5 flex items-center justify-between">
                         {/* Desktop: full text | Mobile: compact */}
-                        <span className="hidden text-sm text-zinc-500 dark:text-zinc-400 sm:inline">
+                        <span className="hidden text-sm text-neutral-500 dark:text-neutral-400 sm:inline">
                           {queue.completedCount} / {queue.totalCount} photos uploaded
                         </span>
-                        <span className="text-xs text-zinc-500 dark:text-zinc-400 sm:hidden">
+                        <span className="text-xs text-neutral-500 dark:text-neutral-400 sm:hidden">
                           {queue.completedCount}/{queue.totalCount}
                         </span>
                         {isActive && (
-                          <div className="flex items-center gap-2 text-xs text-zinc-400">
+                          <div className="flex items-center gap-2 text-xs text-neutral-400">
                             <span className="hidden sm:inline">
                               {speedBytesPerSec > 0 && formatSpeed(speedBytesPerSec)}
                             </span>
@@ -757,9 +757,9 @@ export function UploadModal({
                           </div>
                         )}
                       </div>
-                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-600">
+                      <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-700">
                         <div
-                          className="h-full rounded-full bg-blue-500 transition-all duration-300"
+                          className="h-full rounded-full bg-brand-500 transition duration-300"
                           style={{ width: `${queue.overallProgress}%` }}
                         />
                       </div>
@@ -781,13 +781,13 @@ export function UploadModal({
                       {...getRootProps()}
                       className={`flex min-h-[160px] cursor-pointer flex-col items-center justify-center rounded-xl border-2 px-6 py-8 transition-colors sm:min-h-[200px] sm:border-dashed sm:py-10 ${
                         isDragActive
-                          ? "border-zinc-500 bg-zinc-50 dark:border-zinc-400 dark:bg-zinc-700"
-                          : "border-zinc-300 hover:border-zinc-400 hover:bg-zinc-50 dark:border-zinc-600 dark:hover:border-zinc-500 dark:hover:bg-zinc-700"
+                          ? "border-neutral-500 bg-neutral-50 dark:border-neutral-400 dark:bg-neutral-800"
+                          : "border-neutral-300 hover:border-neutral-400 hover:bg-neutral-50 dark:border-neutral-700 dark:hover:border-neutral-500 dark:hover:bg-neutral-800"
                       } ${storageFull ? "pointer-events-none opacity-50" : ""}`}
                     >
                       <input {...getInputProps()} />
                       <svg
-                        className="mb-3 h-12 w-12 text-zinc-400 sm:h-10 sm:w-10"
+                        className="mb-3 h-12 w-12 text-neutral-400 sm:h-10 sm:w-10"
                         viewBox="0 0 24 24"
                         fill="none"
                         stroke="currentColor"
@@ -796,22 +796,22 @@ export function UploadModal({
                         <path strokeLinecap="round" strokeLinejoin="round" d="M3 16.5v2.25A2.25 2.25 0 0 0 5.25 21h13.5A2.25 2.25 0 0 0 21 18.75V16.5m-13.5-9L12 3m0 0 4.5 4.5M12 3v13.5" />
                       </svg>
                       {isDragActive ? (
-                        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                        <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
                           {t.uploadModal.dropzoneDragActive}
                         </p>
                       ) : isTouchDevice ? (
-                        <p className="text-base font-medium text-zinc-700 dark:text-zinc-300 sm:text-sm">
+                        <p className="text-base font-medium text-neutral-700 dark:text-neutral-300 sm:text-sm">
                           {t.uploadModal.dropzoneTap}
                         </p>
                       ) : (
                         <>
-                          <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+                          <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
                             {t.uploadModal.dropzonePrompt}{" "}
-                            <span className="text-zinc-900 underline dark:text-zinc-50">
+                            <span className="text-neutral-900 underline dark:text-neutral-50">
                               {t.uploadModal.dropzoneBrowse}
                             </span>
                           </p>
-                          <p className="mt-1 text-xs text-zinc-400">
+                          <p className="mt-1 text-xs text-neutral-400">
                             {t.uploadModal.dropzoneHint}
                           </p>
                         </>
@@ -820,7 +820,7 @@ export function UploadModal({
 
                     {/* Storage-full overlay */}
                     {storageFull && (
-                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-zinc-900/80 text-center">
+                      <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-900/80 text-center">
                         <p className="text-sm font-medium text-white">
                           Storage full &mdash; upgrade to continue uploading
                         </p>
@@ -839,9 +839,9 @@ export function UploadModal({
                     const g = groups.find((g) => g.id === selectedGroupId);
                     if (!g) return null;
                     return (
-                      <div className="flex items-center gap-2 text-sm text-zinc-500 dark:text-zinc-400">
+                      <div className="flex items-center gap-2 text-sm text-neutral-500 dark:text-neutral-400">
                         <span>Uploading to:</span>
-                        <span className="flex items-center gap-1.5 rounded-full border border-zinc-200 bg-zinc-50 px-2.5 py-0.5 text-xs font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200">
+                        <span className="flex items-center gap-1.5 rounded-full border border-neutral-200 bg-neutral-50 px-2.5 py-0.5 text-xs font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200">
                           <span
                             className="h-2 w-2 shrink-0 rounded-full"
                             style={{ backgroundColor: g.color ?? "#6366f1" }}
@@ -850,7 +850,7 @@ export function UploadModal({
                         </span>
                         <button
                           onClick={() => setSelectedGroupId(null)}
-                          className="text-xs text-zinc-400 underline hover:text-zinc-600 dark:hover:text-zinc-200"
+                          className="text-xs text-neutral-400 underline hover:text-neutral-600 dark:hover:text-neutral-200"
                         >
                           change
                         </button>
@@ -894,7 +894,7 @@ export function UploadModal({
                       queue.failed.length > 1 ? (
                         <button
                           onClick={handleRetryAll}
-                          className="rounded-md border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                          className="rounded-md border border-neutral-300 px-2 py-0.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
                         >
                           Retry all
                         </button>
@@ -915,7 +915,7 @@ export function UploadModal({
                     action={
                       <button
                         onClick={queue.clearCompleted}
-                        className="rounded-md border border-zinc-300 px-2 py-0.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                        className="rounded-md border border-neutral-300 px-2 py-0.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
                       >
                         Clear
                       </button>
@@ -928,10 +928,10 @@ export function UploadModal({
                 </div>
 
                 {/* Footer */}
-                <div className="flex items-center justify-end border-t border-zinc-100 px-6 py-4 dark:border-zinc-700">
+                <div className="flex items-center justify-end border-t border-neutral-100 px-6 py-4 dark:border-neutral-800">
                   <button
                     onClick={handleClose}
-                    className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                    className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                   >
                     {t.common.close}
                   </button>

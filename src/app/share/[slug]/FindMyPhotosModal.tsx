@@ -29,7 +29,7 @@ function XIcon() {
 
 function SpinnerIcon() {
   return (
-    <svg className="h-8 w-8 animate-spin text-blue-500" viewBox="0 0 24 24" fill="none">
+    <svg className="h-8 w-8 animate-spin text-brand-700" viewBox="0 0 24 24" fill="none">
       <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
       <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
     </svg>
@@ -200,14 +200,14 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
                 <div className="grid grid-cols-2 gap-3">
                   <button
                     onClick={() => cameraInputRef.current?.click()}
-                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600"
+                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
                   >
                     <CameraIcon />
                     {fs.cameraButton}
                   </button>
                   <button
                     onClick={() => fileInputRef.current?.click()}
-                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-blue-400 hover:bg-blue-50 hover:text-blue-600"
+                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
                   >
                     <UploadIcon />
                     {fs.uploadButton}
@@ -223,7 +223,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
                 <button
                   onClick={handleAgreeAndContinue}
                   disabled={!agreed}
-                  className="w-full rounded-xl bg-blue-600 px-4 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-40 disabled:cursor-not-allowed"
+                  className="w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed g-accent-bg g-on-accent hover:opacity-90"
                 >
                   {fs.agreeButton}
                 </button>
@@ -264,7 +264,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
               )}
               <button
                 onClick={handleSearch}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                className="flex h-12 w-full items-center justify-center rounded-xl text-sm font-semibold transition-colors g-accent-bg g-on-accent hover:opacity-90"
               >
                 {fs.searchButton}
               </button>
@@ -300,7 +300,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
                 <p className="text-4xl">
                   {matchCount > 0 ? "\uD83C\uDF89" : "\uD83D\uDD0D"}
                 </p>
-                <p className="mt-3 text-xl font-bold" style={{ color: 'var(--theme-text)' }}>
+                <p className="mt-3 text-xl font-semibold" style={{ color: 'var(--theme-text)' }}>
                   {fs.resultsTitle(matchCount)}
                 </p>
                 <p className="mt-1 text-sm" style={{ color: 'var(--theme-text-muted)' }}>
@@ -311,7 +311,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
                 <div className="space-y-2.5">
                   <button
                     onClick={onClose}
-                    className="flex h-12 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                    className="flex h-12 w-full items-center justify-center rounded-xl text-sm font-semibold transition-colors g-accent-bg g-on-accent hover:opacity-90"
                   >
                     {fs.viewMatched}
                   </button>
@@ -326,7 +326,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
               ) : (
                 <button
                   onClick={handleTryAgain}
-                  className="flex h-12 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                  className="flex h-12 w-full items-center justify-center rounded-xl text-sm font-semibold transition-colors g-accent-bg g-on-accent hover:opacity-90"
                 >
                   {fs.tryAgain}
                 </button>
@@ -339,7 +339,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
             <div className="space-y-5">
               <div className="py-2 text-center">
                 <p className="text-4xl">\u274C</p>
-                <p className="mt-3 text-lg font-bold" style={{ color: 'var(--theme-text)' }}>
+                <p className="mt-3 text-lg font-semibold" style={{ color: 'var(--theme-text)' }}>
                   {fs.noFaceTitle}
                 </p>
                 <p className="mt-1 text-sm" style={{ color: 'var(--theme-text-muted)' }}>
@@ -348,7 +348,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
               </div>
               <button
                 onClick={handleTryAgain}
-                className="flex h-12 w-full items-center justify-center rounded-xl bg-blue-600 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+                className="flex h-12 w-full items-center justify-center rounded-xl text-sm font-semibold transition-colors g-accent-bg g-on-accent hover:opacity-90"
               >
                 {fs.tryAgain}
               </button>

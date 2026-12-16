@@ -19,23 +19,13 @@ export default function RegisterClientPage() {
   const [state, formAction, pending] = useActionState(registerAction, null);
 
   return (
-    <div className="bg-surface-page px-6 pb-8 pt-10 sm:rounded-2xl sm:bg-surface-card sm:p-8 sm:shadow-2xl sm:shadow-black/20 sm:ring-1 sm:ring-border">
-      {/* Logo — mobile only */}
-      <div className="mb-8 flex flex-col items-center sm:hidden">
-        <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-content-primary">
-          <svg className="h-6 w-6 text-content-inverse" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
-            <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
-          </svg>
-        </div>
-        <span className="mt-3 text-xl font-semibold text-content-primary">{t.app.name}</span>
-      </div>
+    <div className="px-6 pb-8 pt-10 sm:p-0">
 
       <div className="mb-8">
-        <h1 className="text-2xl font-semibold tracking-tight text-content-primary">
+        <h1 className="text-2xl font-medium tracking-tight text-content-primary">
           {t.auth.register.title}
         </h1>
-        <p className="mt-1 text-sm text-content-muted">
+        <p className="mt-1 text-sm text-content-secondary">
           {t.auth.register.subtitle}
         </p>
       </div>
@@ -61,7 +51,7 @@ export default function RegisterClientPage() {
             autoComplete="name"
             required
             enterKeyHint="next"
-            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
+            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-content-muted focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
             placeholder={t.auth.register.namePlaceholder}
           />
         </div>
@@ -81,7 +71,7 @@ export default function RegisterClientPage() {
             required
             inputMode="email"
             enterKeyHint="next"
-            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
+            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-content-muted focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
             placeholder={t.auth.register.emailPlaceholder}
           />
         </div>
@@ -101,7 +91,7 @@ export default function RegisterClientPage() {
             required
             minLength={8}
             enterKeyHint="done"
-            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-brand/60 focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
+            className="mt-1.5 block h-12 w-full rounded-lg border border-border bg-surface-input px-3 text-base text-content-primary placeholder-content-muted focus:border-content-muted focus:outline-none focus:ring-1 focus:ring-brand/40 sm:h-auto sm:py-2 sm:text-sm"
             placeholder={t.auth.register.passwordPlaceholder}
           />
         </div>
@@ -109,7 +99,7 @@ export default function RegisterClientPage() {
         <button
           type="submit"
           disabled={pending}
-          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 text-base font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:h-auto sm:py-2.5 sm:text-sm"
+          className="mt-2 flex h-12 w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 text-base font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:h-auto sm:py-2.5 sm:text-sm"
         >
           {pending && <SpinnerIcon />}
           {pending ? t.auth.register.submitting : t.auth.register.submit}

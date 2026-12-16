@@ -36,7 +36,7 @@ export const gu: Translations = {
     login: {
       title: "સ્વાગત છે",
       subtitle: "તમારા ફોટોગ્રાફર એકાઉન્ટમાં સાઇન ઇન કરો.",
-      registeredBanner: "એકાઉન્ટ બનાવ્યું! હવે તમે સાઇન ઇન કરી શકો છો.",
+      registeredBanner: "એકાઉન્ટ બનાવ્યું. હવે તમે સાઇન ઇન કરી શકો છો.",
       error: "ઇમેઇલ અથવા પાસવર્ડ ખોટો છે.",
       emailLabel: "ઇમેઇલ સરનામું",
       emailPlaceholder: "jane@example.com",
@@ -65,8 +65,7 @@ export const gu: Translations = {
 
   // ─── Dashboard ─────────────────────────────────────────────────────────────
   dashboard: {
-    welcome: (name: string) => `કેમ છો?, ${name}`,
-    welcomeShort: (name: string) => `સ્વાગત, ${name}`,
+    title: "ઇવેન્ટ્સ",
     subtitle: "તમારા ગૅલેરીઓનો સારાંશ અહીં છે.",
     stats: {
       events: "ઇવેન્ટ્સ",
@@ -75,12 +74,15 @@ export const gu: Translations = {
       links: "Links",
       storageDetail: (used: string, limit: string) => `${used} / ${limit}`,
       storagePercent: (pct: number) => `${pct}% ઉપયોગ`,
-      atEventLimit: "ઇવેન્ટ મર્યાદા પૂર્ણ — વધુ ઉમેરવા અપગ્રેડ કરો.",
+      atEventLimit: "પ્લાન મર્યાદા પૂર્ણ",
+      ofLimit: (n: number) => `/ ${n}`,
     },
     events: {
       sectionTitle: "તમારા ઇવેન્ટ્સ",
       empty: "હજુ સુધી કોઈ ઇવેન્ટ નથી",
       emptySubtitle: "ક્લાયન્ટ્સ સાથે ફોટો શેર કરવા માટે પ્રથમ ઇવેન્ટ બનાવો.",
+      frameCount: (n: number) => `${(n < 1000 ? String(n).padStart(3, "0") : n.toLocaleString())} ફોટો`,
+      toReview: (n: number) => `${n} સમીક્ષા બાકી`,
       showArchived: (n: number) => `આર્કાઇવ કરેલ (${n})`,
       hideArchived: "સક્રિય ઇવેન્ટ્સ પર પાછા જાઓ",
     },
@@ -106,7 +108,7 @@ export const gu: Translations = {
       descriptionPlaceholder: "આ ઇવેન્ટ વિશે ટૂંકી નોંધ…",
       submit: "ઇવેન્ટ બનાવો",
       submitting: "બનાવી રહ્યા છીએ…",
-      successToast: "ઇવેન્ટ સફળતાપૂર્વક બનાવ્યો!",
+      successToast: "ઇવેન્ટ સફળતાપૂર્વક બનાવ્યો",
     },
   },
 
@@ -183,7 +185,7 @@ export const gu: Translations = {
   shareModal: {
     title: "ઇવેન્ટ શેર કરો",
     createSectionTitle: "નવી લિંક બનાવો",
-    linkCreatedMessage: "લિંક બની ગઈ! ક્લાઇન્ટ સાથે આ URL શેર કરો:",
+    linkCreatedMessage: "લિંક બની ગઈ. ક્લાઇન્ટ સાથે આ URL શેર કરો:",
     linkCreatedPinMessage: "ક્લાઇન્ટ સાથે આ PIN શેર કરો:",
     passwordLabel: "પાસવર્ડ",
     passwordPlaceholder: "ઓછામાં ઓછા 4 અક્ષરો",
@@ -203,7 +205,7 @@ export const gu: Translations = {
     expiredBadge: "સમાપ્ત",
     revokeAriaLabel: "લિંક રદ કરો",
     copyButton: "કૉપિ",
-    copiedButton: "કૉપિ થયું!",
+    copiedButton: "કૉપિ થયું",
     accessTypeLabel: "ઍક્સેસ સુરક્ષા",
     accessNone: "કોઈ સુરક્ષા નહીં",
     accessPin: "PIN",
@@ -279,7 +281,7 @@ export const gu: Translations = {
   // ─── Profile page ──────────────────────────────────────────────────────────
   profile: {
     title: "પ્રોફાઇલ",
-    saved: "સેવ થયું!",
+    saved: "સેવ થયું",
     saving: "સેવ થઈ રહ્યું છે…",
     personalInfo: {
       title: "વ્યક્તિગત માહિતી",
@@ -372,7 +374,7 @@ export const gu: Translations = {
     noFaceBody: "ફોટોમાં ચહેરો ન મળ્યો. સ્પષ્ટ, પ્રકાશિત સેલ્ફી અજમાવો.",
     tryAgain: "ફરી પ્રયાસ",
     resultsTitle: (n: number) =>
-      n > 0 ? `${n} ફોટો મળ્યા! \uD83C\uDF89` : "કોઈ ફોટો ન મળ્યો",
+      n > 0 ? `${n} ફોટો મળ્યા` : "કોઈ ફોટો ન મળ્યો",
     resultsSubtitle: (n: number) =>
       n > 0
         ? "તમારા ફોટો નીચે ગૅલેરીમાં હાઇલાઇટ છે."
@@ -405,7 +407,7 @@ export const gu: Translations = {
     submitting: "સબમિટ થઈ રહ્યું છે…",
     errorNoName: "કૃપા કરીને તમારું નામ દાખલ કરો.",
     errorNoPhotos: "ઓછામાં ઓછો એક ફોટો પસંદ કરો.",
-    thankYouTitle: "તમારા સિલેક્શન્સ સબમિટ થઈ ગયા!",
+    thankYouTitle: "તમારા સિલેક્શન્સ સબમિટ થઈ ગયા",
     thankYouSubtitle: "ફોટોગ્રાફર ટૂંક સમયમાં સંપર્ક કરશે.",
     browseGallery: "ગૅલેરી જુઓ",
     addPhotoNote: "આ ફોટો માટે નોંધ ઉમેરો (વૈકલ્પિક)",
@@ -478,7 +480,7 @@ export const gu: Translations = {
     getStarted: "મફત શરૂ કરો",
     upgrade: (plan: string) => `${plan} પર અપગ્રેડ`,
     mostPopular: "સૌથી લોકપ્રિય",
-    trialNote: "બધા પૅઇડ પ્લાન 14-દિવસ મફત ટ્રાયલ સાથે. ગમે ત્યારે રદ કરો.",
+    trialNote: "બિલિંગમાંથી ગમે ત્યારે પ્લાન બદલો અથવા રદ કરો",
     plans: {
       free:   { name: "Free",   description: "હમણાં શરૂ થઈ રહેલા ફોટોગ્રાફર્સ માટે." },
       pro:    { name: "Pro",    description: "વધતા સ્ટુડિઓ માટે." },

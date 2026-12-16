@@ -32,9 +32,9 @@ export const en = {
   // ─── Auth pages ────────────────────────────────────────────────────────────
   auth: {
     login: {
-      title: "Welcome",
-      subtitle: "Sign in to your photographer account.",
-      registeredBanner: "Account created! You can now sign in.",
+      title: "Sign in",
+      subtitle: "Your events, galleries and client selections",
+      registeredBanner: "Account created. Sign in to continue",
       error: "Invalid email or password.",
       emailLabel: "Email address",
       emailPlaceholder: "jane@example.com",
@@ -47,7 +47,7 @@ export const en = {
     },
     register: {
       title: "Create your account",
-      subtitle: "Start sharing your photography with clients.",
+      subtitle: "Deliver event galleries your clients can browse, pick from and download",
       nameLabel: "Full name",
       namePlaceholder: "Jane Smith",
       emailLabel: "Email address",
@@ -63,9 +63,8 @@ export const en = {
 
   // ─── Dashboard ─────────────────────────────────────────────────────────────
   dashboard: {
-    welcome: (name: string) => `Hello, ${name}`,
-    welcomeShort: (name: string) => `Welcome, ${name}`,
-    subtitle: "Here\u2019s an overview of your galleries.",
+    title: "Events",
+    subtitle: "",
     stats: {
       events: "Events",
       photos: "Photos",
@@ -73,48 +72,51 @@ export const en = {
       links: "Links",
       storageDetail: (used: string, limit: string) => `${used} / ${limit}`,
       storagePercent: (pct: number) => `${pct}% used`,
-      atEventLimit: "Event limit reached \u2014 upgrade to add more.",
+      atEventLimit: "Plan limit reached",
+      ofLimit: (n: number) => `of ${n}`,
     },
     events: {
-      sectionTitle: "Your Events",
+      sectionTitle: "Events",
       empty: "No events yet",
-      emptySubtitle: "Create your first event to start sharing photos with clients.",
+      emptySubtitle: "Create an event, upload the photos, then share one link with your client",
       showArchived: (n: number) => `Archived (${n})`,
+      frameCount: (n: number) => `${(n < 1000 ? String(n).padStart(3, "0") : n.toLocaleString())} ${n === 1 ? "frame" : "frames"}`,
+      toReview: (n: number) => `${n} to review`,
       hideArchived: "Back to active events",
     },
     upgrade: {
-      eventLimitTitle: "You've reached your event limit",
-      eventLimitBody: "You\u2019ve reached your plan\u2019s event limit. Upgrade your plan to keep creating events.",
-      zipTitle: "ZIP download is a Pro feature",
-      zipBody: "Upgrade to Pro or Studio to let your clients download the full gallery as a ZIP file.",
+      eventLimitTitle: "Event limit reached",
+      eventLimitBody: "Your plan\u2019s events are all in use. Archive one or change plan to create another",
+      zipTitle: "ZIP downloads come with Pro and Studio",
+      zipBody: "Let clients download the whole gallery as one ZIP file",
       cta: "View pricing",
     },
-    newSelectionsBanner: "You have new photo selections waiting \u2014 review them now.",
+    newSelectionsBanner: "New client selections are waiting",
     newSelectionsButton: "View selections",
-    newSelectionsBadge: "New Selections",
+    newSelectionsBadge: "New selections",
     planBadge: (name: string) => `${name} plan`,
     createEvent: {
-      trigger: "+ New Event",
+      trigger: "New event",
       triggerDisabledTitle: "Upgrade your plan to create more events",
-      modalTitle: "Create New Event",
+      modalTitle: "New event",
       nameLabel: "Event title",
       namePlaceholder: "e.g. Smith Wedding",
       dateLabel: "Event date",
       descriptionLabel: "Description",
       descriptionPlaceholder: "A short note about this event\u2026",
-      submit: "Create Event",
+      submit: "Create event",
       submitting: "Creating\u2026",
-      successToast: "Event created successfully!",
+      successToast: "Event created",
     },
   },
 
   // ─── Event page ────────────────────────────────────────────────────────────
   eventPage: {
     backAriaLabel: "Back to dashboard",
-    uploadButton: "Upload Photos",
-    shareButton: "Share Event",
+    uploadButton: "Upload photos",
+    shareButton: "Share event",
     selectionsButton: "Selections",
-    noPhotosSubtitle: "Hit \u201cUpload Photos\u201d above to add photos to this event.",
+    noPhotosSubtitle: "Upload photos to start this gallery",
     loadMore: "Load more photos",
     tabPhotos: "Photos",
     tabPeople: "People",
@@ -124,8 +126,8 @@ export const en = {
   peoplePage: {
     disabledTitle: "Face detection is disabled for this event",
     disabledInfo:
-      "When enabled, faces in uploaded photos will be automatically detected and grouped.",
-    enableToggleLabel: "Enable Face Detection",
+      "Faces in uploaded photos are detected and grouped into people",
+    enableToggleLabel: "Enable face detection",
     enabling: "Enabling\u2026",
     analyzingTitle: "Analyzing faces\u2026",
     clusteringTitle: "Clustering faces\u2026",
@@ -134,9 +136,9 @@ export const en = {
     facesFoundSoFar: (n: number) => `${n} face${n !== 1 ? "s" : ""} found so far`,
     emptyTitle: "No people detected yet",
     emptySubtitle:
-      "Click \u201cScan Faces Now\u201d to detect and group people across all photos.",
-    scanButton: "Scan Faces Now",
-    rescanButton: "Re-scan All Faces",
+      "Scan the photos to group the people in them",
+    scanButton: "Scan faces",
+    rescanButton: "Rescan all faces",
     rescanning: "Scanning\u2026",
     statsBar: (people: number, photos: number, faces: number) =>
       `${people} people detected \u00b7 ${photos} photos analyzed \u00b7 ${faces} faces found`,
@@ -149,12 +151,12 @@ export const en = {
       label ? `Photos of ${label}` : "Photos of this person",
     noPhotosInCluster: "No photos found for this person.",
     loadingPhotos: "Loading photos\u2026",
-    backToPeople: "Back to People",
-    unknownPerson: "Unknown Person",
-    viewPhotos: "View Photos",
-    renamePerson: "Rename Person",
-    hideFromGallery: "Hide from Gallery",
-    deleteFaceDataButton: "Delete All Face Data",
+    backToPeople: "Back to people",
+    unknownPerson: "Unnamed",
+    viewPhotos: "View photos",
+    renamePerson: "Rename",
+    hideFromGallery: "Hide from gallery",
+    deleteFaceDataButton: "Delete all face data",
     deleteFaceDataTitle: "Delete all face data?",
     deleteFaceDataBody:
       "This will permanently delete all detected faces, clusters, and embeddings for this event. Face search will be disabled for all shared links. This cannot be undone.",
@@ -165,7 +167,7 @@ export const en = {
 
   // ─── Upload modal ──────────────────────────────────────────────────────────
   uploadModal: {
-    title: "Upload Photos",
+    title: "Upload photos",
     dropzonePrompt: "Drop photos here, or",
     dropzoneBrowse: "browse",
     dropzoneHint: "JPG, PNG, WEBP \u00b7 max 50 MB each",
@@ -184,10 +186,10 @@ export const en = {
 
   // ─── Share modal ───────────────────────────────────────────────────────────
   shareModal: {
-    title: "Share Event",
+    title: "Share event",
     createSectionTitle: "Create new link",
-    linkCreatedMessage: "Link created! Share this URL with your client:",
-    linkCreatedPinMessage: "Share this PIN with your client:",
+    linkCreatedMessage: "Link created. Send this address to your client",
+    linkCreatedPinMessage: "Send this PIN to your client",
     passwordLabel: "Password",
     passwordPlaceholder: "min. 4 characters",
     confirmLabel: "Confirm password",
@@ -206,7 +208,7 @@ export const en = {
     expiredBadge: "Expired",
     revokeAriaLabel: "Revoke link",
     copyButton: "Copy",
-    copiedButton: "Copied!",
+    copiedButton: "Copied",
     accessTypeLabel: "Access protection",
     accessNone: "No protection",
     accessPin: "PIN",
@@ -216,13 +218,13 @@ export const en = {
     pinCopyAriaLabel: "Copy PIN",
     noProtectionWarning: "Anyone with the link can view this gallery.",
     accessBadgeNone: "Public",
-    accessBadgePin: "PIN Protected",
-    accessBadgePassword: "Password Protected",
+    accessBadgePin: "PIN",
+    accessBadgePassword: "Password",
     pinRevealAriaLabel: "Reveal PIN",
     pinHideAriaLabel: "Hide PIN",
     faceSearchToggleLabel: "Allow customers to find their photos by selfie",
     faceSearchProcessingWarning: "Face detection is still processing. You can enable this once analysis is complete.",
-    faceSearchBadge: "Face Search On",
+    faceSearchBadge: "Selfie search",
     faceSearchStats: (n: number): string => `${n} ${n === 1 ? "person" : "people"} indexed`,
   },
 
@@ -238,7 +240,7 @@ export const en = {
 
   // ─── Photo grid (dashboard event page) ────────────────────────────────────
   photoGrid: {
-    emptySubtitle: "Hit \u201cUpload Photos\u201d above to add photos to this event.",
+    emptySubtitle: "Upload photos to start this gallery",
     deleteAriaLabel: "Delete photo",
     deleteConfirmTitle: "Delete this photo?",
     deleteConfirmSubtitle: "This cannot be undone.",
@@ -282,19 +284,19 @@ export const en = {
   // ─── Profile page ──────────────────────────────────────────────────────────
   profile: {
     title: "Profile",
-    saved: "Saved!",
+    saved: "Saved",
     saving: "Saving\u2026",
     personalInfo: {
-      title: "Personal Info",
+      title: "Personal info",
       nameLabel: "Full name",
       namePlaceholder: "Your name",
       emailLabel: "Email address",
       emailNote: "Email cannot be changed.",
       saveButton: "Save changes",
-      passwordTitle: "Change Password",
+      passwordTitle: "Change password",
     },
     studio: {
-      title: "Studio Branding",
+      title: "Studio branding",
       logoLabel: "Studio logo",
       logoUpload: "Upload logo",
       logoChange: "Change logo",
@@ -304,7 +306,7 @@ export const en = {
       studioNameLabel: "Studio name",
       studioNamePlaceholder: "e.g. Smith Photography",
       taglineLabel: "Tagline",
-      taglinePlaceholder: "Capturing moments that last forever",
+      taglinePlaceholder: "Weddings and portraits in Ahmedabad",
       websiteLabel: "Website",
       websitePlaceholder: "https://yoursite.com",
       phoneLabel: "Phone",
@@ -315,9 +317,9 @@ export const en = {
       saveButton: "Save branding",
     },
     watermark: {
-      title: "Watermark Settings",
+      title: "Watermark",
       enabledLabel: "Add watermark to downloaded photos",
-      enabledHint: "Applied when customers download individual photos or a ZIP. Only available on Pro & Studio plans.",
+      enabledHint: "Applied to single downloads and ZIPs on Pro and Studio plans",
       positionLabel: "Position",
       positions: {
         BOTTOM_RIGHT:  "Bottom right",
@@ -334,54 +336,54 @@ export const en = {
 
   // ─── Client selections (photographer view) ────────────────────────────────
   selections: {
-    title: "Client Selections",
+    title: "Client selections",
     backAriaLabel: "Back to event",
     pendingBadge: (n: number) => `${n} pending`,
     submissionsCount: (n: number) => `${n} submission${n !== 1 ? "s" : ""}`,
     emptyTitle: "No selections yet",
-    emptySubtitle: "Clients can select their favourite photos from the shared gallery.",
+    emptySubtitle: "Selections your clients send from the shared gallery appear here",
     statusPending: "Pending",
     statusReviewed: "Reviewed",
     statusDelivered: "Delivered",
     downloadZip: "Download ZIP",
-    downloadAll: "Download All Selections",
+    downloadAll: "Download all selections",
     clientNoteLabel: "Note from client",
     filterAll: "All",
-    viewDetails: "View Details",
-    hideDetails: "Hide Details",
+    viewDetails: "Details",
+    hideDetails: "Hide details",
   },
 
   // ─── Find My Photos (face search on share page) ───────────────────────────
   faceSearch: {
-    buttonLabel: "Find My Photos",
-    modalTitle: "Find Your Photos",
-    cameraButton: "Use Camera",
-    uploadButton: "Upload Photo",
-    privacyTitle: "Privacy Notice",
+    buttonLabel: "Find my photos",
+    modalTitle: "Find your photos",
+    cameraButton: "Use camera",
+    uploadButton: "Upload a selfie",
+    privacyTitle: "How your selfie is used",
     privacyBody:
       "Your photo is used only to find your photos in this gallery. It is automatically deleted after 24 hours and never shared with anyone.",
     privacyStoredItem: "Your selfie is temporarily stored for matching only — never used for any other purpose.",
     privacyDurationItem: "It is automatically deleted within 24 hours. Matched photo IDs are kept for the duration of the event.",
     privacyVisibilityItem: "Your selfie is never shown to others. Only you can see your matched photos.",
     privacyCheckbox: "I understand and agree to these privacy terms.",
-    agreeButton: "I Agree & Continue",
-    previewTitle: "Confirm Your Photo",
-    previewHint: "Make sure your face is clearly visible.",
+    agreeButton: "Agree and continue",
+    previewTitle: "Check your photo",
+    previewHint: "Your face should be clear and well lit",
     changePhoto: "Use a different photo",
-    searchButton: "Search My Photos",
+    searchButton: "Search",
     searching: "Searching\u2026",
     searchingMessage: (n: number) => `Searching through ${n} photo${n !== 1 ? "s" : ""}\u2026`,
     noFaceTitle: "No face detected",
     noFaceBody: "We couldn\u2019t detect a face in your photo. Please try a clearer, well-lit selfie.",
-    tryAgain: "Try Again",
+    tryAgain: "Try again",
     resultsTitle: (n: number) =>
-      n > 0 ? `Found ${n} photo${n !== 1 ? "s" : ""} with you! \uD83C\uDF89` : "No photos found",
+      n > 0 ? `${n} photo${n !== 1 ? "s" : ""} of you` : "No photos found",
     resultsSubtitle: (n: number): string =>
       n > 0
-        ? `Your photos are highlighted in the gallery below.`
+        ? "They are marked in the gallery"
         : "We couldn\u2019t find you in this gallery. Try a clearer, front-facing photo.",
-    viewMatched: "View My Photos",
-    viewAll: "View All Photos",
+    viewMatched: "Show my photos",
+    viewAll: "Show all photos",
     filteredBanner: (n: number) => `Showing ${n} matched photo${n !== 1 ? "s" : ""}`,
     clearFilter: "View all",
     errorUpload: "Failed to upload photo. Please try again.",
@@ -391,7 +393,7 @@ export const en = {
   // ─── Gallery (public share page) ──────────────────────────────────────────
   gallery: {
     modeView: "View",
-    modeSelect: "Select Photos",
+    modeSelect: "Select photos",
     selectAriaLabel: (selected: boolean, filename: string) =>
       `${selected ? "Deselect" : "Select"} ${filename}`,
     downloadAriaLabel: (filename: string) => `Download ${filename}`,
@@ -404,22 +406,22 @@ export const en = {
     emailPlaceholder: "jane@example.com",
     noteLabel: "Note to photographer",
     notePlaceholder: "Please keep the candid shots\u2026",
-    submitButton: "Submit Selection",
+    submitButton: "Send selection",
     submitting: "Submitting\u2026",
     errorNoName: "Please enter your name.",
     errorNoPhotos: "Please select at least one photo.",
     addPhotoNote: "Add note for this photo (optional)",
-    saveNote: "Save Note",
-    removeSelection: "Remove Selection",
-    thankYouTitle: "Your selections have been submitted!",
-    thankYouSubtitle: "The photographer will be in touch soon.",
+    saveNote: "Save note",
+    removeSelection: "Remove",
+    thankYouTitle: "Selection sent",
+    thankYouSubtitle: "Your photographer has your picks",
     browseGallery: "Browse gallery",
   },
 
   // ─── Billing page ──────────────────────────────────────────────────────────
   billing: {
     title: "Billing & Plan",
-    planSection: "Current Plan",
+    planSection: "Current plan",
     nextBillingLabel: "Next billing date",
     noBilling: "No upcoming charges",
     statusLabel: "Status",
@@ -433,7 +435,7 @@ export const en = {
     manageButton: "Manage billing",
     managingButton: "Opening portal\u2026",
     upgradeButton: "Upgrade plan",
-    freePlanNote: "You\u2019re on the Free plan. Upgrade to unlock more events and storage.",
+    freePlanNote: "Paid plans add events, storage, watermarks and ZIP downloads",
     canceledNote: "Your subscription has been canceled and will not renew.",
     usageSection: "Usage this period",
     eventsLabel: "Events",
@@ -444,20 +446,20 @@ export const en = {
 
   // ─── Admin panel ───────────────────────────────────────────────────────────
   admin: {
-    panelLabel: "Admin Panel",
+    panelLabel: "Admin",
     nav: {
       dashboard:     "Dashboard",
       photographers: "Photographers",
       events:        "Events",
       storage:       "Storage",
       subscriptions: "Subscriptions",
-      activityLog:   "Activity Log",
+      activityLog:   "Activity log",
       settings:      "Settings",
       plans:         "Plans",
       webhook:       "Webhook",
     },
     topBar: {
-      searchPlaceholder: "Search anything\u2026",
+      searchPlaceholder: "Search",
     },
     pageTitles: {
       "/admin":                   "Dashboard",
@@ -465,7 +467,7 @@ export const en = {
       "/admin/events":            "Events",
       "/admin/storage":           "Storage",
       "/admin/subscriptions":     "Subscriptions",
-      "/admin/activity":          "Activity Log",
+      "/admin/activity":          "Activity log",
       "/admin/settings":          "Settings",
       "/admin/plans":             "Plans",
       "/admin/webhook":           "Webhook",
@@ -474,14 +476,14 @@ export const en = {
 
   // ─── Pricing page ──────────────────────────────────────────────────────────
   pricing: {
-    title: "Simple, transparent pricing",
-    subtitle: "Start free. Upgrade when you need more events or storage.",
+    title: "Plans",
+    subtitle: "Start free. Move up when you need more events, storage or client ZIP downloads",
     monthly: "/ mo",
     currentPlan: "Current plan",
     getStarted: "Get started free",
     upgrade: (plan: string) => `Upgrade to ${plan}`,
     mostPopular: "Most popular",
-    trialNote: "All paid plans include a 14-day free trial. Cancel anytime.",
+    trialNote: "Change or cancel your plan any time from Billing",
     plans: {
       free:   { name: "Free",   description: "For photographers just getting started." },
       pro:    { name: "Pro",    description: "For growing studios with more clients." },
@@ -500,12 +502,12 @@ export const en = {
 
   // ─── Public share page ─────────────────────────────────────────────────────
   sharePage: {
-    passwordSubtitle: "Enter the password to view this gallery",
+    passwordSubtitle: "Enter the password your photographer sent you",
     passwordLabel: "Password",
     passwordPlaceholder: "Enter password",
-    passwordSubmit: "View Gallery",
+    passwordSubmit: "Open gallery",
     passwordVerifying: "Verifying\u2026",
-    pinSubtitle: "Enter the 4-digit PIN to view this gallery",
+    pinSubtitle: "Enter the 4-digit PIN your photographer sent you",
     pinLabel: "PIN",
     incorrectPin: "Incorrect PIN.",
     tooManyAttempts: (minutes: number) => `Too many attempts. Try again in ${minutes} minute${minutes !== 1 ? "s" : ""}.`,
@@ -514,8 +516,8 @@ export const en = {
     expiredMessage: (eventName: string) =>
       `The shared link for ${eventName} has expired. Ask the photographer for a new link.`,
     noPhotos: "No photos yet",
-    downloadAll: "Download All (ZIP)",
-    downloadAllPreparing: "Preparing ZIP…",
+    downloadAll: "Download all",
+    downloadAllPreparing: "Preparing ZIP\u2026",
   },
 };
 

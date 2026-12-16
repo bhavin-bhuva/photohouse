@@ -98,7 +98,7 @@ function toIso(v: Date | string | null | undefined): string | null {
 
 function ScoreBar({ value, max = 1, color }: { value: number; max?: number; color: string }) {
   return (
-    <div className="h-1.5 w-full overflow-hidden rounded-full bg-zinc-700">
+    <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-700">
       <div
         className={`h-1.5 rounded-full ${color}`}
         style={{ width: `${Math.min(100, (value / max) * 100)}%` }}
@@ -164,9 +164,9 @@ function CullLightbox({
     photo.blinkProbability == null
       ? null
       : photo.blinkProbability < 0.15
-      ? "Eyes Open"
+      ? "Eyes open"
       : photo.blinkProbability < 0.45
-      ? "Possibly Blinking"
+      ? "Possibly blinking"
       : "Eyes Closed";
 
   return (
@@ -214,18 +214,18 @@ function CullLightbox({
       </div>
 
       {/* ── Right panel ── */}
-      <div className="flex w-72 shrink-0 flex-col gap-4 overflow-y-auto bg-zinc-900 p-5">
-        <h3 className="text-sm font-semibold text-zinc-100">Photo Analysis</h3>
+      <div className="flex w-72 shrink-0 flex-col gap-4 overflow-y-auto bg-neutral-900 p-5">
+        <h3 className="text-sm font-semibold text-neutral-100">Photo analysis</h3>
 
         {/* Current status */}
         <div className="flex items-center gap-2">
-          <span className="text-xs text-zinc-400">Status:</span>
-          {status === "KEEP" && <span className="flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-xs font-bold text-white"><IconCheck size={ICON_SM} aria-hidden="true" />Keep</span>}
-          {status === "REJECT" && <span className="flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-xs font-bold text-white"><IconX size={ICON_SM} aria-hidden="true" />Reject</span>}
-          {status === "REVIEW" && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-bold text-white">? Review</span>}
-          {status === "PENDING" && <span className="rounded-full bg-zinc-600 px-2 py-0.5 text-xs font-bold text-white">Pending</span>}
+          <span className="text-xs text-neutral-400">Status:</span>
+          {status === "KEEP" && <span className="flex items-center gap-1 rounded-full bg-emerald-500 px-2 py-0.5 text-xs font-semibold text-white"><IconCheck size={ICON_SM} aria-hidden="true" />Keep</span>}
+          {status === "REJECT" && <span className="flex items-center gap-1 rounded-full bg-red-500 px-2 py-0.5 text-xs font-semibold text-white"><IconX size={ICON_SM} aria-hidden="true" />Reject</span>}
+          {status === "REVIEW" && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-xs font-semibold text-white">? Review</span>}
+          {status === "PENDING" && <span className="rounded-full bg-neutral-600 px-2 py-0.5 text-xs font-semibold text-white">Pending</span>}
           {photo.photographerOverride && (
-            <span className="text-[10px] text-zinc-500">your decision</span>
+            <span className="text-[11px] text-neutral-500">your decision</span>
           )}
         </div>
 
@@ -234,19 +234,19 @@ function CullLightbox({
           {photo.sharpnessScore != null && (
             <div>
               <div className="mb-1 flex justify-between text-xs">
-                <span className="text-zinc-400">Sharpness</span>
-                <span className="tabular-nums text-zinc-200">{photo.sharpnessScore.toFixed(2)}</span>
+                <span className="text-neutral-400">Sharpness</span>
+                <span className="tabular-nums text-neutral-200">{photo.sharpnessScore.toFixed(2)}</span>
               </div>
-              <ScoreBar value={photo.sharpnessScore} color="bg-sky-400" />
+              <ScoreBar value={photo.sharpnessScore} color="bg-brand-400" />
             </div>
           )}
           {photo.blinkProbability != null && (
             <div>
               <div className="mb-1 flex justify-between text-xs">
-                <span className="text-zinc-400">Blink Risk</span>
-                <span className="tabular-nums text-zinc-200">
+                <span className="text-neutral-400">Blink risk</span>
+                <span className="tabular-nums text-neutral-200">
                   {photo.blinkProbability.toFixed(2)}
-                  {eyeLabel && <span className="ml-1 text-zinc-500 text-[10px]">{eyeLabel}</span>}
+                  {eyeLabel && <span className="ml-1 text-neutral-500 text-[11px]">{eyeLabel}</span>}
                 </span>
               </div>
               <ScoreBar value={photo.blinkProbability} color="bg-orange-400" />
@@ -255,16 +255,16 @@ function CullLightbox({
           {photo.aestheticScore != null && (
             <div>
               <div className="mb-1 flex justify-between text-xs">
-                <span className="text-zinc-400">Aesthetic</span>
-                <span className="tabular-nums text-zinc-200">{photo.aestheticScore.toFixed(1)}/10</span>
+                <span className="text-neutral-400">Aesthetic</span>
+                <span className="tabular-nums text-neutral-200">{photo.aestheticScore.toFixed(1)}/10</span>
               </div>
-              <ScoreBar value={photo.aestheticScore} max={10} color="bg-purple-400" />
+              <ScoreBar value={photo.aestheticScore} max={10} color="bg-brand-400" />
             </div>
           )}
           {photo.facesDetected > 0 && (
             <div className="flex justify-between text-xs">
-              <span className="text-zinc-400">Faces</span>
-              <span className="text-zinc-200">{photo.facesDetected}</span>
+              <span className="text-neutral-400">Faces</span>
+              <span className="text-neutral-200">{photo.facesDetected}</span>
             </div>
           )}
           {photo.isBestInBurst && (
@@ -274,14 +274,14 @@ function CullLightbox({
 
         {/* AI suggestion */}
         {photo.autoSuggestion && !photo.photographerOverride && (
-          <div className="rounded-lg bg-zinc-800 p-3">
-            <p className="mb-1.5 text-xs font-medium text-zinc-300">AI Suggests</p>
+          <div className="rounded-lg bg-neutral-800 p-3">
+            <p className="mb-1.5 text-xs font-medium text-neutral-300">AI suggests</p>
             <div className="flex items-center gap-2">
               {photo.autoSuggestion === "KEEP" && <span className="flex items-center gap-1 text-xs font-semibold text-emerald-400"><IconCheck size={ICON_SM} aria-hidden="true" />Keep</span>}
               {photo.autoSuggestion === "REJECT" && <span className="flex items-center gap-1 text-xs font-semibold text-red-400"><IconX size={ICON_SM} aria-hidden="true" />Reject</span>}
               {photo.autoSuggestion === "REVIEW" && <span className="text-xs font-semibold text-orange-400">? Review</span>}
               {photo.autoSuggestionReason && (
-                <span className="text-xs text-zinc-400">"{photo.autoSuggestionReason}"</span>
+                <span className="text-xs text-neutral-400">"{photo.autoSuggestionReason}"</span>
               )}
             </div>
           </div>
@@ -289,7 +289,7 @@ function CullLightbox({
 
         {/* Decision buttons */}
         <div>
-          <p className="mb-2 text-xs font-medium text-zinc-300">Your Decision</p>
+          <p className="mb-2 text-xs font-medium text-neutral-300">Your decision</p>
           <div className="flex flex-col gap-2">
             {(
               [
@@ -305,7 +305,7 @@ function CullLightbox({
                 className={`rounded-lg px-3 py-2.5 text-sm font-medium transition-colors focus:outline-none disabled:opacity-40 ${
                   photo.photographerOverride && photo.cullStatus === s
                     ? active
-                    : `bg-zinc-800 text-zinc-300 ${idle}`
+                    : `bg-neutral-800 text-neutral-300 ${idle}`
                 }`}
               >
                 {label}
@@ -314,7 +314,7 @@ function CullLightbox({
           </div>
         </div>
 
-        <div className="mt-auto text-[10px] text-zinc-600">
+        <div className="mt-auto text-[11px] text-neutral-600">
           <p>K keep · U unsure · R reject</p>
           <p>← → navigate · Esc close</p>
         </div>
@@ -487,7 +487,7 @@ export function CullingTab({
     { f: "pending" as FilterType,    label: "Pending",    count: stats.pending },
     { f: "blinks" as FilterType,     label: "Blinks",     count: photos.filter((p) => (p.blinkProbability ?? 0) > 0.45).length },
     { f: "duplicates" as FilterType, label: "Duplicates", count: photos.filter((p) => !!p.burstClusterId && !p.isBestInBurst).length },
-    { f: "soft_focus" as FilterType, label: "Soft Focus", count: photos.filter((p) => p.sharpnessScore != null && p.sharpnessScore < 0.35).length },
+    { f: "soft_focus" as FilterType, label: "Soft focus", count: photos.filter((p) => p.sharpnessScore != null && p.sharpnessScore < 0.35).length },
   ];
 
   return (
@@ -495,16 +495,16 @@ export function CullingTab({
 
       {/* ── Progress bar ── */}
       {isJobActive && job && (
-        <div className="rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 dark:border-blue-800 dark:bg-blue-950">
+        <div className="rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 dark:border-brand-800 dark:bg-brand-950">
           <div className="mb-2 flex items-center justify-between text-sm">
-            <span className="font-medium text-blue-800 dark:text-blue-200">Analyzing photos…</span>
-            <span className="tabular-nums text-blue-600 dark:text-blue-400">
+            <span className="font-medium text-brand-800 dark:text-brand-200">Analyzing photos…</span>
+            <span className="tabular-nums text-brand-700 dark:text-brand-400">
               {job.processedPhotos} / {job.totalPhotos}
             </span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-blue-200 dark:bg-blue-800">
+          <div className="h-2 overflow-hidden rounded-full bg-brand-200 dark:bg-brand-800">
             <div
-              className="h-2 rounded-full bg-blue-500 transition-all duration-500"
+              className="h-2 rounded-full bg-brand-500 transition duration-500"
               style={{
                 width:
                   job.totalPhotos > 0
@@ -523,7 +523,7 @@ export function CullingTab({
             { label: <span className="flex items-center gap-1"><IconCheck size={ICON_SM} className={ICON_COLOR.success} aria-hidden="true" />Keep</span>,    f: "keep" as FilterType,    count: stats.keep,    color: "bg-emerald-100 text-emerald-800 ring-1 ring-emerald-200 dark:bg-emerald-950 dark:text-emerald-300 dark:ring-emerald-800" },
             { label: "? Review",  f: "review" as FilterType,  count: stats.review,  color: "bg-orange-100 text-orange-800 ring-1 ring-orange-200 dark:bg-orange-950 dark:text-orange-300 dark:ring-orange-800" },
             { label: <span className="flex items-center gap-1"><IconX size={ICON_SM} className={ICON_COLOR.destructive} aria-hidden="true" />Reject</span>,  f: "reject" as FilterType,  count: stats.reject,  color: "bg-red-100 text-red-800 ring-1 ring-red-200 dark:bg-red-950 dark:text-red-300 dark:ring-red-800" },
-            { label: "Pending",   f: "pending" as FilterType, count: stats.pending, color: "bg-zinc-100 text-zinc-600 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:text-zinc-400 dark:ring-zinc-700" },
+            { label: "Pending",   f: "pending" as FilterType, count: stats.pending, color: "bg-neutral-100 text-neutral-600 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:text-neutral-400 dark:ring-neutral-800" },
           ]
         ).map(({ label, f, count, color }) => (
           <button
@@ -531,7 +531,7 @@ export function CullingTab({
             onClick={() => setFilter(filter === f ? "all" : f)}
             className={`rounded-lg px-3 py-1.5 text-sm font-medium transition-opacity focus:outline-none ${color} ${filter === f ? "ring-2 ring-offset-1" : "opacity-80 hover:opacity-100"}`}
           >
-            {label}: <span className="font-bold">{count}</span>
+            {label}: <span className="font-semibold">{count}</span>
           </button>
         ))}
       </div>
@@ -539,16 +539,16 @@ export function CullingTab({
       {/* ── FREE upgrade prompt ── */}
       {plan === "FREE" && (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-amber-200 bg-amber-50/50 py-16 text-center dark:border-amber-800 dark:bg-amber-950/20">
-          <div className="mb-3 text-zinc-400 dark:text-zinc-500"><IconAI size={ICON_MD} aria-hidden="true" /></div>
-          <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+          <div className="mb-3 text-neutral-400 dark:text-neutral-500"><IconAI size={ICON_MD} aria-hidden="true" /></div>
+          <h3 className="mb-1 text-base font-semibold text-neutral-900 dark:text-neutral-100">
             AI Culling requires PRO or STUDIO
           </h3>
-          <p className="mb-5 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mb-5 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
             Automatically sort photos by sharpness, blink detection, aesthetic score, and burst deduplication.
           </p>
           <a
             href="/pricing"
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             View Plans →
           </a>
@@ -559,7 +559,7 @@ export function CullingTab({
       <>
 
       {/* ── Bulk action bar ── */}
-      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-zinc-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95">
+      <div className="sticky top-0 z-10 flex flex-wrap items-center gap-2 rounded-xl border border-neutral-200 bg-white/95 px-4 py-2.5 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95">
         <button
           onClick={() => handleBulkApply("KEEP")}
           disabled={bulkLoading !== null || stats.keep === 0}
@@ -578,24 +578,24 @@ export function CullingTab({
         <button
           onClick={handleRunCulling}
           disabled={runningCull || isJobActive}
-          className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 focus:outline-none"
+          className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 focus:outline-none"
         >
           {runningCull || isJobActive ? (
-            <Spinner className="border-zinc-400" />
+            <Spinner className="border-neutral-400" />
           ) : (
             <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clipRule="evenodd" />
             </svg>
           )}
-          Run Culling Analysis
+          Run culling analysis
         </button>
         {lastRun && (
-          <span className="text-xs text-zinc-400">Last run: {timeAgo(lastRun)}</span>
+          <span className="text-xs text-neutral-400">Last run: {timeAgo(lastRun)}</span>
         )}
         {/* Settings gear */}
         <button
           onClick={() => setSettingsOpen(true)}
-          className="flex items-center justify-center rounded-lg border border-zinc-300 bg-white p-1.5 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200 focus:outline-none"
+          className="flex items-center justify-center rounded-lg border border-neutral-300 bg-white p-1.5 text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200 focus:outline-none"
           aria-label="Culling settings"
         >
           <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -606,20 +606,20 @@ export function CullingTab({
 
       {/* ── Empty state ── */}
       {noScores && !isJobActive && (
-        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-zinc-200 py-20 text-center dark:border-zinc-700">
-          <div className="mb-4 text-zinc-400 dark:text-zinc-500"><IconSearch size={ICON_MD} aria-hidden="true" /></div>
-          <h3 className="mb-1 text-base font-semibold text-zinc-900 dark:text-zinc-100">
+        <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-200 py-20 text-center dark:border-neutral-800">
+          <div className="mb-4 text-neutral-400 dark:text-neutral-500"><IconSearch size={ICON_MD} aria-hidden="true" /></div>
+          <h3 className="mb-1 text-base font-semibold text-neutral-900 dark:text-neutral-100">
             No culling analysis yet
           </h3>
-          <p className="mb-5 max-w-xs text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mb-5 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
             Run culling to automatically sort photos by sharpness, blink detection, and aesthetic score.
           </p>
           <button
             onClick={handleRunCulling}
             disabled={runningCull}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200 focus:outline-none"
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200 focus:outline-none"
           >
-            Run Culling Analysis
+            Run culling analysis
           </button>
         </div>
       )}
@@ -635,17 +635,17 @@ export function CullingTab({
                 onClick={() => setFilter(f)}
                 className={`flex shrink-0 items-center gap-1.5 rounded-lg px-3 py-1.5 text-sm font-medium transition-colors focus:outline-none ${
                   filter === f
-                    ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                    : "text-zinc-500 hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                    ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                    : "text-neutral-500 hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
                 }`}
               >
                 {label}
                 {count > 0 && (
                   <span
-                    className={`rounded-full px-1.5 py-0.5 text-[10px] font-medium ${
+                    className={`rounded-full px-1.5 py-0.5 text-[11px] font-medium ${
                       filter === f
-                        ? "bg-white/20 text-white dark:bg-black/20 dark:text-zinc-900"
-                        : "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
+                        ? "bg-white/20 text-white dark:bg-black/20 dark:text-neutral-900"
+                        : "bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
                     }`}
                   >
                     {count}
@@ -657,7 +657,7 @@ export function CullingTab({
 
           {/* Photo grid */}
           {filteredPhotos.length === 0 ? (
-            <p className="py-10 text-center text-sm text-zinc-400">No photos match this filter.</p>
+            <p className="py-10 text-center text-sm text-neutral-400">No photos match this filter.</p>
           ) : (
             <div className="grid grid-cols-2 gap-2 sm:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5">
               {filteredPhotos.map((photo) => {
@@ -675,19 +675,19 @@ export function CullingTab({
                         setLightboxId(photo.id);
                       }
                     }}
-                    className="group relative cursor-pointer overflow-hidden rounded-xl bg-zinc-200 dark:bg-zinc-700"
+                    className="group relative cursor-pointer overflow-hidden rounded-xl bg-neutral-200 dark:bg-neutral-800"
                   >
                     <div className="aspect-[3/2]">
                       {/* eslint-disable-next-line @next/next/no-img-element */}
                       <img
                         src={photo.thumbnailUrl}
                         alt=""
-                        className="h-full w-full object-cover transition-transform duration-200 group-hover:scale-105"
+                        className="h-full w-full object-cover transition-transform duration-200"
                         loading="lazy"
                       />
                     </div>
                     {/* Score row — top, visible on hover */}
-                    <div className="absolute inset-x-0 top-0 flex justify-center gap-2 bg-black/50 px-2 py-1 text-[9px] text-white opacity-0 transition-opacity group-hover:opacity-100">
+                    <div className="absolute inset-x-0 top-0 flex justify-center gap-2 bg-black/50 px-2 py-1 text-[11px] text-white opacity-0 transition-opacity group-hover:opacity-100">
                       {photo.sharpnessScore != null && <span className="flex items-center gap-0.5"><IconTarget size={ICON_MD} aria-hidden="true" />{photo.sharpnessScore.toFixed(2)}</span>}
                       {photo.blinkProbability != null && <span className="flex items-center gap-0.5"><IconEye size={ICON_MD} aria-hidden="true" />{photo.blinkProbability.toFixed(2)}</span>}
                       {photo.aestheticScore != null && <span className="flex items-center gap-0.5"><IconStar size={ICON_MD} aria-hidden="true" />{photo.aestheticScore.toFixed(1)}</span>}
@@ -695,11 +695,11 @@ export function CullingTab({
                     {/* Status badge — bottom overlay */}
                     <div className="absolute inset-x-0 bottom-0 bg-gradient-to-t from-black/70 to-transparent px-2 pb-2 pt-4">
                       <div className="flex flex-col items-center gap-0.5">
-                        {s === "KEEP"    && <span className="flex items-center gap-0.5 rounded-full bg-emerald-500 px-2 py-0.5 text-[10px] font-bold text-white"><IconCheck size={ICON_SM} aria-hidden="true" />Keep</span>}
-                        {s === "REJECT"  && <span className="flex items-center gap-0.5 rounded-full bg-red-500 px-2 py-0.5 text-[10px] font-bold text-white"><IconX size={ICON_SM} aria-hidden="true" />Reject</span>}
-                        {s === "REVIEW"  && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[10px] font-bold text-white">? Review</span>}
-                        {s === "PENDING" && <span className="rounded-full bg-zinc-500/80 px-2 py-0.5 text-[10px] font-bold text-white">Analyzing…</span>}
-                        {reason && <span className="text-[9px] text-zinc-300">{reason}</span>}
+                        {s === "KEEP"    && <span className="flex items-center gap-0.5 rounded-full bg-emerald-500 px-2 py-0.5 text-[11px] font-semibold text-white"><IconCheck size={ICON_SM} aria-hidden="true" />Keep</span>}
+                        {s === "REJECT"  && <span className="flex items-center gap-0.5 rounded-full bg-red-500 px-2 py-0.5 text-[11px] font-semibold text-white"><IconX size={ICON_SM} aria-hidden="true" />Reject</span>}
+                        {s === "REVIEW"  && <span className="rounded-full bg-orange-500 px-2 py-0.5 text-[11px] font-semibold text-white">? Review</span>}
+                        {s === "PENDING" && <span className="rounded-full bg-neutral-500/80 px-2 py-0.5 text-[11px] font-semibold text-white">Analyzing…</span>}
+                        {reason && <span className="text-[11px] text-neutral-300">{reason}</span>}
                       </div>
                     </div>
                     {/* Best-in-burst star */}
@@ -717,11 +717,11 @@ export function CullingTab({
             <div className="mt-4">
               <button
                 onClick={() => setBurstOpen(!burstOpen)}
-                className="flex w-full items-center justify-between rounded-xl border border-zinc-200 bg-white px-4 py-3 text-left text-sm font-semibold text-zinc-800 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-750 focus:outline-none"
+                className="flex w-full items-center justify-between rounded-xl border border-neutral-200 bg-white px-4 py-3 text-left text-sm font-semibold text-neutral-800 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-750 focus:outline-none"
               >
                 <span>Burst Groups ({burstClusters.length} found)</span>
                 <svg
-                  className={`h-4 w-4 text-zinc-400 transition-transform ${burstOpen ? "rotate-180" : ""}`}
+                  className={`h-4 w-4 text-neutral-400 transition-transform ${burstOpen ? "rotate-180" : ""}`}
                   viewBox="0 0 20 20"
                   fill="currentColor"
                 >
@@ -734,10 +734,10 @@ export function CullingTab({
                   {burstClusters.map((cluster) => (
                     <div
                       key={cluster.id}
-                      className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800"
+                      className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900"
                     >
                       <div className="mb-3 flex items-center justify-between">
-                        <span className="text-sm text-zinc-500 dark:text-zinc-400">
+                        <span className="text-sm text-neutral-500 dark:text-neutral-400">
                           {cluster.photoCount} similar shots
                         </span>
                         <div className="flex gap-2">
@@ -745,13 +745,13 @@ export function CullingTab({
                             onClick={() => handleBurstAction(cluster, "keep_best")}
                             className="rounded-lg bg-emerald-600 px-2.5 py-1.5 text-xs font-medium text-white hover:bg-emerald-700 focus:outline-none"
                           >
-                            Keep Best Only
+                            Keep best only
                           </button>
                           <button
                             onClick={() => handleBurstAction(cluster, "keep_all")}
-                            className="rounded-lg border border-zinc-300 px-2.5 py-1.5 text-xs font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700 focus:outline-none"
+                            className="rounded-lg border border-neutral-300 px-2.5 py-1.5 text-xs font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800 focus:outline-none"
                           >
-                            Keep All
+                            Keep all
                           </button>
                         </div>
                       </div>

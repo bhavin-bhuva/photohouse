@@ -39,7 +39,7 @@ const STATUS_LABEL_KEY: Record<Status, StatusKey> = {
 
 const STATUS_COLORS: Record<Status, string> = {
   PENDING: "bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-300",
-  REVIEWED: "bg-blue-100 text-blue-800 dark:bg-blue-900/40 dark:text-blue-300",
+  REVIEWED: "bg-brand-100 text-brand-800 dark:bg-brand-900/40 dark:text-brand-300",
   DELIVERED: "bg-green-100 text-green-800 dark:bg-green-900/40 dark:text-green-300",
 };
 
@@ -73,28 +73,28 @@ export function SelectionCard({ selection, eventId }: Props) {
 
   return (
     <>
-      <div className="rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+      <div className="rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
 
         {/* ── Collapsed: Desktop (horizontal single row) ── */}
         <div className="hidden items-center gap-4 p-4 sm:flex">
           <div className="min-w-0 flex-1">
             <div className="flex items-center gap-2">
-              <h3 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+              <h3 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
                 {selection.customerName}
               </h3>
               <span className={`inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[status]}`}>
                 {t.selections[STATUS_LABEL_KEY[status]]}
               </span>
               {selection.customerEmail && (
-                <span className="text-xs text-zinc-400 dark:text-zinc-500">
+                <span className="text-xs text-neutral-400 dark:text-neutral-500">
                   {selection.customerEmail}
                 </span>
               )}
             </div>
-            <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
               {photos.length} photo{photos.length !== 1 ? "s" : ""} · {formatDate(selection.createdAt)}
               {selection.customerNote && (
-                <span className="ml-2 italic text-zinc-400 dark:text-zinc-500">
+                <span className="ml-2 italic text-neutral-400 dark:text-neutral-500">
                   "{selection.customerNote.slice(0, 60)}{selection.customerNote.length > 60 ? "…" : ""}"
                 </span>
               )}
@@ -104,7 +104,7 @@ export function SelectionCard({ selection, eventId }: Props) {
           <div className="flex shrink-0 items-center gap-2">
             <a
               href={`/api/download/selection/${selection.id}`}
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600"
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
             >
               <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
@@ -116,7 +116,7 @@ export function SelectionCard({ selection, eventId }: Props) {
               value={status}
               disabled={updating}
               onChange={(e) => handleStatusChange(e.target.value as Status)}
-              className="rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200"
+              className="rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200"
             >
               <option value="PENDING">{t.selections.statusPending}</option>
               <option value="REVIEWED">{t.selections.statusReviewed}</option>
@@ -124,7 +124,7 @@ export function SelectionCard({ selection, eventId }: Props) {
             </select>
             <button
               onClick={() => setExpanded((v) => !v)}
-              className="rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600"
+              className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
             >
               {expanded ? t.selections.hideDetails : t.selections.viewDetails}
             </button>
@@ -135,7 +135,7 @@ export function SelectionCard({ selection, eventId }: Props) {
         <div className="p-4 sm:hidden">
           {/* Row 1: Name + status badge */}
           <div className="flex items-center justify-between gap-2">
-            <h3 className="min-w-0 truncate text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <h3 className="min-w-0 truncate text-base font-semibold text-neutral-900 dark:text-neutral-50">
               {selection.customerName}
             </h3>
             <span className={`shrink-0 inline-flex rounded-full px-2 py-0.5 text-xs font-medium ${STATUS_COLORS[status]}`}>
@@ -144,13 +144,13 @@ export function SelectionCard({ selection, eventId }: Props) {
           </div>
 
           {/* Row 2: Date + photo count */}
-          <p className="mt-1.5 text-xs text-zinc-400 dark:text-zinc-500">
+          <p className="mt-1.5 text-xs text-neutral-400 dark:text-neutral-500">
             {formatDate(selection.createdAt)} · {photos.length} photo{photos.length !== 1 ? "s" : ""}
           </p>
 
           {/* Row 3: Note preview */}
           {selection.customerNote && (
-            <p className="mt-1.5 line-clamp-2 text-xs italic text-zinc-500 dark:text-zinc-400">
+            <p className="mt-1.5 line-clamp-2 text-xs italic text-neutral-500 dark:text-neutral-400">
               "{selection.customerNote}"
             </p>
           )}
@@ -159,7 +159,7 @@ export function SelectionCard({ selection, eventId }: Props) {
           {!expanded && (
             <button
               onClick={() => setExpanded(true)}
-              className="mt-3 w-full rounded-lg border border-zinc-300 bg-white py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600"
+              className="mt-3 w-full rounded-lg border border-neutral-300 bg-white py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700"
             >
               {t.selections.viewDetails}
             </button>
@@ -168,14 +168,14 @@ export function SelectionCard({ selection, eventId }: Props) {
 
         {/* ── Expanded: Photo grid + actions ── */}
         {expanded && (
-          <div className="border-t border-zinc-100 dark:border-zinc-700">
+          <div className="border-t border-neutral-100 dark:border-neutral-800">
             {/* Customer note (full) */}
             {selection.customerNote && (
-              <div className="mx-4 mt-4 rounded-lg bg-zinc-50 px-4 py-3 dark:bg-zinc-700/50">
-                <p className="text-xs font-medium uppercase tracking-wide text-zinc-400 dark:text-zinc-500">
+              <div className="mx-4 mt-4 rounded-lg bg-neutral-50 px-4 py-3 dark:bg-neutral-800/50">
+                <p className="text-xs font-medium text-neutral-400 dark:text-neutral-500">
                   {t.selections.clientNoteLabel}
                 </p>
-                <p className="mt-1 text-sm text-zinc-700 dark:text-zinc-200">
+                <p className="mt-1 text-sm text-neutral-700 dark:text-neutral-200">
                   {selection.customerNote}
                 </p>
               </div>
@@ -192,17 +192,17 @@ export function SelectionCard({ selection, eventId }: Props) {
                         tabIndex={0}
                         onClick={() => setLightboxIndex(idx)}
                         onKeyDown={(e) => e.key === "Enter" && setLightboxIndex(idx)}
-                        className="aspect-square cursor-pointer overflow-hidden rounded-lg border border-zinc-200 dark:border-zinc-600 sm:h-20 sm:w-20 sm:aspect-auto"
+                        className="aspect-square cursor-pointer overflow-hidden rounded-lg border border-neutral-200 dark:border-neutral-700 sm:h-20 sm:w-20 sm:aspect-auto"
                       >
                         {/* eslint-disable-next-line @next/next/no-img-element */}
                         <img
                           src={sp.photo.signedUrl ?? ""}
                           alt={sp.photo.filename}
-                          className="h-full w-full object-cover transition-transform hover:scale-105"
+                          className="h-full w-full object-cover transition-transform"
                         />
                       </div>
                       {sp.note && (
-                        <p className="mt-1 line-clamp-2 text-[11px] italic text-zinc-400 dark:text-zinc-500">
+                        <p className="mt-1 line-clamp-2 text-[11px] italic text-neutral-400 dark:text-neutral-500">
                           {sp.note}
                         </p>
                       )}
@@ -218,7 +218,7 @@ export function SelectionCard({ selection, eventId }: Props) {
                 value={status}
                 disabled={updating}
                 onChange={(e) => handleStatusChange(e.target.value as Status)}
-                className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 sm:w-auto sm:px-2 sm:py-1.5 sm:text-xs"
+                className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 sm:w-auto sm:px-2 sm:py-1.5 sm:text-xs"
               >
                 <option value="PENDING">{t.selections.statusPending}</option>
                 <option value="REVIEWED">{t.selections.statusReviewed}</option>
@@ -227,7 +227,7 @@ export function SelectionCard({ selection, eventId }: Props) {
 
               <a
                 href={`/api/download/selection/${selection.id}`}
-                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-200 dark:hover:bg-zinc-600 sm:w-auto sm:py-1.5 sm:text-xs"
+                className="flex w-full items-center justify-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-200 dark:hover:bg-neutral-700 sm:w-auto sm:py-1.5 sm:text-xs"
               >
                 <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
@@ -240,7 +240,7 @@ export function SelectionCard({ selection, eventId }: Props) {
             {/* Hide Details */}
             <button
               onClick={() => setExpanded(false)}
-              className="mt-3 mb-4 flex w-full items-center justify-center text-sm text-zinc-400 transition-colors hover:text-zinc-600 dark:text-zinc-500 dark:hover:text-zinc-300"
+              className="mt-3 mb-4 flex w-full items-center justify-center text-sm text-neutral-400 transition-colors hover:text-neutral-600 dark:text-neutral-500 dark:hover:text-neutral-300"
             >
               {t.selections.hideDetails}
             </button>

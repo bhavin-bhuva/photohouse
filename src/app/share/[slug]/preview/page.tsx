@@ -8,6 +8,7 @@ import { PreviewWelcome } from "../PreviewWelcome";
 import { GalleryRoot } from "@/components/gallery/GalleryRoot";
 import { type ThemeKey, type CustomThemeInput } from "@/lib/gallery-theme";
 import { getServerT } from "@/lib/i18n/server";
+import { GalleryHero } from "@/components/gallery/GalleryHero";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-US", {
@@ -131,7 +132,7 @@ export default async function PreviewPage({
 
   const { event } = link;
   const sp = event.user.studioProfile;
-  const brandColor = sp?.brandColor ?? "#4f46e5";
+  const brandColor = sp?.brandColor ?? "#d99a4e";
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const eventAny = event as any;
   const themeKey = (eventAny?.theme ?? linkExtra.theme ?? 'dark') as ThemeKey;
@@ -212,12 +213,6 @@ export default async function PreviewPage({
     .map((p) => p.thumbnailUrl)
     .filter((u): u is string => u !== null);
 
-  // Hero background
-  const heroBg = coverUrl
-    ? undefined
-    : brandColor
-    ? { backgroundColor: brandColor }
-    : undefined;
 
   return (
     <GalleryRoot
@@ -249,78 +244,18 @@ export default async function PreviewPage({
         />
       )}
 
-      {/* ── Hero header ── */}
-      <header
-        className="relative flex min-h-[320px] items-end overflow-hidden"
-        style={heroBg}
-      >
-        {coverUrl ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img
-            src={coverUrl}
-            alt=""
-            aria-hidden="true"
-            className="absolute inset-0 h-full w-full object-cover"
-          />
-        ) : !brandColor && (
-          <div className="absolute inset-0 bg-gradient-to-br from-zinc-700 to-zinc-900" />
-        )}
-        <div className="absolute inset-0 bg-gradient-to-t from-black/60 via-black/20 to-black/10" />
+      <GalleryHero
+        coverUrl={coverUrl}
+        brandColor={sp?.brandColor ?? null}
+        logoUrl={logoUrl ?? null}
+        studioName={sp?.studioName ?? null}
+        title={event.name}
+        date={formatDate(event.date)}
+        photoCount={t.common.photoCount(event.photos.length)}
+        size={totalSize > 0 ? formatBytes(totalSize) : null}
+        description={event.description ?? null}
+      />
 
-        <div className="relative z-10 w-full px-4 pb-7 pt-20 sm:px-6">
-          <div className="mx-auto max-w-6xl">
-            <div className="inline-flex w-full flex-col items-center gap-4 rounded-2xl border border-white/20 bg-white/10 px-4 py-5 shadow-2xl shadow-black/30 backdrop-blur-xl sm:flex-row sm:items-center sm:gap-5 sm:px-6">
-              {logoUrl ? (
-                // eslint-disable-next-line @next/next/no-img-element
-                <img
-                  src={logoUrl}
-                  alt={sp!.studioName}
-                  className="h-14 w-14 shrink-0 rounded-xl object-cover ring-2 ring-white/30 shadow-lg"
-                />
-              ) : sp ? (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/20 text-lg font-bold text-white shadow-lg ring-2 ring-white/20">
-                  {sp.studioName.slice(0, 2).toUpperCase()}
-                </div>
-              ) : (
-                <div className="flex h-14 w-14 shrink-0 items-center justify-center rounded-xl bg-white/20 shadow-lg ring-2 ring-white/20">
-                  <svg className="h-7 w-7 text-white" viewBox="0 0 24 24" fill="currentColor">
-                    <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
-                    <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
-                  </svg>
-                </div>
-              )}
-
-              <div className="min-w-0 flex-1 text-center sm:text-left">
-                {sp && (
-                  <p className="mb-0.5 text-xs font-semibold uppercase tracking-widest text-white/60">
-                    {sp.studioName}
-                  </p>
-                )}
-                <h1
-                  className="truncate text-xl font-bold text-white drop-shadow-sm"
-                  style={{ fontFamily: "var(--theme-font-heading)" }}
-                >
-                  {event.name}
-                </h1>
-                <div className="mt-1 flex flex-wrap items-center justify-center gap-x-2.5 gap-y-0.5 sm:justify-start">
-                  <span className="text-sm text-white/70">{formatDate(event.date)}</span>
-                  <span className="text-white/30">·</span>
-                  <span className="text-sm text-white/70">{t.common.photoCount(event.photos.length)}</span>
-                  {totalSize > 0 && (
-                    <>
-                      <span className="text-white/30">·</span>
-                      <span className="text-sm text-white/70">{formatBytes(totalSize)}</span>
-                    </>
-                  )}
-                </div>
-                {event.description && (
-                  <p className="mt-1.5 line-clamp-2 text-sm text-white/60">{event.description}</p>
-                )}
-              </div>
-            </div>
-          </div>
-        </div>
-      </header>
 
       {/* ── Gallery ── */}
       <main className="mx-auto max-w-6xl px-3 py-6 sm:px-6 sm:py-8">

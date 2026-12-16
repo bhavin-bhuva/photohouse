@@ -18,12 +18,6 @@ const PLAN_LABEL: Record<PlanTier, string> = {
   STUDIO: "Studio",
 };
 
-const PLAN_BADGE: Record<PlanTier, string> = {
-  FREE:   "bg-zinc-100 text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300",
-  PRO:    "bg-blue-100 text-blue-700 dark:bg-blue-900 dark:text-blue-300",
-  STUDIO: "bg-violet-100 text-violet-700 dark:bg-violet-900 dark:text-violet-300",
-};
-
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
 function formatDate(date: Date) {
@@ -91,11 +85,11 @@ export default async function BillingPage() {
   const statusLabel = t.billing.status[statusKey] ?? sub?.status ?? "Active";
 
   const STATUS_COLOR: Record<string, string> = {
-    active:     "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-    trialing:   "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400",
-    past_due:   "bg-red-100 text-red-700 dark:bg-red-900/30 dark:text-red-400",
-    canceled:   "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400",
-    incomplete: "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
+    active:     "bg-status-success",
+    trialing:   "bg-brand",
+    past_due:   "bg-status-error",
+    canceled:   "bg-neutral-400",
+    incomplete: "bg-status-warning",
   };
 
   // Fetch recent invoices from Stripe (non-blocking)
@@ -130,28 +124,28 @@ export default async function BillingPage() {
   }
 
   const INVOICE_STATUS_COLOR: Record<string, string> = {
-    paid:   "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400",
-    open:   "bg-amber-100 text-amber-700 dark:bg-amber-900/30 dark:text-amber-400",
-    void:   "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400",
-    draft:  "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400",
+    paid:   "bg-status-success",
+    open:   "bg-status-warning",
+    void:   "bg-neutral-400",
+    draft:  "bg-neutral-400",
   };
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
 
       {/* ── Header ── */}
-      <header className="border-b border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800">
+      <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mx-auto flex max-w-3xl items-center gap-3 px-4 py-4 sm:px-6">
           <Link
             href="/dashboard"
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             aria-label={t.nav.backToDashboard}
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M11.78 5.22a.75.75 0 0 1 0 1.06L8.06 10l3.72 3.72a.75.75 0 1 1-1.06 1.06l-4.25-4.25a.75.75 0 0 1 0-1.06l4.25-4.25a.75.75 0 0 1 1.06 0Z" clipRule="evenodd" />
             </svg>
           </Link>
-          <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+          <h1 className="text-base font-medium text-neutral-900 dark:text-neutral-50">
             {t.billing.title}
           </h1>
         </div>
@@ -160,8 +154,8 @@ export default async function BillingPage() {
       <main className="mx-auto max-w-3xl space-y-5 px-4 py-6 sm:px-6 sm:py-8">
 
         {/* ── Plan card ── */}
-        <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700 sm:p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 sm:mb-5">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-white/[0.08] dark:bg-neutral-900 sm:p-6">
+          <h2 className="mb-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
             {t.billing.planSection}
           </h2>
 
@@ -170,26 +164,24 @@ export default async function BillingPage() {
             <div className="space-y-2.5">
               {/* Plan name + badge */}
               <div className="flex items-center gap-3">
-                <span className="text-2xl font-bold text-zinc-900 dark:text-zinc-50">
-                  {PLAN_LABEL[plan]}
-                </span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-semibold uppercase tracking-wider ${PLAN_BADGE[plan]}`}>
+                <span className="text-2xl font-medium text-neutral-900 dark:text-neutral-50">
                   {PLAN_LABEL[plan]}
                 </span>
               </div>
 
               {/* Status */}
               <div className="flex items-center gap-2 text-sm">
-                <span className="text-zinc-500 dark:text-zinc-400">{t.billing.statusLabel}:</span>
-                <span className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_COLOR[statusKey] ?? STATUS_COLOR.active}`}>
+                <span className="text-neutral-500 dark:text-neutral-400">{t.billing.statusLabel}:</span>
+                <span className="inline-flex items-center gap-1.5 text-neutral-900 dark:text-neutral-100">
+                  <span className={`h-1.5 w-1.5 rounded-full ${STATUS_COLOR[statusKey] ?? STATUS_COLOR.active}`} />
                   {statusLabel}
                 </span>
               </div>
 
               {/* Next billing */}
               <div className="flex items-center gap-2 text-sm">
-                <span className="text-zinc-500 dark:text-zinc-400">{t.billing.nextBillingLabel}:</span>
-                <span className="font-medium text-zinc-900 dark:text-zinc-50">
+                <span className="text-neutral-500 dark:text-neutral-400">{t.billing.nextBillingLabel}:</span>
+                <span className="font-medium text-neutral-900 dark:text-neutral-50">
                   {sub?.currentPeriodEnd && !isCanceled
                     ? formatDate(sub.currentPeriodEnd)
                     : t.billing.noBilling}
@@ -204,7 +196,7 @@ export default async function BillingPage() {
               ) : (
                 <Link
                   href="/pricing"
-                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-5 py-3 text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:w-auto sm:py-2.5"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto sm:py-2.5"
                 >
                   {t.billing.upgradeButton}
                 </Link>
@@ -214,7 +206,7 @@ export default async function BillingPage() {
 
           {/* Notes */}
           {!isPaid && (
-            <p className="mt-5 rounded-xl bg-zinc-50 px-4 py-3 text-sm text-zinc-500 dark:bg-zinc-700/50 dark:text-zinc-400">
+            <p className="mt-5 rounded-xl bg-neutral-50 px-4 py-3 text-sm text-neutral-500 dark:bg-neutral-800/50 dark:text-neutral-400">
               {t.billing.freePlanNote}
             </p>
           )}
@@ -226,42 +218,25 @@ export default async function BillingPage() {
         </div>
 
         {/* ── Usage card ── */}
-        <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700 sm:p-6">
-          <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 sm:mb-5">
+        <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-white/[0.08] dark:bg-neutral-900 sm:p-6">
+          <h2 className="mb-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
             {t.billing.usageSection}
           </h2>
-
-          {/* Stats row — side-by-side on desktop */}
-          <div className="mb-5 grid grid-cols-1 gap-3 sm:grid-cols-2">
-            {/* Events stat */}
-            <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-700/50">
-              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{t.billing.eventsLabel}</p>
-              <p className="mt-1 text-2xl font-bold text-zinc-900 dark:text-zinc-50">{eventCount}</p>
-              <p className="text-xs text-zinc-400">of {eventLimitLabel}</p>
-            </div>
-
-            {/* Storage stat */}
-            <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-700/50">
-              <p className="text-xs font-medium text-zinc-500 dark:text-zinc-400">{t.billing.storageLabel}</p>
-              <p className="mt-1 text-2xl font-bold text-zinc-900 dark:text-zinc-50">{formatBytes(storageUsed)}</p>
-              <p className="text-xs text-zinc-400">of {storageLimitLabel}</p>
-            </div>
-          </div>
 
           {/* Progress bars */}
           <div className="space-y-4">
             {/* Events progress */}
             {eventLimitNum != null && (
               <div>
-                <div className="mb-1.5 flex items-center justify-between text-sm">
-                  <span className="font-medium text-zinc-700 dark:text-zinc-300">{t.billing.eventsLabel}</span>
-                  <span className="text-zinc-500 dark:text-zinc-400">
+                <div className="mb-2 flex items-center justify-between text-sm">
+                  <span className="font-medium text-neutral-700 dark:text-neutral-300">{t.billing.eventsLabel}</span>
+                  <span className="tabular-nums text-neutral-500 dark:text-neutral-400">
                     {t.billing.eventsUsed(eventCount, eventLimitLabel)}
                   </span>
                 </div>
-                <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700">
+                <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                   <div
-                    className={`h-full rounded-full ${eventCount >= eventLimitNum ? "bg-red-500" : "bg-emerald-500"}`}
+                    className={`h-full rounded-full ${eventCount >= eventLimitNum ? "bg-brand" : "bg-neutral-900 dark:bg-neutral-100"}`}
                     style={{ width: `${Math.min((eventCount / eventLimitNum) * 100, 100)}%` }}
                   />
                 </div>
@@ -270,16 +245,16 @@ export default async function BillingPage() {
 
             {/* Storage progress */}
             <div>
-              <div className="mb-1.5 flex items-center justify-between text-sm">
-                <span className="font-medium text-zinc-700 dark:text-zinc-300">{t.billing.storageLabel}</span>
-                <span className="text-zinc-500 dark:text-zinc-400">
+              <div className="mb-2 flex items-center justify-between text-sm">
+                <span className="font-medium text-neutral-700 dark:text-neutral-300">{t.billing.storageLabel}</span>
+                <span className="tabular-nums text-neutral-500 dark:text-neutral-400">
                   {t.billing.storageUsed(formatBytes(storageUsed), storageLimitLabel)}
                 </span>
               </div>
-              <div className="h-2 w-full overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700">
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                 <div
-                  className={`h-full rounded-full transition-all ${
-                    storagePercent >= 90 ? "bg-red-500" : storagePercent >= 70 ? "bg-amber-500" : "bg-emerald-500"
+                  className={`h-full rounded-full transition ${
+                    storagePercent >= 95 ? "bg-status-error" : storagePercent >= 80 ? "bg-brand" : "bg-neutral-900 dark:bg-neutral-100"
                   }`}
                   style={{ width: `${storagePercent}%` }}
                 />
@@ -290,42 +265,43 @@ export default async function BillingPage() {
 
         {/* ── Invoice history ── */}
         {invoices.length > 0 && (
-          <div className="rounded-2xl bg-white p-5 ring-1 ring-zinc-200 dark:bg-zinc-800 dark:ring-zinc-700 sm:p-6">
-            <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-400 dark:text-zinc-500 sm:mb-5">
-              Invoice History
+          <div className="rounded-xl border border-neutral-200 bg-white p-5 dark:border-white/[0.08] dark:bg-neutral-900 sm:p-6">
+            <h2 className="mb-4 text-sm font-medium text-neutral-900 dark:text-neutral-100">
+              Invoices
             </h2>
 
             {/* Desktop: table */}
             <div className="hidden sm:block">
               <table className="w-full text-sm">
                 <thead>
-                  <tr className="border-b border-zinc-100 dark:border-zinc-700">
-                    <th className="pb-3 text-left font-medium text-zinc-500 dark:text-zinc-400">Date</th>
-                    <th className="pb-3 text-left font-medium text-zinc-500 dark:text-zinc-400">Description</th>
-                    <th className="pb-3 text-right font-medium text-zinc-500 dark:text-zinc-400">Amount</th>
-                    <th className="pb-3 text-left font-medium text-zinc-500 dark:text-zinc-400 pl-4">Status</th>
-                    <th className="pb-3 text-right font-medium text-zinc-500 dark:text-zinc-400">PDF</th>
+                  <tr className="border-b border-neutral-100 dark:border-neutral-800">
+                    <th className="pb-3 text-left font-medium text-neutral-500 dark:text-neutral-400">Date</th>
+                    <th className="pb-3 text-left font-medium text-neutral-500 dark:text-neutral-400">Description</th>
+                    <th className="pb-3 text-right font-medium text-neutral-500 dark:text-neutral-400">Amount</th>
+                    <th className="pb-3 text-left font-medium text-neutral-500 dark:text-neutral-400 pl-4">Status</th>
+                    <th className="pb-3 text-right font-medium text-neutral-500 dark:text-neutral-400">PDF</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-zinc-100 dark:divide-zinc-700">
+                <tbody className="divide-y divide-neutral-100 dark:divide-neutral-800">
                   {invoices.map((inv) => (
                     <tr key={inv.id}>
-                      <td className="py-3 text-zinc-600 dark:text-zinc-400">{inv.date}</td>
-                      <td className="py-3 text-zinc-900 dark:text-zinc-100 max-w-[200px] truncate">{inv.description}</td>
-                      <td className="py-3 text-right font-semibold text-zinc-900 dark:text-zinc-100">{inv.amount}</td>
+                      <td className="py-3 text-neutral-600 dark:text-neutral-400">{inv.date}</td>
+                      <td className="py-3 text-neutral-900 dark:text-neutral-100 max-w-[200px] truncate">{inv.description}</td>
+                      <td className="py-3 text-right font-medium tabular-nums text-neutral-900 dark:text-neutral-100">{inv.amount}</td>
                       <td className="py-3 pl-4">
-                        <span className={`rounded-full px-2 py-0.5 text-xs font-medium capitalize ${INVOICE_STATUS_COLOR[inv.status] ?? INVOICE_STATUS_COLOR.paid}`}>
+                        <span className="inline-flex items-center gap-1.5 text-xs capitalize text-neutral-600 dark:text-neutral-300">
+                          <span className={`h-1.5 w-1.5 rounded-full ${INVOICE_STATUS_COLOR[inv.status] ?? INVOICE_STATUS_COLOR.paid}`} />
                           {inv.status}
                         </span>
                       </td>
                       <td className="py-3 text-right">
                         {inv.pdfUrl ? (
                           <a href={inv.pdfUrl} target="_blank" rel="noopener noreferrer"
-                            className="text-xs font-medium text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-zinc-200">
+                            className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline dark:text-neutral-400 dark:hover:text-neutral-200">
                             Download
                           </a>
                         ) : (
-                          <span className="text-xs text-zinc-300 dark:text-zinc-600">—</span>
+                          <span className="text-xs text-neutral-300 dark:text-neutral-600">—</span>
                         )}
                       </td>
                     </tr>
@@ -337,16 +313,17 @@ export default async function BillingPage() {
             {/* Mobile: card list */}
             <div className="space-y-3 sm:hidden">
               {invoices.map((inv) => (
-                <div key={inv.id} className="rounded-xl border border-zinc-200 p-4 dark:border-zinc-700">
+                <div key={inv.id} className="rounded-xl border border-neutral-200 p-4 dark:border-neutral-800">
                   {/* Row 1: Date + Amount */}
                   <div className="flex items-center justify-between">
-                    <span className="text-sm text-zinc-500 dark:text-zinc-400">{inv.date}</span>
-                    <span className="text-sm font-bold text-zinc-900 dark:text-zinc-50">{inv.amount}</span>
+                    <span className="text-sm text-neutral-500 dark:text-neutral-400">{inv.date}</span>
+                    <span className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">{inv.amount}</span>
                   </div>
                   {/* Row 2: Description + Status */}
                   <div className="mt-1.5 flex items-center justify-between gap-2">
-                    <span className="truncate text-sm text-zinc-700 dark:text-zinc-200">{inv.description}</span>
-                    <span className={`shrink-0 rounded-full px-2 py-0.5 text-xs font-medium capitalize ${INVOICE_STATUS_COLOR[inv.status] ?? INVOICE_STATUS_COLOR.paid}`}>
+                    <span className="truncate text-sm text-neutral-700 dark:text-neutral-200">{inv.description}</span>
+                    <span className="shrink-0 inline-flex items-center gap-1.5 text-xs capitalize text-neutral-600 dark:text-neutral-300">
+                      <span className={`h-1.5 w-1.5 rounded-full ${INVOICE_STATUS_COLOR[inv.status] ?? INVOICE_STATUS_COLOR.paid}`} />
                       {inv.status}
                     </span>
                   </div>
@@ -354,7 +331,7 @@ export default async function BillingPage() {
                   {inv.pdfUrl && (
                     <div className="mt-2 flex justify-end">
                       <a href={inv.pdfUrl} target="_blank" rel="noopener noreferrer"
-                        className="text-xs font-medium text-zinc-500 underline-offset-2 hover:text-zinc-800 hover:underline dark:text-zinc-400 dark:hover:text-zinc-200">
+                        className="text-xs font-medium text-neutral-500 underline-offset-2 hover:text-neutral-800 hover:underline dark:text-neutral-400 dark:hover:text-neutral-200">
                         Download PDF
                       </a>
                     </div>
@@ -362,22 +339,6 @@ export default async function BillingPage() {
                 </div>
               ))}
             </div>
-          </div>
-        )}
-
-        {/* ── Upgrade banner (free plan) ── */}
-        {!isPaid && (
-          <div className="rounded-2xl bg-gradient-to-br from-zinc-900 to-zinc-700 p-5 text-white dark:from-zinc-700 dark:to-zinc-600 sm:p-6">
-            <h2 className="text-base font-semibold">Unlock more with Pro</h2>
-            <p className="mt-1 text-sm text-zinc-300">
-              More events, more storage, watermarking, and ZIP downloads for your clients.
-            </p>
-            <Link
-              href="/pricing"
-              className="mt-4 flex w-full items-center justify-center rounded-lg border border-white/30 bg-white/15 px-5 py-3 text-sm font-semibold text-white backdrop-blur-sm transition-colors hover:bg-white/25 sm:inline-flex sm:w-auto sm:py-2.5"
-            >
-              View plans
-            </Link>
           </div>
         )}
 

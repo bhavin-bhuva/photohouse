@@ -38,26 +38,26 @@ function UnsavedDialog({
 }) {
   return (
     <div className="fixed inset-0 z-[9998] flex items-center justify-center bg-black/50 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+      <div className="w-full max-w-sm rounded-2xl bg-white shadow-2xl dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-900">
         <div className="p-6">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
             Unsaved changes
           </h3>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
-            You have unsaved changes in <span className="font-medium text-zinc-800 dark:text-zinc-200">{sectionName}</span>.
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
+            You have unsaved changes in <span className="font-medium text-neutral-800 dark:text-neutral-200">{sectionName}</span>.
             Leave without saving?
           </p>
         </div>
-        <div className="flex justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="flex justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
           <button
             onClick={onStay}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
           >
             Stay
           </button>
           <button
             onClick={onLeave}
-            className="rounded-lg bg-zinc-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+            className="rounded-lg bg-neutral-900 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
           >
             Leave without saving
           </button>
@@ -177,7 +177,7 @@ export function SettingsShell({ navItems, eventName, backHref, brandColor, child
 
   return (
     <SettingsContext.Provider value={contextValue}>
-      <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
+      <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
         <div className="mx-auto max-w-[1100px] px-4 md:flex md:gap-8 md:py-8">
           <SettingsSidebar
             eventName={eventName}

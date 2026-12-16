@@ -91,14 +91,21 @@ export function GridDensityControl({
   value,
   onChange,
   hideMobile = [],
+  themed = false,
 }: {
   value: GridDensity;
   onChange: (density: GridDensity) => void;
   hideMobile?: GridDensity[];
+  /** Inside a customer gallery: follow the gallery theme, not the app theme */
+  themed?: boolean;
 }) {
   return (
     <div
-      className="inline-flex items-center gap-0.5 rounded-lg border border-zinc-200 bg-white p-0.5 dark:border-zinc-700 dark:bg-zinc-800"
+      className={
+        themed
+          ? "g-border inline-flex items-center gap-0.5 rounded-lg p-0.5"
+          : "inline-flex items-center gap-0.5 rounded-lg border border-neutral-200 bg-white p-0.5 dark:border-neutral-800 dark:bg-neutral-900"
+      }
       role="group"
       aria-label="Grid density"
     >
@@ -113,10 +120,12 @@ export function GridDensityControl({
             title={opt.label}
             aria-label={opt.label}
             aria-pressed={active}
-            className={`flex h-8 w-8 items-center justify-center rounded transition-colors ${hideOnMobile ? "hidden sm:flex" : "flex"} ${
-              active
-                ? "bg-zinc-900 text-white dark:bg-zinc-100 dark:text-zinc-900"
-                : "text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:text-zinc-500 dark:hover:bg-zinc-700 dark:hover:text-zinc-300"
+            className={`flex h-8 w-8 items-center justify-center rounded-md transition-colors ${hideOnMobile ? "hidden sm:flex" : "flex"} ${
+              themed
+                ? active ? "g-surface-2 g-text" : "g-text-muted g-hover"
+                : active
+                ? "bg-neutral-100 text-neutral-900 dark:bg-neutral-800 dark:text-neutral-50"
+                : "text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:text-neutral-500 dark:hover:bg-neutral-800 dark:hover:text-neutral-300"
             }`}
           >
             <DotsGrid size={opt.gridSize} />

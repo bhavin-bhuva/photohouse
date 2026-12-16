@@ -155,7 +155,7 @@ export function PinForm({
             {/* Verifying spinner */}
             {submitting && (
               <div className="mt-4 flex justify-center">
-                <svg className="h-5 w-5 animate-spin text-zinc-400" viewBox="0 0 24 24" fill="none">
+                <svg className="h-5 w-5 animate-spin text-neutral-400" viewBox="0 0 24 24" fill="none">
                   <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                   <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
                 </svg>

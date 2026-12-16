@@ -94,7 +94,7 @@ export function LightboxInfoPanel({
   ].filter(Boolean) : [];
 
   return (
-    <div className="bg-zinc-950/95 px-4 py-4 backdrop-blur-md">
+    <div className="bg-neutral-950/95 px-4 py-4 backdrop-blur-md">
 
       {/* ── File info ── */}
       <div className="space-y-1.5">
@@ -138,7 +138,7 @@ export function LightboxInfoPanel({
       {hasExif && (
         <>
           <div className="my-3 border-t border-white/10" />
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+          <p className="mb-1.5 text-[11px] font-semibold text-white/40">
             Camera
           </p>
           {hasCamera && (

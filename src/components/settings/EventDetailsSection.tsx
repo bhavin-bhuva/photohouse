@@ -53,7 +53,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
 
   // Report dirty state to shell
   useEffect(() => {
-    setDirty("event-details", isDirty, "Event Details");
+    setDirty("event-details", isDirty, "Event details");
     return () => setDirty("event-details", false);
   }, [isDirty, setDirty]);
 
@@ -117,8 +117,8 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
     <div className="space-y-6">
       {/* ── Event Title ── */}
       <div>
-        <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          Event Title
+        <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          Event title
         </label>
         <input
           type="text"
@@ -126,34 +126,34 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
           onChange={(e) => setTitle(e.target.value)}
           maxLength={100}
           required
-          className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
+          className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500 dark:focus:border-brand-400 dark:focus:ring-brand-400/20"
         />
         {title.length > 80 && (
-          <p className="mt-1 text-right text-xs text-zinc-400">{title.length}/100</p>
+          <p className="mt-1 text-right text-xs text-neutral-400">{title.length}/100</p>
         )}
       </div>
 
       {/* ── Event Date ── */}
       <div>
-        <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-          Event Date
+        <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+          Event date
         </label>
         <input
           type="date"
           value={date}
           onChange={(e) => setDate(e.target.value)}
           required
-          className="mt-1.5 rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
+          className="mt-1.5 rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50 dark:focus:border-brand-400 dark:focus:ring-brand-400/20"
         />
       </div>
 
       {/* ── Description ── */}
       <div>
         <div className="flex items-baseline gap-2">
-          <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
             Description
           </label>
-          <span className="text-xs text-zinc-400">(optional)</span>
+          <span className="text-xs text-neutral-400">(optional)</span>
         </div>
         <textarea
           value={description}
@@ -161,13 +161,13 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
           rows={4}
           maxLength={500}
           placeholder="Add notes about this event..."
-          className="mt-1.5 w-full resize-none rounded-lg border border-zinc-300 bg-white px-3.5 py-2.5 text-sm text-zinc-900 placeholder-zinc-400 outline-none transition focus:border-indigo-500 focus:ring-2 focus:ring-indigo-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-indigo-400 dark:focus:ring-indigo-400/20"
+          className="mt-1.5 w-full resize-none rounded-lg border border-neutral-300 bg-white px-3.5 py-2.5 text-sm text-neutral-900 placeholder-neutral-400 outline-none transition focus:border-brand-500 focus:ring-2 focus:ring-brand-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500 dark:focus:border-brand-400 dark:focus:ring-brand-400/20"
         />
         <p
           className={`mt-1 text-right text-xs ${
             description.length > 450
               ? "text-amber-500 dark:text-amber-400"
-              : "text-zinc-400 dark:text-zinc-500"
+              : "text-neutral-400 dark:text-neutral-500"
           }`}
         >
           {description.length}/500
@@ -176,15 +176,15 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
 
       {/* ── Cover Photo ── */}
       <div>
-        <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Cover Photo</p>
-        <p className="mt-0.5 text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Cover photo</p>
+        <p className="mt-0.5 text-xs text-neutral-500 dark:text-neutral-400">
           This photo appears on your dashboard
         </p>
 
         <div className="mt-3 flex items-start gap-4">
           {displayCoverUrl ? (
             <div className="flex flex-col items-center gap-1.5">
-              <div className="relative h-20 w-[120px] overflow-hidden rounded-lg bg-zinc-100 dark:bg-zinc-800">
+              <div className="relative h-20 w-[120px] overflow-hidden rounded-lg bg-neutral-100 dark:bg-neutral-900">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img
                   src={displayCoverUrl}
@@ -193,7 +193,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                 />
                 <div className="absolute inset-0 flex items-center justify-center bg-black/25">
                   <div className="flex h-6 w-6 items-center justify-center rounded-full bg-white/90 shadow">
-                    <svg className="h-3.5 w-3.5 text-zinc-800" viewBox="0 0 20 20" fill="currentColor">
+                    <svg className="h-3.5 w-3.5 text-neutral-800" viewBox="0 0 20 20" fill="currentColor">
                       <path
                         fillRule="evenodd"
                         d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
@@ -203,16 +203,16 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                   </div>
                 </div>
               </div>
-              <span className="text-xs text-zinc-500 dark:text-zinc-400">Current cover</span>
+              <span className="text-xs text-neutral-500 dark:text-neutral-400">Current cover</span>
             </div>
           ) : (
             <div className="flex flex-col items-center gap-1.5">
-              <div className="flex h-20 w-[120px] items-center justify-center rounded-lg border-2 border-dashed border-zinc-200 bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800/60">
-                <svg className="h-8 w-8 text-zinc-300 dark:text-zinc-600" viewBox="0 0 24 24" fill="currentColor">
+              <div className="flex h-20 w-[120px] items-center justify-center rounded-lg border-2 border-dashed border-neutral-200 bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900/60">
+                <svg className="h-8 w-8 text-neutral-300 dark:text-neutral-600" viewBox="0 0 24 24" fill="currentColor">
                   <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
                 </svg>
               </div>
-              <span className="text-xs text-zinc-400 dark:text-zinc-500">No cover</span>
+              <span className="text-xs text-neutral-400 dark:text-neutral-500">No cover</span>
             </div>
           )}
 
@@ -220,7 +220,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
             <button
               type="button"
               onClick={openPicker}
-              className="mt-1 flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3.5 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700/80"
+              className="mt-1 flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3.5 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800/80"
             >
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path
@@ -229,7 +229,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                   clipRule="evenodd"
                 />
               </svg>
-              Change Cover Photo
+              Change cover photo
             </button>
           )}
         </div>
@@ -249,7 +249,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
           onClick={handleSave}
           disabled={!isDirty || isPending}
           data-save-trigger="event-details"
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           {isPending ? (
             <>
@@ -295,15 +295,15 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
             if (e.target === e.currentTarget) setPickerOpen(false);
           }}
         >
-          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+          <div className="w-full max-w-2xl overflow-hidden rounded-2xl bg-white shadow-2xl dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-900">
             {/* Header */}
-            <div className="flex items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
-              <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-                Choose Cover Photo
+            <div className="flex items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-900">
+              <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+                Choose cover photo
               </h3>
               <button
                 onClick={() => setPickerOpen(false)}
-                className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+                className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -321,9 +321,9 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                       key={photo.id}
                       type="button"
                       onClick={() => setPickerTemp(photo.id)}
-                      className={`relative aspect-square overflow-hidden rounded-lg transition-all ${
+                      className={`relative aspect-square overflow-hidden rounded-lg transition ${
                         isSelected
-                          ? "ring-2 ring-indigo-500 ring-offset-2 dark:ring-offset-zinc-900"
+                          ? "ring-2 ring-brand-500 ring-offset-2 dark:ring-offset-neutral-900"
                           : "hover:opacity-90"
                       }`}
                     >
@@ -334,8 +334,8 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                         className="h-full w-full object-cover"
                       />
                       {isSelected && (
-                        <div className="absolute inset-0 flex items-center justify-center bg-indigo-600/20">
-                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-indigo-600 shadow-md">
+                        <div className="absolute inset-0 flex items-center justify-center bg-brand-600/20">
+                          <div className="flex h-7 w-7 items-center justify-center rounded-full bg-brand-600 shadow-md">
                             <svg
                               className="h-4 w-4 text-white"
                               viewBox="0 0 20 20"
@@ -357,11 +357,11 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
             </div>
 
             {/* Footer */}
-            <div className="flex items-center justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+            <div className="flex items-center justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
               <button
                 type="button"
                 onClick={() => setPickerOpen(false)}
-                className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
               >
                 Cancel
               </button>
@@ -369,7 +369,7 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
                 type="button"
                 onClick={confirmPicker}
                 disabled={!pickerTemp}
-                className="rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-40"
+                className="rounded-lg px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 Use this photo
               </button>

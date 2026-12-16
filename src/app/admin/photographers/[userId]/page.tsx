@@ -39,13 +39,13 @@ function storagePercent(used: bigint, limit: bigint): number {
 function storageCls(pct: number) {
   if (pct >= 90) return "bg-red-500";
   if (pct >= 70) return "bg-amber-400";
-  return "bg-blue-500";
+  return "bg-brand-500";
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-zinc-100 text-zinc-700" },
-  PRO:    { label: "Pro",    cls: "bg-blue-100 text-blue-700" },
-  STUDIO: { label: "Studio", cls: "bg-violet-100 text-violet-700" },
+  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-700" },
+  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
+  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
 };
 
 function getInitials(name: string | null, email: string) {
@@ -147,26 +147,26 @@ export default async function PhotographerDetailPage({
       {/* ── Back ── */}
       <Link
         href="/admin/photographers"
-        className="inline-flex items-center gap-1.5 text-xs font-medium text-zinc-400 transition-colors hover:text-zinc-700"
+        className="inline-flex items-center gap-1.5 text-xs font-medium text-neutral-400 transition-colors hover:text-neutral-700"
       >
         <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M17 10a.75.75 0 0 1-.75.75H5.612l4.158 3.96a.75.75 0 1 1-1.04 1.08l-5.5-5.25a.75.75 0 0 1 0-1.08l5.5-5.25a.75.75 0 1 1 1.04 1.08L5.612 9.25H16.25A.75.75 0 0 1 17 10Z" clipRule="evenodd" /></svg>
-        Back to Photographers
+        Back to photographers
       </Link>
 
       {/* ── Profile card ── */}
       <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
         <div className="flex items-start gap-5 p-6">
           {/* Avatar */}
-          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-blue-500 to-violet-600 text-xl font-bold text-white shadow-md">
+          <div className="flex h-16 w-16 shrink-0 items-center justify-center rounded-2xl bg-gradient-to-br from-brand-500 to-brand-600 text-xl font-semibold text-white shadow-md">
             {getInitials(user.name, user.email)}
           </div>
 
           {/* Info */}
           <div className="min-w-0 flex-1">
             <div className="flex flex-wrap items-center gap-2">
-              <h1 className="text-lg font-semibold text-zinc-900">{user.name ?? <span className="italic text-zinc-400">No name</span>}</h1>
+              <h1 className="text-lg font-semibold text-neutral-900">{user.name ?? <span className="italic text-neutral-400">No name</span>}</h1>
               {/* Role badge */}
-              <span className="rounded-full border border-border bg-surface-elevated px-2 py-0.5 text-xs font-semibold uppercase tracking-wide text-content-secondary">
+              <span className="rounded-full border border-border bg-surface-elevated px-2 py-0.5 text-xs font-semibold text-content-secondary">
                 Photographer
               </span>
               {/* Plan badge */}
@@ -179,16 +179,16 @@ export default async function PhotographerDetailPage({
               )}
             </div>
 
-            <p className="mt-0.5 text-sm text-zinc-500">{user.email}</p>
+            <p className="mt-0.5 text-sm text-neutral-500">{user.email}</p>
             {user.studioProfile?.studioName && (
-              <p className="mt-0.5 text-xs text-zinc-400">Studio: <span className="text-zinc-600">{user.studioProfile.studioName}</span></p>
+              <p className="mt-0.5 text-xs text-neutral-400">Studio: <span className="text-neutral-600">{user.studioProfile.studioName}</span></p>
             )}
 
-            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-zinc-400">
-              <span>Joined: <span className="text-zinc-600">{formatDate(user.createdAt)}</span></span>
-              <span>Last login: <span className="text-zinc-600">{timeAgo(user.lastLoginAt)}</span></span>
+            <div className="mt-3 flex flex-wrap gap-x-6 gap-y-1 text-xs text-neutral-400">
+              <span>Joined: <span className="text-neutral-600">{formatDate(user.createdAt)}</span></span>
+              <span>Last login: <span className="text-neutral-600">{timeAgo(user.lastLoginAt)}</span></span>
               {user.lastLoginIp && (
-                <span>IP: <code className="rounded bg-zinc-100 px-1 text-zinc-600">{user.lastLoginIp}</code></span>
+                <span>IP: <code className="rounded bg-neutral-100 px-1 text-neutral-600">{user.lastLoginIp}</code></span>
               )}
               {user.isSuspended && user.suspendedReason && (
                 <span className="text-red-400">Reason: <span className="text-red-600">{user.suspendedReason}</span></span>
@@ -200,8 +200,8 @@ export default async function PhotographerDetailPage({
           <div className="flex shrink-0 flex-col items-end gap-2">
             <ImpersonateButton userId={user.id} />
             <div className="text-right">
-              <p className="text-xs font-medium uppercase tracking-wide text-zinc-300">User ID</p>
-              <code className="text-xs text-zinc-400">{user.id}</code>
+              <p className="text-xs font-medium text-neutral-300">User ID</p>
+              <code className="text-xs text-neutral-400">{user.id}</code>
             </div>
           </div>
         </div>
@@ -213,14 +213,14 @@ export default async function PhotographerDetailPage({
         {/* Storage — special card with progress bar */}
         <div className="col-span-2 flex flex-col justify-between rounded-xl border border-border bg-surface-card p-4 shadow-sm">
           <div className="flex items-center justify-between">
-            <p className="text-xs font-medium text-zinc-500">Storage Used</p>
-            <span className="text-xs font-semibold text-zinc-700">{pct}%</span>
+            <p className="text-xs font-medium text-neutral-500">Storage used</p>
+            <span className="text-xs font-semibold text-neutral-700">{pct}%</span>
           </div>
           <div className="mt-2">
-            <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
-              <div className={`h-full rounded-full transition-all ${storageCls(pct)}`} style={{ width: `${pct}%` }} />
+            <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
+              <div className={`h-full rounded-full transition ${storageCls(pct)}`} style={{ width: `${pct}%` }} />
             </div>
-            <p className="mt-1.5 text-xs text-zinc-400">
+            <p className="mt-1.5 text-xs text-neutral-400">
               {formatStorage(user.storageUsedBytes)} of {formatStorage(user.storageLimit)}
             </p>
           </div>
@@ -230,12 +230,12 @@ export default async function PhotographerDetailPage({
         {[
           { label: "Events",     value: totalEvents },
           { label: "Photos",     value: totalPhotos },
-          { label: "Share Links",value: totalLinks },
+          { label: "Share links",value: totalLinks },
           { label: "Selections", value: totalSelections },
         ].map(({ label, value }) => (
           <div key={label} className="flex flex-col justify-center rounded-xl border border-border bg-surface-card p-4 shadow-sm">
-            <p className="text-xs font-medium text-zinc-500">{label}</p>
-            <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{value.toLocaleString()}</p>
+            <p className="text-xs font-medium text-neutral-500">{label}</p>
+            <p className="mt-1 text-2xl font-semibold tracking-tight text-neutral-900">{value.toLocaleString()}</p>
           </div>
         ))}
       </div>
@@ -245,40 +245,40 @@ export default async function PhotographerDetailPage({
 
       {/* ── Shared Links ── */}
       <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-zinc-900">Shared Links</h2>
-          <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-500">{linkRows.length}</span>
+        <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+          <h2 className="text-sm font-semibold text-neutral-900">Shared links</h2>
+          <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-500">{linkRows.length}</span>
         </div>
 
         {linkRows.length === 0 ? (
-          <p className="px-5 py-10 text-center text-sm text-zinc-400">No shared links yet.</p>
+          <p className="px-5 py-10 text-center text-sm text-neutral-400">No shared links yet.</p>
         ) : (
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50">
+              <tr className="border-b border-neutral-100 bg-neutral-50">
                 {["Slug", "Event", "Created", "Expires", "Selections", "Status"].map((h) => (
-                  <th key={h} className="px-5 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">{h}</th>
+                  <th key={h} className="px-5 py-2.5 text-left text-xs font-semibold text-neutral-400">{h}</th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-50">
+            <tbody className="divide-y divide-neutral-50">
               {linkRows.map((link) => {
                 const expired = link.expiresAt ? link.expiresAt < now : false;
                 return (
-                  <tr key={link.id} className="hover:bg-zinc-50">
+                  <tr key={link.id} className="hover:bg-neutral-50">
                     <td className="px-5 py-3">
-                      <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-700">{link.slug}</code>
+                      <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-700">{link.slug}</code>
                     </td>
-                    <td className="px-5 py-3 text-zinc-500">{link.event.name}</td>
-                    <td className="px-5 py-3 text-zinc-500">{formatDate(link.createdAt)}</td>
-                    <td className="px-5 py-3 text-zinc-500">
+                    <td className="px-5 py-3 text-neutral-500">{link.event.name}</td>
+                    <td className="px-5 py-3 text-neutral-500">{formatDate(link.createdAt)}</td>
+                    <td className="px-5 py-3 text-neutral-500">
                       {link.expiresAt ? (
                         <span className={expired ? "text-red-500" : ""}>{formatDate(link.expiresAt)}</span>
                       ) : (
-                        <span className="text-zinc-300">No expiry</span>
+                        <span className="text-neutral-300">No expiry</span>
                       )}
                     </td>
-                    <td className="px-5 py-3 tabular-nums text-zinc-600">{link._count.photoSelections}</td>
+                    <td className="px-5 py-3 tabular-nums text-neutral-600">{link._count.photoSelections}</td>
                     <td className="px-5 py-3">
                       {expired ? (
                         <span className="rounded-full bg-red-100 px-2 py-0.5 text-xs font-semibold text-red-600">Expired</span>

@@ -84,10 +84,10 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
   return (
     <>
       {/* ── Mobile top header ─────────────────────────────────────────────────── */}
-      <header className="flex h-14 items-center justify-between border-b border-zinc-200 bg-white px-4 dark:border-zinc-700 dark:bg-zinc-800 lg:hidden">
+      <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden">
         <Link
           href="/dashboard"
-          className="text-base font-semibold text-zinc-900 dark:text-zinc-50"
+          className="text-base font-semibold text-neutral-900 dark:text-neutral-50"
         >
           PhotoHouse
         </Link>
@@ -97,7 +97,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
           {/* Avatar (32px, non-interactive — for recognition only) */}
           <div
             aria-hidden="true"
-            className="flex h-8 w-8 items-center justify-center rounded-full bg-zinc-900 text-xs font-semibold text-white dark:bg-zinc-50 dark:text-zinc-900"
+            className="flex h-8 w-8 items-center justify-center rounded-full bg-neutral-900 text-xs font-semibold text-white dark:bg-neutral-50 dark:text-neutral-900"
           >
             {initials}
           </div>
@@ -107,7 +107,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
             onClick={() => setDrawerOpen(true)}
             aria-label="Open navigation menu"
             aria-expanded={drawerOpen}
-            className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex h-11 w-11 items-center justify-center rounded-lg text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
           >
             <svg className="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2}>
               <path strokeLinecap="round" strokeLinejoin="round" d="M4 6h16M4 12h16M4 18h16" />
@@ -127,16 +127,16 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
           />
 
           {/* Panel */}
-          <div className="animate-slide-in-left absolute bottom-0 left-0 top-0 flex w-[280px] flex-col bg-white shadow-2xl dark:bg-zinc-800">
+          <div className="animate-slide-in-left absolute bottom-0 left-0 top-0 flex w-[280px] flex-col bg-white shadow-2xl dark:bg-neutral-900">
             {/* Drawer header */}
-            <div className="flex h-14 shrink-0 items-center justify-between border-b border-zinc-200 px-4 dark:border-zinc-700">
-              <span className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
+              <span className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
                 PhotoHouse
               </span>
               <button
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation menu"
-                className="flex h-11 w-11 items-center justify-center rounded-lg text-zinc-500 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                className="flex h-11 w-11 items-center justify-center rounded-lg text-neutral-500 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-800"
               >
                 <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -156,8 +156,8 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
                         onClick={() => setDrawerOpen(false)}
                         className={`flex min-h-[44px] items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors ${
                           active
-                            ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-                            : "text-zinc-700 hover:bg-zinc-100 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                            ? "bg-neutral-900 text-white dark:bg-neutral-50 dark:text-neutral-900"
+                            : "text-neutral-700 hover:bg-neutral-100 dark:text-neutral-300 dark:hover:bg-neutral-800"
                         }`}
                       >
                         {link.icon}
@@ -170,17 +170,17 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
             </nav>
 
             {/* User info at bottom */}
-            <div className="shrink-0 border-t border-zinc-200 px-4 py-4 dark:border-zinc-700">
+            <div className="shrink-0 border-t border-neutral-200 px-4 py-4 dark:border-neutral-800">
               <div className="flex items-center gap-3">
-                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-900 text-sm font-semibold text-white dark:bg-zinc-50 dark:text-zinc-900">
+                <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-900 text-sm font-semibold text-white dark:bg-neutral-50 dark:text-neutral-900">
                   {initials}
                 </div>
                 <div className="min-w-0">
-                  <p className="truncate text-sm font-medium text-zinc-900 dark:text-zinc-50">
+                  <p className="truncate text-sm font-medium text-neutral-900 dark:text-neutral-50">
                     {name ?? email}
                   </p>
                   {name && (
-                    <p className="truncate text-xs text-zinc-500 dark:text-zinc-400">{email}</p>
+                    <p className="truncate text-xs text-neutral-500 dark:text-neutral-400">{email}</p>
                   )}
                 </div>
               </div>
@@ -192,7 +192,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
       {/* ── Bottom tab bar ────────────────────────────────────────────────────── */}
       <nav
         aria-label="Main navigation"
-        className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800 lg:hidden"
+        className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
         {NAV_LINKS.map((link) => {
@@ -203,12 +203,12 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
               href={link.href}
               className={`flex min-h-[56px] flex-1 flex-col items-center justify-center gap-1 px-1 py-2 transition-colors ${
                 active
-                  ? "text-zinc-900 dark:text-zinc-50"
-                  : "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
+                  ? "text-neutral-900 dark:text-neutral-50"
+                  : "text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
               }`}
             >
               {link.icon}
-              <span className="text-[10px] font-medium leading-none">{link.label}</span>
+              <span className="text-[11px] font-medium leading-none">{link.label}</span>
             </Link>
           );
         })}

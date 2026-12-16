@@ -26,9 +26,9 @@ function fmtBytes(bytes: number): string {
 }
 
 const PLAN_COLORS: Record<string, string> = {
-  FREE:   "#71717a",  // zinc-500
-  PRO:    "#3b82f6",  // blue-500
-  STUDIO: "#8b5cf6",  // violet-500
+  FREE:   "#71717a",  // neutral-500
+  PRO:    "#3b82f6",  // brand-500
+  STUDIO: "#8b5cf6",  // brand-500
 };
 
 const PLAN_LABELS: Record<string, string> = {

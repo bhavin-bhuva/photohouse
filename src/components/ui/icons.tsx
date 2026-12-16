@@ -162,10 +162,10 @@ export {
 // ─── Semantic color classes ───────────────────────────────────────────────────
 
 export const ICON_COLOR = {
-  default:     "text-zinc-400 dark:text-zinc-500",
-  primary:     "text-indigo-600 dark:text-indigo-400",
+  default:     "text-neutral-400 dark:text-neutral-500",
+  primary:     "text-brand-700 dark:text-brand-400",
   success:     "text-emerald-600 dark:text-emerald-500",
   warning:     "text-amber-600 dark:text-amber-500",
   destructive: "text-red-600 dark:text-red-400",
-  muted:       "text-zinc-300 dark:text-zinc-600",
+  muted:       "text-neutral-300 dark:text-neutral-600",
 } as const;

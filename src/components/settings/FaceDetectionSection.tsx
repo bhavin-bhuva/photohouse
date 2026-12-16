@@ -68,41 +68,41 @@ function DeleteConfirmDialog({
 
   return createPortal(
     <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 p-4 backdrop-blur-sm">
-      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl dark:bg-zinc-900 dark:ring-1 dark:ring-zinc-800">
+      <div className="w-full max-w-md rounded-2xl bg-white shadow-2xl dark:bg-neutral-950 dark:ring-1 dark:ring-neutral-900">
         <div className="p-6">
           <div className="flex h-11 w-11 items-center justify-center rounded-full bg-red-100 dark:bg-red-950/50">
             <svg className="h-5 w-5 text-red-600 dark:text-red-400" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M8.485 2.495c.673-1.167 2.357-1.167 3.03 0l6.28 10.875c.673 1.167-.17 2.625-1.516 2.625H3.72c-1.347 0-2.189-1.458-1.515-2.625L8.485 2.495ZM10 5a.75.75 0 0 1 .75.75v3.5a.75.75 0 0 1-1.5 0v-3.5A.75.75 0 0 1 10 5Zm0 9a1 1 0 1 0 0-2 1 1 0 0 0 0 2Z" clipRule="evenodd" />
             </svg>
           </div>
-          <h3 className="mt-4 text-base font-semibold text-zinc-900 dark:text-zinc-50">
+          <h3 className="mt-4 text-base font-semibold text-neutral-900 dark:text-neutral-50">
             Delete All Face Data?
           </h3>
-          <p className="mt-2 text-sm text-zinc-600 dark:text-zinc-400">
+          <p className="mt-2 text-sm text-neutral-600 dark:text-neutral-400">
             This will permanently delete all face data for this event including people groupings.
             Photos will not be deleted.
           </p>
 
           <div className="mt-5">
-            <label className="block text-xs font-medium text-zinc-500 dark:text-zinc-400">
-              Type <span className="font-mono font-bold text-red-600 dark:text-red-400">DELETE</span> to confirm
+            <label className="block text-xs font-medium text-neutral-500 dark:text-neutral-400">
+              Type <span className="font-mono font-semibold text-red-600 dark:text-red-400">DELETE</span> to confirm
             </label>
             <input
               type="text"
               value={typed}
               onChange={(e) => setTyped(e.target.value)}
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-50"
+              className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm outline-none focus:border-red-500 focus:ring-2 focus:ring-red-500/20 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-50"
               placeholder="DELETE"
               autoFocus
             />
           </div>
         </div>
 
-        <div className="flex justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="flex justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
           <button
             onClick={onCancel}
             disabled={busy}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
           >
             Cancel
           </button>
@@ -117,7 +117,7 @@ function DeleteConfirmDialog({
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
               </svg>
             )}
-            Delete All Face Data
+            Delete all face data
           </button>
         </div>
       </div>
@@ -218,15 +218,15 @@ export function FaceDetectionSection({
             disabled={enabling}
             onChange={() => { if (!enabled) handleEnable(); }}
           />
-          <div className={`h-5 w-9 rounded-full transition-colors ${enabled && !enabling ? "bg-indigo-600" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+          <div className={`h-5 w-9 rounded-full transition-colors ${enabled && !enabling ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700"}`} />
           {/* Toggle knob — intentionally white on all themes */}
           <div className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white dark:bg-white shadow transition-transform ${enabled && !enabling ? "translate-x-4" : "translate-x-0"}`} />
         </div>
         <div>
-          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
-            Enable Face Detection
+          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
+            Enable face detection
           </span>
-          <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+          <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
             When enabled, PhotoHouse automatically detects and groups faces in your uploaded photos.
           </p>
         </div>
@@ -234,29 +234,29 @@ export function FaceDetectionSection({
 
       {/* Stats (when enabled) */}
       {enabled && clusterCount > 0 && (
-        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm dark:border-zinc-700 dark:bg-zinc-800/40">
-          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+        <div className="flex flex-wrap items-center gap-1.5 rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm dark:border-neutral-800 dark:bg-neutral-900/40">
+          <span className="font-medium text-neutral-700 dark:text-neutral-300">
             {clusterCount} {clusterCount === 1 ? "person" : "people"} detected
           </span>
-          <span className="text-zinc-300 dark:text-zinc-600">·</span>
-          <span className="text-zinc-500 dark:text-zinc-400">{photosAnalyzed} photos analyzed</span>
-          <span className="text-zinc-300 dark:text-zinc-600">·</span>
-          <span className="text-zinc-500 dark:text-zinc-400">{totalFaces} faces found</span>
+          <span className="text-neutral-300 dark:text-neutral-600">·</span>
+          <span className="text-neutral-500 dark:text-neutral-400">{photosAnalyzed} photos analyzed</span>
+          <span className="text-neutral-300 dark:text-neutral-600">·</span>
+          <span className="text-neutral-500 dark:text-neutral-400">{totalFaces} faces found</span>
         </div>
       )}
 
       {/* Progress bar */}
       {isRunning && job && (
         <div className="space-y-2">
-          <div className="flex items-center justify-between text-xs text-zinc-500 dark:text-zinc-400">
+          <div className="flex items-center justify-between text-xs text-neutral-500 dark:text-neutral-400">
             <span>
               {job.status === "CLUSTERING" ? "Clustering faces…" : "Analyzing photos…"}
             </span>
             <span>{job.processedPhotos} / {job.totalPhotos}</span>
           </div>
-          <div className="h-2 overflow-hidden rounded-full bg-zinc-200 dark:bg-zinc-700">
+          <div className="h-2 overflow-hidden rounded-full bg-neutral-200 dark:bg-neutral-800">
             <div
-              className="h-full rounded-full bg-indigo-600 transition-all duration-500 dark:bg-indigo-500"
+              className="h-full rounded-full bg-brand-600 transition duration-500 dark:bg-brand-500"
               style={{ width: `${progress ?? 0}%` }}
             />
           </div>
@@ -269,7 +269,7 @@ export function FaceDetectionSection({
           <button
             onClick={handleRescan}
             disabled={enabling || isRunning}
-            className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
           >
             {enabling || isRunning ? (
               <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -286,7 +286,7 @@ export function FaceDetectionSection({
           </button>
 
           {lastScan && !isRunning && (
-            <span className="text-xs text-zinc-400 dark:text-zinc-500">
+            <span className="text-xs text-neutral-400 dark:text-neutral-500">
               Last scanned: {lastScan}
             </span>
           )}
@@ -294,22 +294,22 @@ export function FaceDetectionSection({
       )}
 
       {/* Privacy callout */}
-      <div className="flex items-start gap-3 rounded-xl border border-blue-200 bg-blue-50 px-4 py-3 dark:border-blue-900/50 dark:bg-blue-950/20">
-        <svg className="mt-0.5 h-4 w-4 shrink-0 text-blue-500 dark:text-blue-400" viewBox="0 0 20 20" fill="currentColor">
+      <div className="flex items-start gap-3 rounded-xl border border-brand-200 bg-brand-50 px-4 py-3 dark:border-brand-900/50 dark:bg-brand-950/20">
+        <svg className="mt-0.5 h-4 w-4 shrink-0 text-brand-700 dark:text-brand-400" viewBox="0 0 20 20" fill="currentColor">
           <path fillRule="evenodd" d="M18 10a8 8 0 1 1-16 0 8 8 0 0 1 16 0Zm-7-4a1 1 0 1 1-2 0 1 1 0 0 1 2 0ZM9 9a.75.75 0 0 0 0 1.5h.253a.25.25 0 0 1 .244.304l-.459 2.066A1.75 1.75 0 0 0 10.747 15H11a.75.75 0 0 0 0-1.5h-.253a.25.25 0 0 1-.244-.304l.459-2.066A1.75 1.75 0 0 0 9.253 9H9Z" clipRule="evenodd" />
         </svg>
-        <p className="text-xs text-blue-700 dark:text-blue-300">
+        <p className="text-xs text-brand-700 dark:text-brand-300">
           Customer selfies are automatically deleted after 24 hours and never shared with third parties.
         </p>
       </div>
 
       {/* Delete face data */}
       {enabled && (
-        <div className="border-t border-zinc-200 pt-6 dark:border-zinc-800">
+        <div className="border-t border-neutral-200 pt-6 dark:border-neutral-900">
           <div className="flex items-start justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">Delete Face Data</p>
-              <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">
+              <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Delete face data</p>
+              <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">
                 Permanently remove all face detections and person groups for this event.
               </p>
             </div>
@@ -318,7 +318,7 @@ export function FaceDetectionSection({
               disabled={deleting || isRunning}
               className="shrink-0 rounded-lg border border-red-300 px-4 py-2 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-red-800 dark:text-red-400 dark:hover:bg-red-950/30"
             >
-              Delete All Face Data
+              Delete all face data
             </button>
           </div>
         </div>

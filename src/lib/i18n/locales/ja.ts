@@ -36,7 +36,7 @@ export const ja: Translations = {
     login: {
       title: "ようこそ",
       subtitle: "カメラマンアカウントにサインインしてください。",
-      registeredBanner: "アカウントが作成されました！サインインできます。",
+      registeredBanner: "アカウントが作成されました。サインインできます。",
       error: "メールアドレスまたはパスワードが正しくありません。",
       emailLabel: "メールアドレス",
       emailPlaceholder: "taro@example.com",
@@ -65,8 +65,7 @@ export const ja: Translations = {
 
   // ─── Dashboard ─────────────────────────────────────────────────────────────
   dashboard: {
-    welcome: (name: string) => `こんにちは、${name}`,
-    welcomeShort: (name: string) => `ようこそ、${name}`,
+    title: "イベント",
     subtitle: "ギャラリーの概要です。",
     stats: {
       events: "イベント",
@@ -75,12 +74,15 @@ export const ja: Translations = {
       links: "Links",
       storageDetail: (used: string, limit: string) => `${used} / ${limit}`,
       storagePercent: (pct: number) => `${pct}% 使用中`,
-      atEventLimit: "イベント上限に達しました — アップグレードして追加してください。",
+      atEventLimit: "プランの上限に達しました",
+      ofLimit: (n: number) => `/ ${n}`,
     },
     events: {
       sectionTitle: "あなたのイベント",
       empty: "イベントがありません",
       emptySubtitle: "最初のイベントを作成して、クライアントと写真を共有しましょう。",
+      frameCount: (n: number) => `${(n < 1000 ? String(n).padStart(3, "0") : n.toLocaleString())}枚`,
+      toReview: (n: number) => `要確認 ${n}`,
       showArchived: (n: number) => `アーカイブ済み (${n})`,
       hideArchived: "アクティブなイベントに戻る",
     },
@@ -106,7 +108,7 @@ export const ja: Translations = {
       descriptionPlaceholder: "このイベントについての短いメモ…",
       submit: "イベントを作成",
       submitting: "作成中…",
-      successToast: "イベントが作成されました！",
+      successToast: "イベントが作成されました",
     },
   },
 
@@ -183,7 +185,7 @@ export const ja: Translations = {
   shareModal: {
     title: "イベントを共有",
     createSectionTitle: "新しいリンクを作成",
-    linkCreatedMessage: "リンクが作成されました！クライアントにこの URL を共有してください：",
+    linkCreatedMessage: "リンクが作成されました。クライアントにこの URL を共有してください：",
     passwordLabel: "パスワード",
     passwordPlaceholder: "4文字以上",
     confirmLabel: "パスワードを確認",
@@ -201,7 +203,7 @@ export const ja: Translations = {
     expiredBadge: "期限切れ",
     revokeAriaLabel: "リンクを無効化",
     copyButton: "コピー",
-    copiedButton: "コピーしました！",
+    copiedButton: "コピーしました",
     linkCreatedPinMessage: "このPINをクライアントと共有してください：",
     errorPinInvalid: "PINは4桁の数字（0〜9）にしてください。",
     accessTypeLabel: "アクセス保護",
@@ -269,7 +271,7 @@ export const ja: Translations = {
       confirmPlaceholder: "新しいパスワードを再入力",
       submit: "パスワードを更新",
       submitting: "更新中\u2026",
-      success: "パスワードが更新されました。",
+      success: "パスワードが更新されました",
       errorCurrent: "現在のパスワードが正しくありません。",
       errorTooShort: "新しいパスワードは8文字以上にしてください。",
       errorMismatch: "パスワードが一致しません。",
@@ -279,7 +281,7 @@ export const ja: Translations = {
   // ─── Profile page ──────────────────────────────────────────────────────────
   profile: {
     title: "プロフィール",
-    saved: "保存しました！",
+    saved: "保存しました",
     saving: "保存中…",
     personalInfo: {
       title: "個人情報",
@@ -372,7 +374,7 @@ export const ja: Translations = {
     noFaceBody: "写真から顔を検出できませんでした。明るい場所で正面から撮影した写真をお試しください。",
     tryAgain: "もう一度",
     resultsTitle: (n: number) =>
-      n > 0 ? `${n}枚の写真が見つかりました！\uD83C\uDF89` : "写真が見つかりませんでした",
+      n > 0 ? `${n}枚の写真が見つかりました` : "写真が見つかりませんでした",
     resultsSubtitle: (n: number) =>
       n > 0
         ? "ギャラリーにあなたの写真が表示されています。"
@@ -405,7 +407,7 @@ export const ja: Translations = {
     submitting: "送信中…",
     errorNoName: "お名前を入力してください。",
     errorNoPhotos: "写真を1枚以上選択してください。",
-    thankYouTitle: "セレクションが送信されました！",
+    thankYouTitle: "セレクションが送信されました",
     thankYouSubtitle: "カメラマンより近日中にご連絡いたします。",
     browseGallery: "ギャラリーに戻る",
     addPhotoNote: "この写真へのメモを追加（任意）",
@@ -448,7 +450,7 @@ export const ja: Translations = {
     getStarted: "無料で始める",
     upgrade: (plan: string) => `${plan}にアップグレード`,
     mostPopular: "人気No.1",
-    trialNote: "有料プランはすべて14日間の無料トライアル付き。いつでもキャンセル可能。",
+    trialNote: "プランの変更・解約はいつでも請求ページから行えます",
     plans: {
       free:   { name: "Free",   description: "写真家として始めたばかりの方に。" },
       pro:    { name: "Pro",    description: "クライアントが増えてきたスタジオに。" },

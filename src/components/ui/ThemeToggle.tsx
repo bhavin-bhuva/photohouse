@@ -44,7 +44,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       <Sun
         size={18}
         className={cn(
-          "absolute transition-all duration-200",
+          "absolute transition duration-200",
           isDark
             ? "opacity-100 rotate-0 scale-100"
             : "opacity-0 rotate-90 scale-50"
@@ -54,7 +54,7 @@ export function ThemeToggle({ className }: ThemeToggleProps) {
       <Moon
         size={18}
         className={cn(
-          "absolute transition-all duration-200",
+          "absolute transition duration-200",
           isDark
             ? "opacity-0 -rotate-90 scale-50"
             : "opacity-100 rotate-0 scale-100"

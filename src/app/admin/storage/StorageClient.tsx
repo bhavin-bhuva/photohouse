@@ -37,9 +37,9 @@ function pct(used: bigint, limit: bigint): number {
 }
 
 const PLAN_BADGE: Record<string, string> = {
-  FREE:   "bg-zinc-100  text-zinc-600",
-  PRO:    "bg-blue-100  text-blue-700",
-  STUDIO: "bg-violet-100 text-violet-700",
+  FREE:   "bg-neutral-100 text-neutral-600",
+  PRO:    "bg-brand-100 text-brand-700",
+  STUDIO: "bg-brand-100 text-brand-700",
 };
 
 const LIMIT_PRESETS_GB = [1, 5, 10, 20, 50, 100, 200, 500];
@@ -84,19 +84,19 @@ function IncreaseLimitModal({
         className="w-full max-w-md rounded-2xl border border-border bg-surface-elevated shadow-2xl shadow-black/10"
         onClick={(e) => e.stopPropagation()}
       >
-        <div className="border-b border-zinc-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-zinc-900">Increase Storage Limit</h2>
-          <p className="mt-0.5 text-xs text-zinc-400">
-            For <strong className="text-zinc-700">{row.name ?? row.email}</strong> — current limit:{" "}
-            <strong className="text-zinc-700">{fmtBytes(BigInt(row.storageLimit))}</strong>
+        <div className="border-b border-neutral-100 px-5 py-4">
+          <h2 className="text-sm font-semibold text-neutral-900">Increase storage limit</h2>
+          <p className="mt-0.5 text-xs text-neutral-400">
+            For <strong className="text-neutral-700">{row.name ?? row.email}</strong> — current limit:{" "}
+            <strong className="text-neutral-700">{fmtBytes(BigInt(row.storageLimit))}</strong>
           </p>
         </div>
 
         <div className="space-y-4 p-5">
           {/* Quick presets */}
           <div>
-            <label className="mb-2 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
-              Quick Presets
+            <label className="mb-2 block text-xs font-semibold text-neutral-400">
+              Quick presets
             </label>
             <div className="flex flex-wrap gap-1.5">
               {LIMIT_PRESETS_GB.map((g) => (
@@ -106,8 +106,8 @@ function IncreaseLimitModal({
                   onClick={() => setGbInput(String(g))}
                   className={`rounded-md border px-2.5 py-1 text-xs font-medium transition-colors ${
                     gbInput === String(g)
-                      ? "border-blue-500 bg-blue-50 text-blue-700"
-                      : "border-zinc-200 text-zinc-600 hover:border-zinc-300"
+                      ? "border-brand-500 bg-brand-50 text-brand-700"
+                      : "border-neutral-200 text-neutral-600 hover:border-neutral-300"
                   }`}
                 >
                   {g} GB
@@ -118,7 +118,7 @@ function IncreaseLimitModal({
 
           {/* Custom input */}
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+            <label className="mb-1 block text-xs font-semibold text-neutral-400">
               Custom (GB)
             </label>
             <input
@@ -127,10 +127,10 @@ function IncreaseLimitModal({
               step="0.1"
               value={gbInput}
               onChange={(e) => setGbInput(e.target.value)}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
             />
             {gbInput && parseFloat(gbInput) > 0 && (
-              <p className="mt-1 text-xs text-zinc-400">
+              <p className="mt-1 text-xs text-neutral-400">
                 = {fmtBytes(BigInt(Math.round(parseFloat(gbInput) * 1_073_741_824)))}
               </p>
             )}
@@ -138,16 +138,16 @@ function IncreaseLimitModal({
 
           {/* Reason */}
           <div>
-            <label className="mb-1 block text-xs font-semibold uppercase tracking-wide text-zinc-400">
+            <label className="mb-1 block text-xs font-semibold text-neutral-400">
               Reason{" "}
-              <span className="normal-case font-normal text-zinc-300">(logged to activity)</span>
+              <span className="normal-case font-normal text-neutral-300">(logged to activity)</span>
             </label>
             <textarea
               value={reason}
               onChange={(e) => setReason(e.target.value)}
               rows={2}
               placeholder="e.g. Special arrangement, partner account, etc."
-              className="block w-full resize-none rounded-lg border border-zinc-300 px-3 py-2 text-base placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+              className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-base placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
             />
           </div>
 
@@ -156,19 +156,19 @@ function IncreaseLimitModal({
           )}
         </div>
 
-        <div className="flex justify-end gap-2 border-t border-zinc-100 px-5 py-4">
+        <div className="flex justify-end gap-2 border-t border-neutral-100 px-5 py-4">
           <button
             onClick={onClose}
-            className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-600 hover:bg-zinc-50"
+            className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-600 hover:bg-neutral-50"
           >
             Cancel
           </button>
           <button
             onClick={handleSubmit}
             disabled={saving || !gbInput || parseFloat(gbInput) <= 0}
-            className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:opacity-50"
+            className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
-            {saving ? "Saving…" : "Apply Limit"}
+            {saving ? "Saving…" : "Apply limit"}
           </button>
         </div>
       </div>
@@ -209,7 +209,7 @@ export function RecalculateAllButton() {
       <button
         onClick={handleClick}
         disabled={running}
-        className="flex items-center gap-1.5 rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+        className="flex items-center gap-1.5 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
       >
         {running ? (
           <>
@@ -224,7 +224,7 @@ export function RecalculateAllButton() {
             <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M15.312 11.424a5.5 5.5 0 0 1-9.201 2.466l-.312-.311h2.433a.75.75 0 0 0 0-1.5H3.989a.75.75 0 0 0-.75.75v4.242a.75.75 0 0 0 1.5 0v-2.43l.31.31a7 7 0 0 0 11.712-3.138.75.75 0 0 0-1.449-.39Zm1.23-3.723a.75.75 0 0 0 .219-.53V2.929a.75.75 0 0 0-1.5 0V5.36l-.31-.31A7 7 0 0 0 3.239 8.188a.75.75 0 1 0 1.448.389A5.5 5.5 0 0 1 13.89 6.11l.311.31h-2.432a.75.75 0 0 0 0 1.5h4.243a.75.75 0 0 0 .53-.219Z" clipRule="evenodd" />
             </svg>
-            Recalculate All
+            Recalculate all
           </>
         )}
       </button>
@@ -268,21 +268,21 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
       <div className="overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50">
+            <tr className="border-b border-neutral-100 bg-neutral-50">
               {["Photographer", "Plan", "Used", "Limit", "% Used", "Photos", "Actions"].map((h) => (
                 <th
                   key={h}
-                  className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                  className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold text-neutral-500"
                 >
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-50">
+          <tbody className="divide-y divide-neutral-50">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={7} className="px-4 py-12 text-center text-sm text-zinc-400">
+                <td colSpan={7} className="px-4 py-12 text-center text-sm text-neutral-400">
                   No photographers found.
                 </td>
               </tr>
@@ -295,12 +295,12 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
               const rowCls =
                 p > 100 ? "bg-red-50/60 hover:bg-red-50" :
                 p >= 90  ? "bg-amber-50/60 hover:bg-amber-50" :
-                "hover:bg-blue-50/20";
+                "hover:bg-brand-50/20";
 
               const barCls =
                 p > 100 ? "bg-red-500" :
                 p >= 90  ? "bg-amber-400" :
-                p >= 70  ? "bg-blue-500" :
+                p >= 70  ? "bg-brand-500" :
                 "bg-emerald-500";
 
               return (
@@ -308,14 +308,14 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                   {/* Photographer */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-600">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600">
                         {(row.name ?? row.email)[0].toUpperCase()}
                       </div>
                       <div className="min-w-0">
-                        <p className="truncate font-medium text-zinc-900 max-w-[160px]">
-                          {row.name ?? <span className="italic text-zinc-400">No name</span>}
+                        <p className="truncate font-medium text-neutral-900 max-w-[160px]">
+                          {row.name ?? <span className="italic text-neutral-400">No name</span>}
                         </p>
-                        <p className="truncate text-xs text-zinc-400 max-w-[160px]">{row.email}</p>
+                        <p className="truncate text-xs text-neutral-400 max-w-[160px]">{row.email}</p>
                       </div>
                     </div>
                   </td>
@@ -326,31 +326,31 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                     </span>
                   </td>
                   {/* Used */}
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-zinc-700">
+                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-neutral-700">
                     {fmtBytes(used)}
                   </td>
                   {/* Limit */}
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-zinc-500">
+                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-neutral-500">
                     {fmtBytes(limit)}
                   </td>
                   {/* % Used */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
-                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-zinc-100">
+                      <div className="h-1.5 w-20 overflow-hidden rounded-full bg-neutral-100">
                         <div
                           className={`h-full rounded-full ${barCls}`}
                           style={{ width: `${Math.min(100, p)}%` }}
                         />
                       </div>
                       <span className={`text-xs font-semibold tabular-nums ${
-                        p > 100 ? "text-red-600" : p >= 90 ? "text-amber-600" : "text-zinc-600"
+                        p > 100 ? "text-red-600" : p >= 90 ? "text-amber-600" : "text-neutral-600"
                       }`}>
                         {p}%
                       </span>
                     </div>
                   </td>
                   {/* Photos */}
-                  <td className="px-4 py-3 tabular-nums text-zinc-600">{row.photoCount.toLocaleString()}</td>
+                  <td className="px-4 py-3 tabular-nums text-neutral-600">{row.photoCount.toLocaleString()}</td>
                   {/* Actions */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2">
@@ -358,7 +358,7 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                         onClick={() => handleRecalc(row)}
                         disabled={recalcing.has(row.userId)}
                         title="Recalculate storage from actual photo sizes"
-                        className="flex items-center gap-1 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:border-blue-300 hover:bg-blue-50 hover:text-blue-700 disabled:opacity-40"
+                        className="flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700 disabled:opacity-40"
                       >
                         {recalcing.has(row.userId) ? (
                           <svg className="h-3 w-3 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -375,7 +375,7 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                       <button
                         onClick={() => setLimitModal(row)}
                         title="Manually increase storage limit"
-                        className="flex items-center gap-1 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+                        className="flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
                       >
                         <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
                           <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />

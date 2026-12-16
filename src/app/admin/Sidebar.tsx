@@ -125,19 +125,19 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
   ];
 
   return (
-    <aside className="flex h-screen w-60 shrink-0 flex-col bg-slate-900">
+    <aside className="flex h-screen w-60 shrink-0 flex-col bg-neutral-900">
 
       {/* ── Logo + label ── */}
-      <div className="flex items-center gap-2.5 border-b border-slate-700/60 px-5 py-5">
+      <div className="flex items-center gap-2.5 border-b border-neutral-700/60 px-5 py-5">
         {/* Camera icon as logo mark */}
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-blue-600">
-          <svg className="h-4 w-4 text-white" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-50">
+          <svg className="h-4 w-4 text-neutral-900" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path fillRule="evenodd" d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" />
           </svg>
         </div>
         <div className="min-w-0 flex-1">
           <p className="truncate text-sm font-semibold text-white">{t.app.name}</p>
-          <p className="truncate text-[11px] font-medium uppercase tracking-widest text-slate-400">
+          <p className="truncate text-[11px] font-medium text-neutral-400">
             {t.admin.panelLabel}
           </p>
         </div>
@@ -146,7 +146,7 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
           <button
             onClick={onClose}
             aria-label="Close navigation"
-            className="shrink-0 rounded-lg p-1.5 text-slate-400 hover:bg-slate-800 hover:text-white"
+            className="shrink-0 rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-800 hover:text-white"
           >
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -166,8 +166,8 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
                   href={href}
                   className={`flex items-center gap-3 rounded-lg px-3 py-2 text-sm font-medium transition-colors ${
                     active
-                      ? "bg-blue-600 text-white"
-                      : "text-slate-400 hover:bg-slate-800 hover:text-white"
+                      ? "bg-neutral-800 text-white shadow-[inset_0_0_0_1px_rgba(255,255,255,0.06)]"
+                      : "text-neutral-400 hover:bg-neutral-800 hover:text-white"
                   }`}
                   aria-current={active ? "page" : undefined}
                 >
@@ -181,22 +181,22 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
       </nav>
 
       {/* ── Admin user + logout ── */}
-      <div className="border-t border-slate-700/60 px-3 py-4">
+      <div className="border-t border-neutral-700/60 px-3 py-4">
         <div className="flex items-center gap-3 rounded-lg px-3 py-2">
           {/* Avatar */}
-          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-blue-600 text-xs font-bold text-white">
+          <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full text-xs font-semibold bg-neutral-700 text-white">
             {initials}
           </div>
           <div className="min-w-0 flex-1">
             <p className="truncate text-sm font-medium text-white">{displayName}</p>
-            <p className="truncate text-xs text-slate-400">{email}</p>
+            <p className="truncate text-xs text-neutral-400">{email}</p>
           </div>
           {/* Logout */}
           <button
             onClick={() => signOut({ callbackUrl: "/login" })}
             aria-label={t.nav.signOut}
             title={t.nav.signOut}
-            className="rounded-md p-1.5 text-slate-400 transition-colors hover:bg-slate-800 hover:text-red-400"
+            className="rounded-md p-1.5 text-neutral-400 transition-colors hover:bg-neutral-800 hover:text-red-400"
           >
             <IconLogout />
           </button>

@@ -56,10 +56,10 @@ function maskPriceId(id: string): string {
 function TierBadge({ tier }: { tier: PlanTier }) {
   const cls =
     tier === "FREE"
-      ? "bg-zinc-100 text-zinc-600"
+      ? "bg-neutral-100 text-neutral-600"
       : tier === "PRO"
-        ? "bg-blue-100 text-blue-700"
-        : "bg-purple-100 text-purple-700";
+        ? "bg-brand-100 text-brand-700"
+        : "bg-brand-100 text-brand-700";
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>
       {tier}
@@ -85,8 +85,8 @@ function Toggle({
       aria-checked={checked}
       onClick={() => !disabled && onChange(!checked)}
       disabled={disabled}
-      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-blue-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
-        checked ? "bg-blue-600" : "bg-zinc-300"
+      className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors focus:outline-none focus:ring-2 focus:ring-brand-500 focus:ring-offset-1 disabled:cursor-not-allowed disabled:opacity-50 ${
+        checked ? "bg-brand-600" : "bg-neutral-300"
       }`}
       aria-label={label}
     >
@@ -115,18 +115,18 @@ function TagInput({
   }
 
   return (
-    <div className="min-h-[80px] rounded-lg border border-zinc-200 p-2 focus-within:border-blue-500 focus-within:ring-1 focus-within:ring-blue-500">
+    <div className="min-h-[80px] rounded-lg border border-neutral-200 p-2 focus-within:border-brand-500 focus-within:ring-1 focus-within:ring-brand-500">
       <div className="flex flex-wrap gap-1.5 mb-1.5">
         {tags.map((tag, i) => (
           <span
             key={i}
-            className="flex items-center gap-1 rounded-md bg-blue-50 px-2 py-0.5 text-xs text-blue-700"
+            className="flex items-center gap-1 rounded-md bg-brand-50 px-2 py-0.5 text-xs text-brand-700"
           >
             {tag}
             <button
               type="button"
               onClick={() => onChange(tags.filter((_, j) => j !== i))}
-              className="leading-none text-blue-400 hover:text-blue-700"
+              className="leading-none text-brand-400 hover:text-brand-700"
               aria-label={`Remove ${tag}`}
             >
               ×
@@ -148,7 +148,7 @@ function TagInput({
         }}
         onBlur={() => { if (input.trim()) addTag(input); }}
         placeholder="Type a feature, press Enter"
-        className="w-full bg-transparent text-base outline-none placeholder:text-zinc-400 sm:text-sm"
+        className="w-full bg-transparent text-base outline-none placeholder:text-neutral-400 sm:text-sm"
       />
     </div>
   );
@@ -282,9 +282,9 @@ function EditModal({
     });
   }
 
-  const labelCls = "block text-sm font-medium text-zinc-700 mb-1";
+  const labelCls = "block text-sm font-medium text-neutral-700 mb-1";
   const inputCls =
-    "w-full rounded-lg border border-border bg-surface-input px-3 py-2 text-base text-zinc-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand sm:text-sm";
+    "w-full rounded-lg border border-border bg-surface-input px-3 py-2 text-base text-neutral-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand sm:text-sm";
 
   const modal = (
     <div
@@ -299,22 +299,22 @@ function EditModal({
       />
       <div className="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4">
         <div className="relative w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border border-border bg-surface-elevated shadow-2xl shadow-black/10 sm:max-w-lg sm:max-h-[90vh] sm:rounded-2xl">
-          <div className="mx-auto mt-3 mb-1 h-1 w-10 rounded-full bg-zinc-300 sm:hidden" />
+          <div className="mx-auto mt-3 mb-1 h-1 w-10 rounded-full bg-neutral-300 sm:hidden" />
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
           <div>
-            <h2 id="edit-modal-title" className="text-lg font-semibold text-zinc-900">
-              Edit Plan
+            <h2 id="edit-modal-title" className="text-lg font-semibold text-neutral-900">
+              Edit plan
             </h2>
             <div className="mt-0.5 flex items-center gap-2">
-              <span className="text-sm text-zinc-500">{plan.name}</span>
+              <span className="text-sm text-neutral-500">{plan.name}</span>
               <TierBadge tier={plan.tier} />
             </div>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
             aria-label="Close"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -339,7 +339,7 @@ function EditModal({
 
           {/* Stripe Price ID + verify */}
           <div>
-            <label className={labelCls}>Stripe Price ID</label>
+            <label className={labelCls}>Stripe price ID</label>
             <div className="flex gap-2">
               <input
                 type="text"
@@ -355,7 +355,7 @@ function EditModal({
                 type="button"
                 onClick={handleVerify}
                 disabled={isPending || !form.stripePriceId.trim()}
-                className="inline-flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
+                className="inline-flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-50 whitespace-nowrap"
               >
                 {verifyState.status === "loading" ? (
                   <>
@@ -429,12 +429,12 @@ function EditModal({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className={`${labelCls} mb-0`}>Max events</label>
-              <label className="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-sm text-neutral-600 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={form.unlimitedEvents}
                   onChange={(e) => set("unlimitedEvents", e.target.checked)}
-                  className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-neutral-300 text-brand-700 focus:ring-brand-500"
                 />
                 Unlimited
               </label>
@@ -446,7 +446,7 @@ function EditModal({
               value={form.unlimitedEvents ? "" : form.maxEvents}
               onChange={(e) => set("maxEvents", e.target.value)}
               disabled={form.unlimitedEvents}
-              className={`${inputCls} disabled:bg-zinc-50 disabled:text-zinc-400`}
+              className={`${inputCls} disabled:bg-neutral-50 disabled:text-neutral-400`}
               placeholder={form.unlimitedEvents ? "Unlimited" : "e.g. 10"}
             />
           </div>
@@ -458,24 +458,24 @@ function EditModal({
           </div>
 
           {/* Toggles */}
-          <div className="flex items-center justify-between rounded-lg border border-zinc-100 p-3">
+          <div className="flex items-center justify-between rounded-lg border border-neutral-100 p-3">
             <div className="space-y-3 w-full">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-zinc-700">Most Popular</p>
-                  <p className="text-xs text-zinc-500">Shows &ldquo;Most Popular&rdquo; badge</p>
+                  <p className="text-sm font-medium text-neutral-700">Most popular</p>
+                  <p className="text-xs text-neutral-500">Shows &ldquo;Most Popular&rdquo; badge</p>
                 </div>
                 <Toggle
                   checked={form.isPopular}
                   onChange={(v) => set("isPopular", v)}
-                  label="Most Popular"
+                  label="Most popular"
                 />
               </div>
-              <div className="h-px bg-zinc-100" />
+              <div className="h-px bg-neutral-100" />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-zinc-700">Active</p>
-                  <p className="text-xs text-zinc-500">Show on pricing page</p>
+                  <p className="text-sm font-medium text-neutral-700">Active</p>
+                  <p className="text-xs text-neutral-500">Show on pricing page</p>
                 </div>
                 <Toggle
                   checked={form.isActive}
@@ -507,14 +507,14 @@ function EditModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending || (form.stripePriceId.trim() !== plan.stripePriceId && verifyState.status !== "ok")}
-              className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="rounded-lg px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               {isPending ? "Saving…" : "Save changes"}
             </button>
@@ -562,14 +562,14 @@ function SyncModal({
         onClick={onClose}
       />
       <div className="relative z-10 w-full max-w-lg max-h-[80vh] overflow-y-auto rounded-2xl border border-border bg-surface-elevated shadow-2xl shadow-black/10">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
-          <h2 id="sync-modal-title" className="text-lg font-semibold text-zinc-900">
-            Stripe Sync Results
+        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
+          <h2 id="sync-modal-title" className="text-lg font-semibold text-neutral-900">
+            Stripe sync results
           </h2>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
             aria-label="Close"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -580,26 +580,26 @@ function SyncModal({
 
         <div className="px-6 py-5 space-y-4">
           {results.length === 0 && (
-            <p className="text-sm text-zinc-500">No active plans found.</p>
+            <p className="text-sm text-neutral-500">No active plans found.</p>
           )}
 
           {changed.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-amber-600">
+              <p className="mb-2 text-xs font-semibold text-amber-600">
                 Updated ({changed.length})
               </p>
               <ul className="space-y-2">
                 {changed.map((r) => (
                   <li key={r.priceId} className="rounded-lg border border-amber-100 bg-amber-50 px-4 py-3 text-sm">
-                    <p className="font-medium text-zinc-800">{r.planName}</p>
+                    <p className="font-medium text-neutral-800">{r.planName}</p>
                     {r.priceChanged && (
-                      <p className="text-zinc-600">
-                        Price: <span className="line-through text-zinc-400">${r.oldPrice}</span>{" "}
+                      <p className="text-neutral-600">
+                        Price: <span className="line-through text-neutral-400">${r.oldPrice}</span>{" "}
                         → <span className="font-medium text-amber-700">${r.newPrice}</span>
                       </p>
                     )}
                     {r.productIdChanged && (
-                      <p className="text-zinc-600 text-xs mt-0.5">
+                      <p className="text-neutral-600 text-xs mt-0.5">
                         Product ID changed
                         {r.oldProductId ? `: ${r.oldProductId.slice(-8)}` : " (was null)"}
                         {" → "}
@@ -614,14 +614,14 @@ function SyncModal({
 
           {unchanged.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-400">
+              <p className="mb-2 text-xs font-semibold text-neutral-400">
                 No changes ({unchanged.length})
               </p>
               <ul className="space-y-1.5">
                 {unchanged.map((r) => (
-                  <li key={r.priceId} className="flex items-center justify-between rounded-lg border border-zinc-100 bg-zinc-50 px-4 py-2.5 text-sm">
-                    <span className="font-medium text-zinc-700">{r.planName}</span>
-                    <span className="flex items-center gap-1.5 text-zinc-500">
+                  <li key={r.priceId} className="flex items-center justify-between rounded-lg border border-neutral-100 bg-neutral-50 px-4 py-2.5 text-sm">
+                    <span className="font-medium text-neutral-700">{r.planName}</span>
+                    <span className="flex items-center gap-1.5 text-neutral-500">
                       <svg className="h-3.5 w-3.5 text-green-500" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
                       </svg>
@@ -635,16 +635,16 @@ function SyncModal({
 
           {noPrice.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-zinc-500">
+              <p className="mb-2 text-xs font-semibold text-neutral-500">
                 No Stripe Price configured ({noPrice.length})
               </p>
               <ul className="space-y-1.5">
                 {noPrice.map((r) => (
-                  <li key={r.priceId} className="rounded-lg border border-zinc-200 bg-zinc-50 px-4 py-3 text-sm">
-                    <p className="font-medium text-zinc-700">{r.planName}</p>
-                    <p className="mt-0.5 text-xs text-zinc-500">
-                      This plan uses the <code className="rounded bg-zinc-200 px-1">free</code> sentinel — it has no Stripe Price ID.
-                      To link your $0 Stripe price, open <strong>Edit</strong> on this plan and paste the real Price ID (e.g. <code className="rounded bg-zinc-200 px-1">price_xxx</code>).
+                  <li key={r.priceId} className="rounded-lg border border-neutral-200 bg-neutral-50 px-4 py-3 text-sm">
+                    <p className="font-medium text-neutral-700">{r.planName}</p>
+                    <p className="mt-0.5 text-xs text-neutral-500">
+                      This plan uses the <code className="rounded bg-neutral-200 px-1">free</code> sentinel — it has no Stripe Price ID.
+                      To link your $0 Stripe price, open <strong>Edit</strong> on this plan and paste the real Price ID (e.g. <code className="rounded bg-neutral-200 px-1">price_xxx</code>).
                       The next sync will then pick it up automatically.
                     </p>
                   </li>
@@ -655,13 +655,13 @@ function SyncModal({
 
           {notFound.length > 0 && (
             <div>
-              <p className="mb-2 text-xs font-semibold uppercase tracking-wide text-red-500">
+              <p className="mb-2 text-xs font-semibold text-red-500">
                 Not found in Stripe ({notFound.length})
               </p>
               <ul className="space-y-1.5">
                 {notFound.map((r) => (
                   <li key={r.priceId} className="rounded-lg border border-red-100 bg-red-50 px-4 py-2.5 text-sm">
-                    <span className="font-medium text-zinc-700">{r.planName}</span>
+                    <span className="font-medium text-neutral-700">{r.planName}</span>
                     <span className="ml-2 font-mono text-xs text-red-500">{r.priceId}</span>
                   </li>
                 ))}
@@ -670,11 +670,11 @@ function SyncModal({
           )}
         </div>
 
-        <div className="flex justify-end border-t border-zinc-100 px-6 py-4">
+        <div className="flex justify-end border-t border-neutral-100 px-6 py-4">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white hover:bg-zinc-700"
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white hover:bg-neutral-700"
           >
             Done
           </button>
@@ -797,9 +797,9 @@ function CreatePlanModal({
     });
   }
 
-  const labelCls = "block text-sm font-medium text-zinc-700 mb-1";
+  const labelCls = "block text-sm font-medium text-neutral-700 mb-1";
   const inputCls =
-    "w-full rounded-lg border border-border bg-surface-input px-3 py-2 text-base text-zinc-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand sm:text-sm";
+    "w-full rounded-lg border border-border bg-surface-input px-3 py-2 text-base text-neutral-900 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand sm:text-sm";
 
   const modal = (
     <div
@@ -811,22 +811,22 @@ function CreatePlanModal({
       <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="fixed inset-x-0 bottom-0 sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4">
         <div className="relative w-full max-h-[85vh] overflow-y-auto rounded-t-2xl border border-border bg-surface-elevated shadow-2xl shadow-black/10 sm:max-w-lg sm:max-h-[90vh] sm:rounded-2xl">
-          <div className="mx-auto mt-3 mb-1 h-1 w-10 rounded-full bg-zinc-300 sm:hidden" />
+          <div className="mx-auto mt-3 mb-1 h-1 w-10 rounded-full bg-neutral-300 sm:hidden" />
 
         {/* Header */}
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
           <div>
-            <h2 id="create-modal-title" className="text-lg font-semibold text-zinc-900">
-              Create New Plan
+            <h2 id="create-modal-title" className="text-lg font-semibold text-neutral-900">
+              Create new plan
             </h2>
-            <p className="mt-0.5 text-xs text-zinc-500">
+            <p className="mt-0.5 text-xs text-neutral-500">
               Creates a Stripe Product + Price, then saves the plan.
             </p>
           </div>
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600"
             aria-label="Close"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -842,7 +842,7 @@ function CreatePlanModal({
           <div>
             <label className={labelCls}>
               Stripe product name
-              <span className="ml-1.5 rounded bg-violet-50 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-violet-600">Stripe</span>
+              <span className="ml-1.5 rounded bg-brand-50 px-1.5 py-0.5 text-[11px] font-semibold text-brand-700">Stripe</span>
             </label>
             <input
               type="text"
@@ -851,7 +851,7 @@ function CreatePlanModal({
               className={inputCls}
               placeholder="e.g. Pro Plan"
             />
-            <p className="mt-1 text-xs text-zinc-400">Name of the product created in your Stripe account.</p>
+            <p className="mt-1 text-xs text-neutral-400">Name of the product created in your Stripe account.</p>
           </div>
 
           {/* Display name */}
@@ -874,9 +874,9 @@ function CreatePlanModal({
               onChange={(e) => set("tier", e.target.value as PlanTier)}
               className={inputCls}
             >
-              <option value="FREE">FREE</option>
-              <option value="PRO">PRO</option>
-              <option value="STUDIO">STUDIO</option>
+              <option value="FREE">Free</option>
+              <option value="PRO">Pro</option>
+              <option value="STUDIO">Studio</option>
             </select>
           </div>
 
@@ -925,12 +925,12 @@ function CreatePlanModal({
           <div>
             <div className="flex items-center justify-between mb-1">
               <label className={`${labelCls} mb-0`}>Max events</label>
-              <label className="flex items-center gap-2 text-sm text-zinc-600 cursor-pointer select-none">
+              <label className="flex items-center gap-2 text-sm text-neutral-600 cursor-pointer select-none">
                 <input
                   type="checkbox"
                   checked={form.unlimitedEvents}
                   onChange={(e) => set("unlimitedEvents", e.target.checked)}
-                  className="rounded border-zinc-300 text-blue-600 focus:ring-blue-500"
+                  className="rounded border-neutral-300 text-brand-700 focus:ring-brand-500"
                 />
                 Unlimited
               </label>
@@ -942,7 +942,7 @@ function CreatePlanModal({
               value={form.unlimitedEvents ? "" : form.maxEvents}
               onChange={(e) => set("maxEvents", e.target.value)}
               disabled={form.unlimitedEvents}
-              className={`${inputCls} disabled:bg-zinc-50 disabled:text-zinc-400`}
+              className={`${inputCls} disabled:bg-neutral-50 disabled:text-neutral-400`}
               placeholder={form.unlimitedEvents ? "Unlimited" : "e.g. 10"}
             />
           </div>
@@ -954,20 +954,20 @@ function CreatePlanModal({
           </div>
 
           {/* Toggles */}
-          <div className="flex items-center justify-between rounded-lg border border-zinc-100 p-3">
+          <div className="flex items-center justify-between rounded-lg border border-neutral-100 p-3">
             <div className="space-y-3 w-full">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-zinc-700">Most Popular</p>
-                  <p className="text-xs text-zinc-500">Shows &ldquo;Most Popular&rdquo; badge</p>
+                  <p className="text-sm font-medium text-neutral-700">Most popular</p>
+                  <p className="text-xs text-neutral-500">Shows &ldquo;Most Popular&rdquo; badge</p>
                 </div>
-                <Toggle checked={form.isPopular} onChange={(v) => set("isPopular", v)} label="Most Popular" />
+                <Toggle checked={form.isPopular} onChange={(v) => set("isPopular", v)} label="Most popular" />
               </div>
-              <div className="h-px bg-zinc-100" />
+              <div className="h-px bg-neutral-100" />
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-sm font-medium text-zinc-700">Active</p>
-                  <p className="text-xs text-zinc-500">Show on pricing page</p>
+                  <p className="text-sm font-medium text-neutral-700">Active</p>
+                  <p className="text-xs text-neutral-500">Show on pricing page</p>
                 </div>
                 <Toggle checked={form.isActive} onChange={(v) => set("isActive", v)} label="Active" />
               </div>
@@ -992,7 +992,7 @@ function CreatePlanModal({
           )}
 
           {isPending && (
-            <div className="flex items-center gap-2 rounded-lg bg-violet-50 px-3 py-2 text-sm text-violet-700">
+            <div className="flex items-center gap-2 rounded-lg bg-brand-50 px-3 py-2 text-sm text-brand-700">
               <svg className="h-4 w-4 animate-spin shrink-0" viewBox="0 0 24 24" fill="none">
                 <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8v4a4 4 0 00-4 4H4z" />
@@ -1005,14 +1005,14 @@ function CreatePlanModal({
             <button
               type="button"
               onClick={onClose}
-              className="rounded-lg border border-zinc-200 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50"
+              className="rounded-lg border border-neutral-200 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50"
             >
               Cancel
             </button>
             <button
               type="submit"
               disabled={isPending}
-              className="inline-flex items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white hover:bg-blue-700 disabled:cursor-not-allowed disabled:opacity-60"
+              className="inline-flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium disabled:cursor-not-allowed disabled:opacity-60 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               {isPending ? (
                 "Creating…"
@@ -1067,14 +1067,14 @@ function PlanCard({
   return (
     <div
       className={`relative rounded-2xl border bg-surface-card p-6 shadow-sm transition-shadow hover:shadow-md ${
-        plan.isPopular ? "border-blue-300 ring-1 ring-blue-200" : "border-zinc-200"
+        plan.isPopular ? "border-brand-300 ring-1 ring-brand-200" : "border-neutral-200"
       } ${!plan.isActive ? "opacity-60" : ""}`}
     >
       {/* Popular badge */}
       {plan.isPopular && (
         <div className="absolute -top-3 left-1/2 -translate-x-1/2">
-          <span className="rounded-full bg-blue-600 px-3 py-0.5 text-xs font-semibold text-white shadow">
-            Most Popular
+          <span className="rounded-full px-3 py-0.5 text-xs font-semibold bg-neutral-900 text-white">
+            Most popular
           </span>
         </div>
       )}
@@ -1083,17 +1083,17 @@ function PlanCard({
       <div className="flex items-start justify-between gap-2">
         <div>
           <div className="flex items-center gap-2">
-            <h3 className="text-base font-semibold text-zinc-900">{plan.displayName}</h3>
+            <h3 className="text-base font-semibold text-neutral-900">{plan.displayName}</h3>
             <TierBadge tier={plan.tier} />
           </div>
-          <p className="mt-1 font-mono text-xs text-zinc-400">{maskPriceId(plan.stripePriceId)}</p>
+          <p className="mt-1 font-mono text-xs text-neutral-400">{maskPriceId(plan.stripePriceId)}</p>
         </div>
         <div className="text-right shrink-0">
-          <p className="text-2xl font-bold text-zinc-900">
+          <p className="text-2xl font-semibold text-neutral-900">
             {priceNum === 0 ? "Free" : `$${priceNum.toFixed(0)}`}
           </p>
           {priceNum > 0 && (
-            <p className="text-xs text-zinc-400">
+            <p className="text-xs text-neutral-400">
               / {plan.interval === "MONTH" ? "mo" : "yr"}
             </p>
           )}
@@ -1102,13 +1102,13 @@ function PlanCard({
 
       {/* Stats */}
       <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-zinc-50 px-3 py-2">
-          <p className="text-xs text-zinc-500">Storage</p>
-          <p className="text-sm font-semibold text-zinc-800">{formatStorage(plan.storageBytes)}</p>
+        <div className="rounded-lg bg-neutral-50 px-3 py-2">
+          <p className="text-xs text-neutral-500">Storage</p>
+          <p className="text-sm font-semibold text-neutral-800">{formatStorage(plan.storageBytes)}</p>
         </div>
-        <div className="rounded-lg bg-zinc-50 px-3 py-2">
-          <p className="text-xs text-zinc-500">Max events</p>
-          <p className="text-sm font-semibold text-zinc-800">
+        <div className="rounded-lg bg-neutral-50 px-3 py-2">
+          <p className="text-xs text-neutral-500">Max events</p>
+          <p className="text-sm font-semibold text-neutral-800">
             {plan.maxEvents === null ? "Unlimited" : plan.maxEvents}
           </p>
         </div>
@@ -1117,8 +1117,8 @@ function PlanCard({
       {/* Features */}
       <ul className="mt-4 space-y-1.5">
         {plan.features.map((f, i) => (
-          <li key={i} className="flex items-start gap-2 text-sm text-zinc-600">
-            <svg className="mt-0.5 h-4 w-4 shrink-0 text-blue-500" viewBox="0 0 20 20" fill="currentColor">
+          <li key={i} className="flex items-start gap-2 text-sm text-neutral-600">
+            <svg className="mt-0.5 h-4 w-4 shrink-0 text-brand-700" viewBox="0 0 20 20" fill="currentColor">
               <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
             </svg>
             {f}
@@ -1127,7 +1127,7 @@ function PlanCard({
       </ul>
 
       {/* Footer */}
-      <div className="mt-5 border-t border-zinc-100 pt-4">
+      <div className="mt-5 border-t border-neutral-100 pt-4">
         {/* Delete error */}
         {deleteError && (
           <p className="mb-2 rounded-lg bg-red-50 px-3 py-1.5 text-xs text-red-600">{deleteError}</p>
@@ -1136,13 +1136,13 @@ function PlanCard({
         {/* Confirm delete prompt */}
         {confirming ? (
           <div className="flex items-center justify-between gap-2">
-            <p className="text-xs text-zinc-600 font-medium">Delete this plan?</p>
+            <p className="text-xs text-neutral-600 font-medium">Delete this plan?</p>
             <div className="flex gap-2 shrink-0">
               <button
                 type="button"
                 onClick={() => { setConfirming(false); setDeleteError(""); }}
                 disabled={isDeleting}
-                className="rounded-lg border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-50"
+                className="rounded-lg border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-50"
               >
                 Cancel
               </button>
@@ -1167,13 +1167,13 @@ function PlanCard({
         ) : (
           <div className="flex items-center justify-between">
             <div className="flex items-center gap-4">
-              <label className="flex items-center gap-1.5 text-xs text-zinc-500 cursor-default select-none">
-                <span className={`inline-block h-2 w-2 rounded-full ${plan.isActive ? "bg-green-500" : "bg-zinc-300"}`} />
+              <label className="flex items-center gap-1.5 text-xs text-neutral-500 cursor-default select-none">
+                <span className={`inline-block h-2 w-2 rounded-full ${plan.isActive ? "bg-green-500" : "bg-neutral-300"}`} />
                 {plan.isActive ? "Active" : "Inactive"}
               </label>
               {plan.isPopular && (
-                <label className="flex items-center gap-1.5 text-xs text-blue-500 select-none">
-                  <span className="inline-block h-2 w-2 rounded-full bg-blue-500" />
+                <label className="flex items-center gap-1.5 text-xs text-brand-700 select-none">
+                  <span className="inline-block h-2 w-2 rounded-full bg-brand-500" />
                   Popular
                 </label>
               )}
@@ -1189,7 +1189,7 @@ function PlanCard({
               <button
                 type="button"
                 onClick={onEdit}
-                className="rounded-lg border border-zinc-200 px-3 py-1.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 hover:border-zinc-300 transition-colors"
+                className="rounded-lg border border-neutral-200 px-3 py-1.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 hover:border-neutral-300 transition-colors"
               >
                 Edit
               </button>
@@ -1252,8 +1252,8 @@ export function PlansClient({ plans: initialPlans }: { plans: PlanRow[] }) {
       <section>
         <div className="mb-6 flex items-start justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-zinc-900">Plans</h1>
-            <p className="mt-1 text-sm text-zinc-500">
+            <h1 className="text-2xl font-semibold text-neutral-900">Plans</h1>
+            <p className="mt-1 text-sm text-neutral-500">
               Manage your Stripe pricing plans. Create new plans here — they&apos;re created in Stripe
               automatically. Use &ldquo;Sync&rdquo; to pull price changes from the Stripe dashboard.
             </p>
@@ -1261,17 +1261,17 @@ export function PlansClient({ plans: initialPlans }: { plans: PlanRow[] }) {
           <button
             type="button"
             onClick={() => setShowCreateModal(true)}
-            className="inline-flex shrink-0 items-center gap-2 rounded-lg bg-blue-600 px-4 py-2.5 text-sm font-medium text-white hover:bg-blue-700 transition-colors"
+            className="inline-flex shrink-0 items-center gap-2 rounded-lg px-4 py-2.5 text-sm font-medium transition-colors bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
             </svg>
-            New Plan
+            New plan
           </button>
         </div>
 
         {plans.length === 0 ? (
-          <p className="rounded-xl border border-dashed border-zinc-300 py-12 text-center text-sm text-zinc-400">
+          <p className="rounded-xl border border-dashed border-neutral-300 py-12 text-center text-sm text-neutral-400">
             No plans yet. Click &ldquo;New Plan&rdquo; to create your first plan.
           </p>
         ) : (
@@ -1292,8 +1292,8 @@ export function PlansClient({ plans: initialPlans }: { plans: PlanRow[] }) {
       <section className="rounded-2xl border border-border bg-surface-card p-6 shadow-sm">
         <div className="flex items-start justify-between gap-4">
           <div>
-            <h2 className="text-base font-semibold text-zinc-900">Sync Plans from Stripe Dashboard</h2>
-            <p className="mt-1 text-sm text-zinc-500">
+            <h2 className="text-base font-semibold text-neutral-900">Sync Plans from Stripe Dashboard</h2>
+            <p className="mt-1 text-sm text-neutral-500">
               Fetches prices from Stripe and updates the price and product ID for any plans that have
               changed. Plans without a real Stripe Price ID are shown but not synced.
             </p>
@@ -1305,7 +1305,7 @@ export function PlansClient({ plans: initialPlans }: { plans: PlanRow[] }) {
             type="button"
             onClick={handleSync}
             disabled={isSyncing}
-            className="flex shrink-0 items-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
+            className="flex shrink-0 items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:cursor-not-allowed disabled:opacity-60 transition-colors"
           >
             <svg
               className={`h-4 w-4 ${isSyncing ? "animate-spin" : ""}`}

@@ -94,7 +94,7 @@ function ChevronLeftIcon() {
 
 function UsersIcon() {
   return (
-    <svg className="h-12 w-12 text-zinc-300 dark:text-zinc-600" viewBox="0 0 24 24" fill="currentColor">
+    <svg className="h-12 w-12 text-neutral-300 dark:text-neutral-600" viewBox="0 0 24 24" fill="currentColor">
       <path d="M4.5 6.375a4.125 4.125 0 1 1 8.25 0 4.125 4.125 0 0 1-8.25 0ZM14.25 8.625a3.375 3.375 0 1 1 6.75 0 3.375 3.375 0 0 1-6.75 0ZM1.5 19.125a7.125 7.125 0 0 1 14.25 0v.003l-.001.119a.75.75 0 0 1-.363.63 13.067 13.067 0 0 1-6.761 1.873c-2.472 0-4.786-.684-6.76-1.873a.75.75 0 0 1-.364-.63l-.001-.122ZM17.25 19.128l-.001.144a2.25 2.25 0 0 1-.233.96 10.088 10.088 0 0 0 5.06-1.01.75.75 0 0 0 .42-.643 4.875 4.875 0 0 0-6.957-4.611 8.586 8.586 0 0 1 1.71 5.157v.003Z" />
     </svg>
   );
@@ -161,8 +161,8 @@ function ClusterCard({
   return (
     <>
       <div
-        className={`group relative overflow-hidden rounded-xl bg-white ring-1 transition-shadow hover:shadow-md dark:bg-zinc-800 ${
-          cluster.isHidden ? "opacity-60 ring-zinc-200 dark:ring-zinc-700" : "ring-zinc-200 dark:ring-zinc-700"
+        className={`group relative overflow-hidden rounded-xl bg-white ring-1 transition-shadow hover:shadow-md dark:bg-neutral-900 ${
+          cluster.isHidden ? "opacity-60 ring-neutral-200 dark:ring-neutral-800" : "ring-neutral-200 dark:ring-neutral-800"
         }`}
       >
         {/* Mobile: transparent overlay → action sheet */}
@@ -174,16 +174,16 @@ function ClusterCard({
         />
 
         {/* Square face image */}
-        <div className="relative aspect-square overflow-hidden bg-zinc-100 dark:bg-zinc-700">
+        <div className="relative aspect-square overflow-hidden bg-neutral-100 dark:bg-neutral-800">
           {/* eslint-disable-next-line @next/next/no-img-element */}
           <img
             src={cluster.coverCropUrl}
             alt={cluster.label ?? "Person"}
-            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.03]"
+            className="h-full w-full object-cover transition-transform duration-300"
           />
           {cluster.isHidden && (
             <div className="absolute inset-0 flex items-center justify-center bg-black/40">
-              <span className="rounded-full bg-black/60 px-2 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-white/80">
+              <span className="rounded-full bg-black/60 px-2 py-0.5 text-[11px] font-semibold text-white/80">
                 {t.peoplePage.hiddenBadge}
               </span>
             </div>
@@ -210,13 +210,13 @@ function ClusterCard({
                 if (e.key === "Escape") { setEditing(false); setLabelInput(cluster.label ?? ""); }
               }}
               placeholder={t.peoplePage.addNamePlaceholder}
-              className="w-full rounded border border-zinc-300 bg-white px-2 py-0.5 text-xs text-zinc-800 focus:outline-none focus:ring-1 focus:ring-zinc-400 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              className="w-full rounded border border-neutral-300 bg-white px-2 py-0.5 text-xs text-neutral-800 focus:outline-none focus:ring-1 focus:ring-neutral-400 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
             />
           ) : (
             <>
               {/* Mobile: static, non-interactive */}
               <p className="truncate text-[12px] font-medium sm:hidden">
-                <span className={cluster.label ? "text-zinc-800 dark:text-zinc-100" : "text-zinc-400 dark:text-zinc-500"}>
+                <span className={cluster.label ? "text-neutral-800 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-500"}>
                   {cluster.label ?? t.peoplePage.addNamePlaceholder}
                 </span>
               </p>
@@ -226,7 +226,7 @@ function ClusterCard({
                 className="hidden w-full items-center gap-1 text-left sm:flex"
                 aria-label="Edit name"
               >
-                <span className={`truncate text-xs font-medium ${cluster.label ? "text-zinc-800 dark:text-zinc-100" : "text-zinc-400 dark:text-zinc-500"}`}>
+                <span className={`truncate text-xs font-medium ${cluster.label ? "text-neutral-800 dark:text-neutral-100" : "text-neutral-400 dark:text-neutral-500"}`}>
                   {savingLabel ? <SpinnerIcon className="h-3 w-3 animate-spin" /> : (cluster.label ?? t.peoplePage.addNamePlaceholder)}
                 </span>
                 <PencilIcon />
@@ -235,7 +235,7 @@ function ClusterCard({
           )}
 
           {/* Photo count */}
-          <p className="mt-0.5 text-[11px] text-zinc-400 dark:text-zinc-500">
+          <p className="mt-0.5 text-[11px] text-neutral-400 dark:text-neutral-500">
             {t.peoplePage.photoCount(cluster.photoCount)}
           </p>
 
@@ -243,7 +243,7 @@ function ClusterCard({
           <button
             onClick={toggleHidden}
             disabled={togglingHidden}
-            className="mt-1 hidden items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700 disabled:opacity-50 dark:hover:bg-zinc-700 dark:hover:text-zinc-300 sm:flex"
+            className="mt-1 hidden items-center gap-1.5 rounded-md px-1.5 py-1 text-xs text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 disabled:opacity-50 dark:hover:bg-neutral-800 dark:hover:text-neutral-300 sm:flex"
           >
             {togglingHidden ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : cluster.isHidden ? <EyeSlashIcon /> : <EyeIcon />}
             {cluster.isHidden ? t.peoplePage.showLabel : t.peoplePage.hideLabel}
@@ -256,17 +256,17 @@ function ClusterCard({
         <div className="fixed inset-0 z-60 sm:hidden" role="dialog" aria-modal="true">
           <div className="fixed inset-0 bg-black/50" onClick={() => setShowActionSheet(false)} />
           <div
-            className="fixed inset-x-0 bottom-0 animate-in slide-in-from-bottom rounded-t-2xl bg-white dark:bg-zinc-800"
+            className="fixed inset-x-0 bottom-0 animate-in slide-in-from-bottom rounded-t-2xl bg-white dark:bg-neutral-900"
             style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
           >
-            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-zinc-200 dark:bg-zinc-600" />
+            <div className="mx-auto mt-2.5 h-1 w-10 rounded-full bg-neutral-200 dark:bg-neutral-700" />
             {/* Person header */}
-            <div className="flex items-center gap-3 border-b border-zinc-100 px-5 py-3 dark:border-zinc-700">
-              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700">
+            <div className="flex items-center gap-3 border-b border-neutral-100 px-5 py-3 dark:border-neutral-800">
+              <div className="h-10 w-10 shrink-0 overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                 {/* eslint-disable-next-line @next/next/no-img-element */}
                 <img src={cluster.coverCropUrl} alt="" className="h-full w-full object-cover" />
               </div>
-              <p className="truncate font-medium text-zinc-900 dark:text-zinc-50">
+              <p className="truncate font-medium text-neutral-900 dark:text-neutral-50">
                 {cluster.label ?? t.peoplePage.unknownPerson}
               </p>
             </div>
@@ -274,26 +274,26 @@ function ClusterCard({
             <div className="py-2">
               <button
                 onClick={() => { setShowActionSheet(false); onShowPhotos(cluster.id, cluster.label, cluster.photoCount); }}
-                className="flex h-14 w-full items-center px-5 text-left text-base font-semibold text-zinc-900 hover:bg-zinc-50 dark:text-zinc-50 dark:hover:bg-zinc-700"
+                className="flex h-14 w-full items-center px-5 text-left text-base font-semibold text-neutral-900 hover:bg-neutral-50 dark:text-neutral-50 dark:hover:bg-neutral-800"
               >
                 {t.peoplePage.viewPhotos}
               </button>
               <button
                 onClick={() => { setShowActionSheet(false); startEditing(); }}
-                className="flex h-14 w-full items-center px-5 text-left text-base text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                className="flex h-14 w-full items-center px-5 text-left text-base text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
               >
                 {t.peoplePage.renamePerson}
               </button>
               <button
                 onClick={() => { setShowActionSheet(false); toggleHidden(); }}
-                className="flex h-14 w-full items-center px-5 text-left text-base text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                className="flex h-14 w-full items-center px-5 text-left text-base text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
               >
                 {cluster.isHidden ? t.peoplePage.showLabel : t.peoplePage.hideFromGallery}
               </button>
-              <div className="my-1 border-t border-zinc-100 dark:border-zinc-700" />
+              <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
               <button
                 onClick={() => setShowActionSheet(false)}
-                className="flex h-14 w-full items-center px-5 text-left text-base font-medium text-zinc-400 hover:bg-zinc-50 dark:text-zinc-500 dark:hover:bg-zinc-700"
+                className="flex h-14 w-full items-center px-5 text-left text-base font-medium text-neutral-400 hover:bg-neutral-50 dark:text-neutral-500 dark:hover:bg-neutral-800"
               >
                 {t.common.cancel}
               </button>
@@ -448,17 +448,17 @@ export function PeopleTab({
           <div className="mb-6 flex flex-wrap items-center gap-2 text-sm">
             <button
               onClick={goBackToPeople}
-              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-1 text-zinc-500 transition-colors hover:bg-zinc-100 hover:text-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              className="inline-flex min-h-[44px] items-center gap-1.5 rounded-lg px-2 py-1 text-neutral-500 transition-colors hover:bg-neutral-100 hover:text-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             >
               <ChevronLeftIcon />
               {t.peoplePage.backToPeople}
             </button>
-            <span className="text-zinc-300 dark:text-zinc-600" aria-hidden>·</span>
-            <span className="inline-flex items-center gap-1.5 font-medium text-zinc-700 dark:text-zinc-200">
+            <span className="text-neutral-300 dark:text-neutral-600" aria-hidden>·</span>
+            <span className="inline-flex items-center gap-1.5 font-medium text-neutral-700 dark:text-neutral-200">
               <PersonIcon />
               {viewState.label ?? t.peoplePage.unknownPerson}
             </span>
-            <span className="text-zinc-400 dark:text-zinc-500">
+            <span className="text-neutral-400 dark:text-neutral-500">
               · {t.peoplePage.photoCount(viewState.photoCount)}
             </span>
           </div>
@@ -466,22 +466,22 @@ export function PeopleTab({
           {/* Loading */}
           {personPhotosLoading && (
             <div className="flex items-center justify-center py-24">
-              <SpinnerIcon className="h-8 w-8 animate-spin text-zinc-300 dark:text-zinc-600" />
+              <SpinnerIcon className="h-8 w-8 animate-spin text-neutral-300 dark:text-neutral-600" />
             </div>
           )}
 
           {/* Empty state */}
           {!personPhotosLoading && personPhotos.length === 0 && (
-            <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white py-16 text-center dark:border-zinc-700 dark:bg-zinc-800">
-              <div className="mx-auto mb-4 flex justify-center text-zinc-300 dark:text-zinc-600">
+            <div className="rounded-2xl border-2 border-dashed border-neutral-200 bg-white py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
+              <div className="mx-auto mb-4 flex justify-center text-neutral-300 dark:text-neutral-600">
                 <PersonIcon />
               </div>
-              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {t.peoplePage.noPhotosInCluster}
               </p>
               <button
                 onClick={goBackToPeople}
-                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                className="mt-4 inline-flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
               >
                 <ChevronLeftIcon />
                 {t.peoplePage.backToPeople}
@@ -505,20 +505,20 @@ export function PeopleTab({
         <>
           {/* ── Disabled state ── */}
           {!enabled && (
-            <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white py-16 text-center dark:border-zinc-700 dark:bg-zinc-800">
+            <div className="rounded-2xl border-2 border-dashed border-neutral-200 bg-white py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mx-auto mb-4 flex justify-center">
                 <UsersIcon />
               </div>
-              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {t.peoplePage.disabledTitle}
               </p>
-              <p className="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="mx-auto mt-1.5 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
                 {t.peoplePage.disabledInfo}
               </p>
               <button
                 onClick={handleEnable}
                 disabled={enabling}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 {enabling && <SpinnerIcon />}
                 {enabling ? t.peoplePage.enabling : t.peoplePage.enableToggleLabel}
@@ -528,26 +528,26 @@ export function PeopleTab({
 
           {/* ── Job running: progress bar ── */}
           {isJobRunning && activeJob && (
-            <div className="rounded-2xl border border-zinc-200 bg-white p-8 text-center dark:border-zinc-700 dark:bg-zinc-800">
+            <div className="rounded-2xl border border-neutral-200 bg-white p-8 text-center dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mx-auto mb-3 flex justify-center">
-                <SpinnerIcon className="h-8 w-8 animate-spin text-zinc-400" />
+                <SpinnerIcon className="h-8 w-8 animate-spin text-neutral-400" />
               </div>
-              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {activeJob.status === "CLUSTERING"
                   ? t.peoplePage.clusteringTitle
                   : t.peoplePage.analyzingTitle}
               </p>
               {activeJob.status !== "CLUSTERING" && (
                 <>
-                  <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
                     {t.peoplePage.analyzingProgress(
                       activeJob.processedPhotos,
                       activeJob.totalPhotos || totalPhotoCount
                     )}
                   </p>
-                  <div className="mx-auto mt-4 h-2 w-full max-w-xs overflow-hidden rounded-full bg-zinc-100 dark:bg-zinc-700">
+                  <div className="mx-auto mt-4 h-2 w-full max-w-xs overflow-hidden rounded-full bg-neutral-100 dark:bg-neutral-800">
                     <div
-                      className="h-full rounded-full bg-zinc-900 transition-all duration-500 dark:bg-zinc-200"
+                      className="h-full rounded-full bg-neutral-900 transition duration-500 dark:bg-neutral-200"
                       style={{
                         width: `${activeJob.totalPhotos > 0
                           ? Math.round((activeJob.processedPhotos / activeJob.totalPhotos) * 100)
@@ -556,7 +556,7 @@ export function PeopleTab({
                     />
                   </div>
                   {activeJob.facesFound > 0 && (
-                    <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+                    <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
                       {t.peoplePage.facesFoundSoFar(activeJob.facesFound)}
                     </p>
                   )}
@@ -567,20 +567,20 @@ export function PeopleTab({
 
           {/* ── Enabled but no clusters ── */}
           {showEmpty && (
-            <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white py-16 text-center dark:border-zinc-700 dark:bg-zinc-800">
+            <div className="rounded-2xl border-2 border-dashed border-neutral-200 bg-white py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
               <div className="mx-auto mb-4 flex justify-center">
                 <UsersIcon />
               </div>
-              <p className="text-sm font-semibold text-zinc-800 dark:text-zinc-200">
+              <p className="text-sm font-semibold text-neutral-800 dark:text-neutral-200">
                 {t.peoplePage.emptyTitle}
               </p>
-              <p className="mx-auto mt-1.5 max-w-sm text-sm text-zinc-500 dark:text-zinc-400">
+              <p className="mx-auto mt-1.5 max-w-sm text-sm text-neutral-500 dark:text-neutral-400">
                 {t.peoplePage.emptySubtitle}
               </p>
               <button
                 onClick={handleRescan}
                 disabled={rescanning}
-                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-zinc-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                className="mt-6 inline-flex items-center gap-2 rounded-lg bg-neutral-900 px-5 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
                 {rescanning && <SpinnerIcon />}
                 {rescanning ? t.peoplePage.rescanning : t.peoplePage.scanButton}
@@ -595,14 +595,14 @@ export function PeopleTab({
               {/* Stats + controls header */}
               <div className="mb-5 space-y-3 sm:space-y-0">
                 <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="text-sm text-zinc-500 dark:text-zinc-400">
+                  <p className="text-sm text-neutral-500 dark:text-neutral-400">
                     {t.peoplePage.statsBar(stats.people, stats.photosAnalyzed, stats.facesFound)}
                   </p>
                   {/* Desktop rescan button */}
                   <button
                     onClick={handleRescan}
                     disabled={rescanning}
-                    className="hidden items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 sm:inline-flex"
+                    className="hidden items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 sm:inline-flex"
                   >
                     {rescanning && <SpinnerIcon />}
                     {rescanning ? t.peoplePage.rescanning : t.peoplePage.rescanButton}
@@ -612,7 +612,7 @@ export function PeopleTab({
                 <button
                   onClick={handleRescan}
                   disabled={rescanning}
-                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-zinc-300 bg-white py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700 sm:hidden"
+                  className="flex w-full items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-60 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 sm:hidden"
                 >
                   {rescanning && <SpinnerIcon />}
                   {rescanning ? t.peoplePage.rescanning : t.peoplePage.rescanButton}
@@ -680,7 +680,7 @@ export function PeopleTab({
                 <button
                   onClick={() => { setConfirmingDelete(false); setDeleteError(""); }}
                   disabled={deleting}
-                  className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-600 dark:bg-transparent dark:text-zinc-300"
+                  className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-700 dark:bg-transparent dark:text-neutral-300"
                 >
                   {t.peoplePage.deleteFaceDataCancel}
                 </button>
