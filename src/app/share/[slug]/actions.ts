@@ -429,25 +429,16 @@ export async function searchFaceInGallery(
     return { error: "Face analysis has not completed for this gallery yet." };
   }
 
-  // ── 5. Upload selfie to S3 ─────────────────────────────────────────────────
+  // ── 5. Selfie key ──────────────────────────────────────────────────────────
   // Key under selfies/ prefix — removed with its FaceSearchSession by the hourly
   // cleanup-face-sessions cron after 24 h, honouring the 24-hour privacy promise.
   const ext = selfieFile.type === "image/png" ? "png" : "jpg";
   const s3Key = `selfies/${slug}/${randomUUID()}.${ext}`;
   const fileBuffer = Buffer.from(await selfieFile.arrayBuffer());
 
-  await faceS3.send(
-    new PutObjectCommand({
-      Bucket: SELFIE_BUCKET,
-      Key: s3Key,
-      Body: fileBuffer,
-      ContentType: selfieFile.type || "image/jpeg",
-      // No object tags: R2 rejects x-amz-tagging (NotImplemented). Selfies are deleted after 24 h by
-      // /api/cron/cleanup-face-sessions, which removes each FaceSearchSession's selfieS3Key.
-    })
-  );
-
-  // ── 6. Create FaceSearchSession audit record ───────────────────────────────
+  // ── 6. Record the session (and its selfie key) BEFORE uploading ────────────
+  // The hourly cleanup-face-sessions cron deletes selfies through these rows, so
+  // a selfie must never exist in storage without one.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const session = await (db as any).faceSearchSession.create({
     data: {
@@ -459,6 +450,17 @@ export async function searchFaceInGallery(
     },
     select: { id: true },
   }) as { id: string };
+
+  await faceS3.send(
+    new PutObjectCommand({
+      Bucket: SELFIE_BUCKET,
+      Key: s3Key,
+      Body: fileBuffer,
+      ContentType: selfieFile.type || "image/jpeg",
+      // No object tags: R2 rejects x-amz-tagging (NotImplemented). Selfies are deleted after 24 h by
+      // /api/cron/cleanup-face-sessions, which removes each FaceSearchSession's selfieS3Key.
+    })
+  );
 
   // ── 7. Fetch only non-hidden face embeddings for this event ────────────────
   // Faces in hidden clusters are excluded so privacy-sensitive clusters (e.g.

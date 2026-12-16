@@ -595,7 +595,7 @@ export async function deleteEventFaceDataAction(
   if (!event) return { error: "Event not found." };
 
   // Collect S3 keys before deletion
-  const [faceRecords, faceClusters] = await Promise.all([
+  const [faceRecords, faceClusters, searchSessions] = await Promise.all([
     db.faceRecord.findMany({
       where: { eventId },
       select: { cropS3Key: true },
@@ -604,11 +604,17 @@ export async function deleteEventFaceDataAction(
       where: { eventId },
       select: { coverCropS3Key: true },
     }),
+    // Visitors' selfies: their session rows are deleted below, and the cron finds selfies only through them.
+    db.faceSearchSession.findMany({
+      where: { eventId },
+      select: { selfieS3Key: true },
+    }),
   ]);
 
   const s3Keys = [
     ...faceRecords.map((r) => r.cropS3Key),
     ...faceClusters.map((c) => c.coverCropS3Key),
+    ...searchSessions.map((s) => s.selfieS3Key).filter((k): k is string => !!k),
   ];
 
   // Delete S3 objects best-effort (don't block DB cleanup on S3 errors)
