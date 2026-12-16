@@ -595,7 +595,7 @@ export async function deleteEventFaceDataAction(
   if (!event) return { error: "Event not found." };
 
   // Collect S3 keys before deletion
-  const [faceRecords, faceClusters] = await Promise.all([
+  const [faceRecords, faceClusters, searchSessions] = await Promise.all([
     db.faceRecord.findMany({
       where: { eventId },
       select: { cropS3Key: true },
@@ -604,11 +604,18 @@ export async function deleteEventFaceDataAction(
       where: { eventId },
       select: { coverCropS3Key: true },
     }),
+    // Visitors' selfies: deleted now, and their sessions are expired (not deleted) below, so the hourly
+    // cleanup cron removes the rows and retries any selfie this delete missed.
+    db.faceSearchSession.findMany({
+      where: { eventId },
+      select: { selfieS3Key: true },
+    }),
   ]);
 
   const s3Keys = [
     ...faceRecords.map((r) => r.cropS3Key),
     ...faceClusters.map((c) => c.coverCropS3Key),
+    ...searchSessions.map((s) => s.selfieS3Key).filter((k): k is string => !!k),
   ];
 
   // Delete S3 objects best-effort (don't block DB cleanup on S3 errors)
@@ -624,7 +631,7 @@ export async function deleteEventFaceDataAction(
     db.faceRecord.deleteMany({ where: { eventId } }),
     db.faceCluster.deleteMany({ where: { eventId } }),
     db.faceIndexingJob.deleteMany({ where: { eventId } }),
-    db.faceSearchSession.deleteMany({ where: { eventId } }),
+    db.faceSearchSession.updateMany({ where: { eventId }, data: { expiresAt: new Date() } }),
     // Disable face search on all shared links for this event
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (db.sharedLink.updateMany as any)({

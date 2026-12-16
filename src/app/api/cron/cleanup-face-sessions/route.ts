@@ -33,6 +33,9 @@ export async function POST(req: NextRequest) {
 
   let s3Deleted = 0;
   let s3Errors = 0;
+  // Keys storage did not confirm as deleted: their sessions are kept, so the next run retries them
+  // (the session row is the only record of where the selfie is).
+  const failedKeys = new Set<string>();
 
   for (let i = 0; i < s3Keys.length; i += S3_BATCH) {
     const batch = s3Keys.slice(i, i + S3_BATCH);
@@ -54,16 +57,18 @@ export async function POST(req: NextRequest) {
           "[cleanup-face-sessions] S3 delete errors:",
           res.Errors.map((e) => `${e.Key}: ${e.Message}`).join(", ")
         );
+        for (const e of res.Errors) if (e.Key) failedKeys.add(e.Key);
       }
     } catch (err) {
       console.error("[cleanup-face-sessions] S3 batch delete failed:", err);
       s3Errors += batch.length;
+      for (const k of batch) failedKeys.add(k);
     }
   }
 
   // ── Delete DB records ─────────────────────────────────────────────────────────
   const { count: dbDeleted } = await db.faceSearchSession.deleteMany({
-    where: { id: { in: expired.map((s) => s.id) } },
+    where: { id: { in: expired.filter((s) => !s.selfieS3Key || !failedKeys.has(s.selfieS3Key)).map((s) => s.id) } },
   });
 
   console.log(
