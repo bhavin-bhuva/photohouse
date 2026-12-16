@@ -14,6 +14,7 @@ import { IconLock, IconCalendar, ICON_COLOR } from "@/components/ui/icons";
 import { GalleryRoot } from "@/components/gallery/GalleryRoot";
 import { ThemeSwitcher } from "@/components/gallery/ThemeSwitcher";
 import { type ThemeKey, type CustomThemeInput } from "@/lib/gallery-theme";
+import { hiddenGroupIds, isInGroups } from "@/lib/group-visibility";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -69,7 +70,7 @@ export default async function SharePage({
             // Only finished uploads: in-progress/failed ones have no file yet.
             photos: { where: { status: "READY" }, orderBy: { createdAt: "desc" } },
             photoGroups: {
-              where: { photoCount: { gt: 0 } },
+              // All groups (not only non-empty ones): photoCount can lag, and hiding must not depend on it.
               orderBy: { sortOrder: "asc" },
               select: { id: true, name: true, color: true, photoCount: true, isVisible: true },
             },
@@ -236,17 +237,16 @@ export default async function SharePage({
   const { event } = link;
 
   // Resolve effective group visibility: per-link overrides take precedence over PhotoGroup.isVisible
-  const groupOverrides = (linkExtra.groupVisibilityOverrides ?? null) as Record<string, boolean> | null;
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const visibleGroups = ((event as any).photoGroups as Array<{ id: string; name: string; color: string | null; photoCount: number; isVisible: boolean }>)
-    .filter((g) => {
-      if (groupOverrides !== null && g.id in groupOverrides) return groupOverrides[g.id];
-      return g.isVisible;
-    });
+  const allGroups = (event as any).photoGroups as Array<{ id: string; name: string; color: string | null; photoCount: number; isVisible: boolean }>;
+  const hidden = hiddenGroupIds(allGroups, linkExtra.groupVisibilityOverrides);
+  const visibleGroups = allGroups.filter((g) => !hidden.includes(g.id) && g.photoCount > 0);
+  // Photos in hidden groups are not sent to the browser at all (not just left out of the tabs).
+  const visiblePhotos = event.photos.filter((p) => !isInGroups(p.groupId, hidden));
 
   const photographerPlan = event.user.subscription?.planTier ?? "FREE";
   const zipAllowed = photographerPlan !== "FREE";
-  const totalSize = event.photos.reduce((s, p) => s + p.size, 0);
+  const totalSize = visiblePhotos.reduce((s, p) => s + p.size, 0);
 
   // Face search is available when:
   //   1. The shared link has faceSearchEnabled = true
@@ -263,7 +263,7 @@ export default async function SharePage({
 
   const [photos, coverUrl] = await Promise.all([
     Promise.all(
-      event.photos.map(async (photo) => ({
+      visiblePhotos.map(async (photo) => ({
         id: photo.id,
         filename: photo.filename,
         size: photo.size,
@@ -323,7 +323,7 @@ export default async function SharePage({
         studioName={sp?.studioName ?? null}
         title={event.name}
         date={formatDate(event.date)}
-        photoCount={t.common.photoCount(event.photos.length)}
+        photoCount={t.common.photoCount(visiblePhotos.length)}
         size={totalSize > 0 ? formatBytes(totalSize) : null}
         description={event.description ?? null}
       />

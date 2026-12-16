@@ -9,6 +9,7 @@ import { GalleryRoot } from "@/components/gallery/GalleryRoot";
 import { type ThemeKey, type CustomThemeInput } from "@/lib/gallery-theme";
 import { getServerT } from "@/lib/i18n/server";
 import { GalleryHero } from "@/components/gallery/GalleryHero";
+import { hiddenGroupIds, isInGroups } from "@/lib/group-visibility";
 
 function formatDate(date: Date) {
   return date.toLocaleDateString("en-US", {
@@ -77,7 +78,7 @@ export default async function PreviewPage({
             // Only finished uploads: in-progress/failed ones have no file yet.
             photos: { where: { status: "READY" }, orderBy: { createdAt: "desc" } },
             photoGroups: {
-              where: { photoCount: { gt: 0 } },
+              // All groups (not only non-empty ones): photoCount can lag, and hiding must not depend on it.
               orderBy: { sortOrder: "asc" },
               select: {
                 id: true,
@@ -139,26 +140,25 @@ export default async function PreviewPage({
   const customInput = (eventAny?.customThemeData ?? null) as CustomThemeInput | null;
   const photographerPlan = event.user.subscription?.planTier ?? "FREE";
   const zipAllowed = photographerPlan !== "FREE";
-  const totalSize = event.photos.reduce((s, p) => s + p.size, 0);
 
-  // Resolve group visibility
-  const groupOverrides = (linkExtra.groupVisibilityOverrides ?? null) as Record<string, boolean> | null;
+  // Resolve group visibility: the preview shows exactly what the client sees.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const visibleGroups = ((event as any).photoGroups as Array<{
+  const allGroups = (event as any).photoGroups as Array<{
     id: string;
     name: string;
     color: string | null;
     photoCount: number;
     isVisible: boolean;
-  }>).filter((g) => {
-    if (groupOverrides !== null && g.id in groupOverrides) return groupOverrides[g.id];
-    return g.isVisible;
-  });
+  }>;
+  const hidden = hiddenGroupIds(allGroups, linkExtra.groupVisibilityOverrides);
+  const visibleGroups = allGroups.filter((g) => !hidden.includes(g.id) && g.photoCount > 0);
+  const visiblePhotos = event.photos.filter((p) => !isInGroups(p.groupId, hidden));
+  const totalSize = visiblePhotos.reduce((s, p) => s + p.size, 0);
 
   // Fetch signed URLs
   const [photos, coverUrl, logoUrl] = await Promise.all([
     Promise.all(
-      event.photos.map(async (photo) => ({
+      visiblePhotos.map(async (photo) => ({
         id: photo.id,
         filename: photo.filename,
         size: photo.size,
@@ -251,7 +251,7 @@ export default async function PreviewPage({
         studioName={sp?.studioName ?? null}
         title={event.name}
         date={formatDate(event.date)}
-        photoCount={t.common.photoCount(event.photos.length)}
+        photoCount={t.common.photoCount(visiblePhotos.length)}
         size={totalSize > 0 ? formatBytes(totalSize) : null}
         description={event.description ?? null}
       />

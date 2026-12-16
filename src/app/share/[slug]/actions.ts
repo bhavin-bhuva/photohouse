@@ -4,6 +4,7 @@ import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { cookies, headers } from "next/headers";
 import { signShareToken, verifyShareToken } from "@/lib/share-token";
+import { hiddenGroupIdsForEvent, outsideGroups } from "@/lib/group-visibility";
 import { getPresignedDownloadUrl } from "@/lib/s3";
 import { sendNewSelectionEmail } from "@/lib/ses";
 import { PutObjectCommand } from "@aws-sdk/client-s3";
@@ -75,6 +76,7 @@ export async function submitPhotoSelectionAction(
       expiresAt: true,
       eventId: true,
       selectionEnabled: true,
+      groupVisibilityOverrides: true,
       event: {
         select: {
           name: true,
@@ -96,7 +98,12 @@ export async function submitPhotoSelectionAction(
   // 3. Verify every photoId belongs to this event
   const photoIds = photos.map((p) => p.photoId);
   const validPhotos = await db.photo.findMany({
-    where: { id: { in: photoIds }, eventId: link.eventId, status: "READY" },
+    where: {
+      id: { in: photoIds },
+      eventId: link.eventId,
+      status: "READY",
+      ...outsideGroups(await hiddenGroupIdsForEvent(link.eventId, link.groupVisibilityOverrides)),
+    },
     select: { id: true },
   });
   if (validPhotos.length !== photoIds.length) return { error: "One or more photos are invalid." };
@@ -373,6 +380,7 @@ type LinkForFaceSearch = {
   id: string;
   faceSearchEnabled: boolean;
   expiresAt: Date | null;
+  groupVisibilityOverrides: unknown;
   event: { id: string; faceIndexingEnabled: boolean };
 };
 
@@ -408,6 +416,7 @@ export async function searchFaceInGallery(
       id: true,
       faceSearchEnabled: true,
       expiresAt: true,
+      groupVisibilityOverrides: true,
       event: { select: { id: true, faceIndexingEnabled: true } },
     },
   }) as LinkForFaceSearch | null;
@@ -470,6 +479,8 @@ export async function searchFaceInGallery(
         { faceClusterId: null },                      // unassigned faces
         { faceCluster: { isHidden: false } },         // faces in visible clusters
       ],
+      // …and never photos in a group hidden from this link
+      photo: outsideGroups(await hiddenGroupIdsForEvent(eventId, link.groupVisibilityOverrides)),
     },
     select: { id: true, embedding: true, photoId: true, faceClusterId: true },
   });

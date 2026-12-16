@@ -6,6 +6,7 @@ import { db } from "@/lib/db";
 import { verifyShareToken } from "@/lib/share-token";
 import { applyWatermark } from "@/lib/watermark";
 import { createS3Client } from "@/lib/storage-client";
+import { hiddenGroupIdsForEvent, isInGroups } from "@/lib/group-visibility";
 
 const s3 = createS3Client();
 
@@ -45,11 +46,13 @@ export async function GET(
     select: {
       s3Key: true,
       filename: true,
+      groupId: true,
+      eventId: true,
       event: {
         select: {
           sharedLinks: {
             where: { slug },
-            select: { expiresAt: true, downloadsEnabled: true },
+            select: { expiresAt: true, downloadsEnabled: true, groupVisibilityOverrides: true },
           },
           user: {
             select: {
@@ -82,6 +85,11 @@ export async function GET(
 
   if (!link?.downloadsEnabled) {
     return NextResponse.json({ error: "Downloads are disabled for this gallery" }, { status: 403 });
+  }
+
+  // A photo in a group hidden from this link is treated as not found.
+  if (isInGroups(photo.groupId, await hiddenGroupIdsForEvent(photo.eventId, link.groupVisibilityOverrides))) {
+    return NextResponse.json({ error: "Photo not found" }, { status: 404 });
   }
 
   // ── Fetch photo from S3 ────────────────────────────────────────────────────
