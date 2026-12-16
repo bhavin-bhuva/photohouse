@@ -604,7 +604,8 @@ export async function deleteEventFaceDataAction(
       where: { eventId },
       select: { coverCropS3Key: true },
     }),
-    // Visitors' selfies: their session rows are deleted below, and the cron finds selfies only through them.
+    // Visitors' selfies: deleted now, and their sessions are expired (not deleted) below, so the hourly
+    // cleanup cron removes the rows and retries any selfie this delete missed.
     db.faceSearchSession.findMany({
       where: { eventId },
       select: { selfieS3Key: true },
@@ -630,7 +631,7 @@ export async function deleteEventFaceDataAction(
     db.faceRecord.deleteMany({ where: { eventId } }),
     db.faceCluster.deleteMany({ where: { eventId } }),
     db.faceIndexingJob.deleteMany({ where: { eventId } }),
-    db.faceSearchSession.deleteMany({ where: { eventId } }),
+    db.faceSearchSession.updateMany({ where: { eventId }, data: { expiresAt: new Date() } }),
     // Disable face search on all shared links for this event
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (db.sharedLink.updateMany as any)({
