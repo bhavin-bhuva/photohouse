@@ -81,6 +81,7 @@ export function GalleryRoot({
       '--theme-text-muted': 'var(--g-text-muted)',
       '--theme-border': 'var(--g-border)',
       '--theme-accent': 'var(--g-accent)',
+      '--theme-accent-text': 'var(--g-accent-text)',
     }
     const body = document.body
     const previous = Object.keys(vars).map((k) => [k, body.style.getPropertyValue(k)] as const)

@@ -134,7 +134,7 @@ export default async function EventSettingsPage({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ev = event as any;
   const plan = (subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
-  const brandColor = studioProfile?.brandColor ?? "#d99a4e";
+  const brandColor = studioProfile?.brandColor ?? "#1a1a1a";
 
   const studioLogoUrl = studioProfile?.logoS3Key
     ? (getCloudfrontSignedUrl(studioProfile.logoS3Key) ?? null)

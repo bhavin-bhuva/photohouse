@@ -6,6 +6,7 @@
   --theme-text-muted:   var(--g-text-muted);
   --theme-border:       var(--g-border);
   --theme-accent:       var(--g-accent);
+  --theme-accent-text:  var(--g-accent-text);
   --theme-gap:          4px;
   --theme-font-heading: system-ui, sans-serif;
 }
