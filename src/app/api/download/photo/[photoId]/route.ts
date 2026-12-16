@@ -10,6 +10,13 @@ import { hiddenGroupIdsForEvent, isInGroups } from "@/lib/group-visibility";
 
 const s3 = createS3Client();
 
+/** Replaces the file extension with `.jpg` when a watermark re-encodes the image to JPEG. */
+function toJpgFilename(filename: string): string {
+  const lastDot = filename.lastIndexOf(".");
+  const base = lastDot > 0 ? filename.slice(0, lastDot) : filename;
+  return `${base}.jpg`;
+}
+
 async function streamToBuffer(stream: Readable): Promise<Buffer> {
   const chunks: Buffer[] = [];
   for await (const chunk of stream) {
@@ -99,7 +106,7 @@ export async function GET(
   }
 
   // ── Fetch photo from S3 ────────────────────────────────────────────────────
-  const { Body } = await s3.send(
+  const { Body, ContentType } = await s3.send(
     new GetObjectCommand({
       Bucket: process.env.S3_BUCKET!,
       Key: photo.s3Key,
@@ -111,6 +118,7 @@ export async function GET(
   }
 
   let buffer = await streamToBuffer(Body as Readable);
+  const original = buffer;
 
   // ── Apply watermark for PRO / STUDIO plans ─────────────────────────────────
   const plan = photo.event.user.subscription?.planTier ?? "FREE";
@@ -132,12 +140,21 @@ export async function GET(
   }
 
   // ── Respond ────────────────────────────────────────────────────────────────
-  const safeFilename = encodeURIComponent(photo.filename);
+  const watermarked = buffer !== original;
+  const contentType = watermarked
+    ? "image/jpeg"
+    : (ContentType || "application/octet-stream");
+  const downloadFilename = watermarked ? toJpgFilename(photo.filename) : photo.filename;
+  const asciiFilename = downloadFilename.replace(/[^\x20-\x7e]|["\\]/g, "_");
+  const utf8Filename = encodeURIComponent(downloadFilename).replace(
+    /['()*]/g,
+    (c) => "%" + c.charCodeAt(0).toString(16).toUpperCase()
+  );
 
   return new NextResponse(buffer as unknown as BodyInit, {
     headers: {
-      "Content-Type": "image/jpeg",
-      "Content-Disposition": `attachment; filename="${safeFilename}"`,
+      "Content-Type": contentType,
+      "Content-Disposition": `attachment; filename="${asciiFilename}"; filename*=UTF-8''${utf8Filename}`,
       "Content-Length": String(buffer.byteLength),
       "Cache-Control": "no-store",
     },
