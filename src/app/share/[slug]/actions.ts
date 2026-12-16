@@ -12,6 +12,7 @@ import { searchFaceInEvent } from "@/lib/faceService";
 import { randomUUID } from "crypto";
 import { bufferToEmbedding } from "@/lib/embedding";
 import { createS3Client } from "@/lib/storage-client";
+import { clientIp } from "@/lib/client-ip";
 
 // ─── Face search S3 client ────────────────────────────────────────────────────
 
@@ -660,10 +661,7 @@ export async function verifyGalleryAccess(
 
   // 4 & 5. PIN or PASSWORD — housekeeping, rate-limit, then bcrypt
   const headerStore = await headers();
-  const ip =
-    headerStore.get("x-forwarded-for")?.split(",")[0].trim() ??
-    headerStore.get("x-real-ip") ??
-    "unknown";
+  const ip = clientIp(headerStore) ?? "unknown";
 
   const now = Date.now();
   const windowStart  = new Date(now - WINDOW_MS);

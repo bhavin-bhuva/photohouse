@@ -5,14 +5,11 @@ import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
 import { stripe } from "@/lib/stripe";
 import type { BillingInterval, PlanTier } from "@/generated/prisma/client";
+import { clientIp } from "@/lib/client-ip";
 
 async function getIp(): Promise<string | null> {
   const h = await headers();
-  return (
-    h.get("x-forwarded-for")?.split(",")[0].trim() ??
-    h.get("x-real-ip") ??
-    null
-  );
+  return clientIp(h);
 }
 
 // ─── Update Plan ──────────────────────────────────────────────────────────────
