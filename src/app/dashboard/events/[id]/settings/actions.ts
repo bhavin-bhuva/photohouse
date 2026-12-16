@@ -395,7 +395,8 @@ export async function deleteEventAction(
     if (bytes > 0) {
       await tx.user.update({ where: { id: userId }, data: { storageUsedBytes: { decrement: BigInt(bytes) } } });
     }
-  }, { maxWait: 15_000, timeout: 30_000 });
+    // Long timeout: the cascade of a big event (thousands of photos and face rows) takes a while
+  }, { maxWait: 15_000, timeout: 300_000 });
 
   revalidatePath("/dashboard");
   return { deleted: true };

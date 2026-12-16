@@ -26,13 +26,14 @@ async function listKeys(prefix: string): Promise<string[]> {
  * row yet, and the rows cascade away with the photo. Best-effort: a listing error returns what was found.
  */
 export async function faceCropKeys(eventId: string, photoIds?: string[]): Promise<string[]> {
-  const prefixes = photoIds ? photoIds.map((id) => `faces/${eventId}/${id}_`) : [`faces/${eventId}/`];
-  const keys: string[] = [];
-  for (let i = 0; i < prefixes.length; i += 20) {
-    const found = await Promise.all(prefixes.slice(i, i + 20).map((p) => listKeys(p).catch(() => [])));
-    keys.push(...found.flat());
-  }
-  return keys;
+  // One listing of the event's folder, filtered by photo (one call per photo would be slow and billed)
+  const all = await listKeys(`faces/${eventId}/`).catch(() => [] as string[]);
+  if (!photoIds) return all;
+  const prefixes = new Set(photoIds.map((id) => `faces/${eventId}/${id}_`));
+  return all.filter((k) => {
+    const cut = k.lastIndexOf("_");
+    return cut > 0 && prefixes.has(k.slice(0, cut + 1));
+  });
 }
 
 /**
@@ -50,7 +51,8 @@ export async function refreshFaceClusters(clusterIds: string[]): Promise<void> {
       await db.faceCluster.deleteMany({ where: { id } });
       continue;
     }
-    await db.faceCluster.update({
+    // updateMany: a clustering run may have replaced the cluster meanwhile (then nothing to do)
+    await db.faceCluster.updateMany({
       where: { id },
       data: {
         coverCropS3Key: faces[0].cropS3Key,

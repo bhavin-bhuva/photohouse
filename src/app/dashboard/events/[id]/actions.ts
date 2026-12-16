@@ -160,8 +160,10 @@ export async function deletePhotoAction(
   // these crops). Their rows cascade with the photo, so this is the last chance to find the keys.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const thumbKey = (photo as any).thumbS3Key as string | null;
+  // The original is already deleted: nothing here may throw before the row goes (a failed lookup only
+  // means fewer crops removed). If the row delete below fails, the user's retry finishes the job.
   const [crops, cropsByPath] = await Promise.all([
-    db.faceRecord.findMany({ where: { photoId }, select: { cropS3Key: true } }),
+    db.faceRecord.findMany({ where: { photoId }, select: { cropS3Key: true } }).catch(() => []),
     faceCropKeys(photo.event.id, [photoId]),
   ]);
   await deleteS3Objects([...new Set([
