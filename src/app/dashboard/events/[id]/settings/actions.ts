@@ -346,16 +346,25 @@ export async function deleteEventAction(
   if (!event) return { error: "Event not found." };
 
   // Collect all S3 keys before deletion
-  const photos = await db.photo.findMany({
-    where: { eventId },
-    select: { s3Key: true, thumbS3Key: true, size: true },
-  });
-
-  const s3Keys = photos.flatMap((p) => [
-    p.s3Key,
-    ...(p.thumbS3Key ? [p.thumbS3Key] : []),
-    previewKeyFor(p.s3Key),
+  const [photos, crops, clusters] = await Promise.all([
+    db.photo.findMany({
+      where: { eventId },
+      select: { s3Key: true, thumbS3Key: true, size: true, status: true },
+    }),
+    // Face data cascades with the event: its crop images must be collected now or never
+    db.faceRecord.findMany({ where: { eventId }, select: { cropS3Key: true } }),
+    db.faceCluster.findMany({ where: { eventId }, select: { coverCropS3Key: true } }),
   ]);
+
+  const s3Keys = [...new Set([
+    ...photos.flatMap((p) => [
+      p.s3Key,
+      ...(p.thumbS3Key ? [p.thumbS3Key] : []),
+      previewKeyFor(p.s3Key),
+    ]),
+    ...crops.map((c) => c.cropS3Key),
+    ...clusters.map((c) => c.coverCropS3Key).filter((k): k is string => !!k),
+  ])];
 
   // Best-effort S3 cleanup
   if (s3Keys.length > 0) {
@@ -371,7 +380,8 @@ export async function deleteEventAction(
     await deleteS3Objects([eventWithCover.coverPhotoKey]).catch(() => undefined);
   }
 
-  const totalSize = photos.reduce((s, p) => s + p.size, 0);
+  // Only finished photos were added to the storage counter (unfinished uploads never were)
+  const totalSize = photos.reduce((s, p) => s + (p.status === "READY" ? p.size : 0), 0);
 
   // Delete event (cascades: photos, shared links, face data, culling jobs, etc.)
   await db.$transaction([
