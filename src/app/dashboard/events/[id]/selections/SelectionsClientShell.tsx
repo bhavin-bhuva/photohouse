@@ -51,7 +51,7 @@ export function SelectionsClientShell({ selections, eventId }: Props) {
         <select
           value={filter}
           onChange={(e) => setFilter(e.target.value as Filter)}
-          className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-sm font-medium text-zinc-700 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 sm:w-auto sm:py-2"
+          className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-sm font-medium text-neutral-700 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 sm:w-auto sm:py-2"
         >
           {FILTER_OPTIONS.map((opt) => (
             <option key={opt.value} value={opt.value}>
@@ -64,7 +64,7 @@ export function SelectionsClientShell({ selections, eventId }: Props) {
         {/* Download All button */}
         <a
           href={`/api/download/selection/all?eventId=${eventId}`}
-          className="flex w-full items-center justify-center gap-2 rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:w-auto"
+          className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto"
         >
           <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10.75 2.75a.75.75 0 0 0-1.5 0v8.614L6.295 8.235a.75.75 0 1 0-1.09 1.03l4.25 4.5a.75.75 0 0 0 1.09 0l4.25-4.5a.75.75 0 0 0-1.09-1.03l-2.955 3.129V2.75Z" />
@@ -76,8 +76,8 @@ export function SelectionsClientShell({ selections, eventId }: Props) {
 
       {/* List */}
       {filtered.length === 0 ? (
-        <div className="rounded-xl border border-dashed border-zinc-300 bg-white py-12 text-center dark:border-zinc-700 dark:bg-zinc-800">
-          <p className="text-sm text-zinc-400 dark:text-zinc-500">No {filter.toLowerCase()} submissions</p>
+        <div className="rounded-xl border border-dashed border-neutral-300 bg-white py-12 text-center dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="text-sm text-neutral-400 dark:text-neutral-500">No {filter.toLowerCase()} submissions</p>
         </div>
       ) : (
         <div className="space-y-4">

@@ -8,9 +8,9 @@ import {
 } from "./actions";
 
 const PLAN_BADGE: Record<string, string> = {
-  FREE:   "bg-zinc-100 text-zinc-700",
-  PRO:    "bg-blue-100 text-blue-700",
-  STUDIO: "bg-violet-100 text-violet-700",
+  FREE:   "bg-neutral-100 text-neutral-700",
+  PRO:    "bg-brand-100 text-brand-700",
+  STUDIO: "bg-brand-100 text-brand-700",
 };
 
 export function ManualOverridePanel({
@@ -61,9 +61,9 @@ export function ManualOverridePanel({
 
   return (
     <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
-      <div className="border-b border-zinc-100 bg-zinc-50 px-5 py-4">
-        <h2 className="text-sm font-semibold text-zinc-900">Manual Plan Override</h2>
-        <p className="mt-0.5 text-xs text-zinc-400">
+      <div className="border-b border-neutral-100 bg-neutral-50 px-5 py-4">
+        <h2 className="text-sm font-semibold text-neutral-900">Manual plan override</h2>
+        <p className="mt-0.5 text-xs text-neutral-400">
           Change a photographer&apos;s plan directly, bypassing Stripe. Use for comps, refunds, or corrections.
           Every change is logged to the activity log with your note.
         </p>
@@ -73,7 +73,7 @@ export function ManualOverridePanel({
         {/* ── Search ── */}
         <div className="flex gap-2">
           <div className="relative flex-1">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-400">
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M10 9a3 3 0 1 0 0-6 3 3 0 0 0 0 6Zm-7 9a7 7 0 1 1 14 0H3Z" clipRule="evenodd" />
               </svg>
@@ -84,13 +84,13 @@ export function ManualOverridePanel({
               onChange={(e) => { setEmail(e.target.value); setFound(null); setSearchErr(""); setSuccess(false); }}
               onKeyDown={(e) => { if (e.key === "Enter") handleSearch(); }}
               placeholder="photographer@email.com"
-              className="w-full rounded-lg border border-border bg-surface-input py-2 pl-9 pr-3 text-sm text-zinc-900 placeholder-zinc-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
+              className="w-full rounded-lg border border-border bg-surface-input py-2 pl-9 pr-3 text-sm text-neutral-900 placeholder-neutral-400 focus:border-brand focus:outline-none focus:ring-1 focus:ring-brand"
             />
           </div>
           <button
             onClick={handleSearch}
             disabled={searching || !email.trim()}
-            className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+            className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
           >
             {searching ? "Searching…" : "Search"}
           </button>
@@ -102,15 +102,15 @@ export function ManualOverridePanel({
 
         {/* ── Found user ── */}
         {found && (
-          <div className="mt-4 space-y-4 rounded-xl border border-zinc-200 p-4">
+          <div className="mt-4 space-y-4 rounded-xl border border-neutral-200 p-4">
             {/* User card */}
             <div className="flex items-center gap-3">
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-600">
                 {(found.name ?? found.email)[0].toUpperCase()}
               </div>
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-zinc-900">{found.name ?? <span className="italic text-zinc-400">No name</span>}</p>
-                <p className="truncate text-xs text-zinc-400">{found.email}</p>
+                <p className="truncate text-sm font-medium text-neutral-900">{found.name ?? <span className="italic text-neutral-400">No name</span>}</p>
+                <p className="truncate text-xs text-neutral-400">{found.email}</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${PLAN_BADGE[found.planTier]}`}>
                 {found.planTier}
@@ -119,8 +119,8 @@ export function ManualOverridePanel({
 
             {/* Plan selector */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-2">
-                New Plan
+              <label className="block text-xs font-semibold text-neutral-400 mb-2">
+                New plan
               </label>
               <div className="grid grid-cols-3 gap-2">
                 {planOptions.map((p) => (
@@ -128,8 +128,8 @@ export function ManualOverridePanel({
                     key={p.value}
                     className={`flex cursor-pointer flex-col rounded-lg border px-3 py-2.5 transition-colors ${
                       newPlan === p.value
-                        ? "border-blue-500 bg-blue-50"
-                        : "border-zinc-200 hover:border-zinc-300"
+                        ? "border-brand-500 bg-brand-50"
+                        : "border-neutral-200 hover:border-neutral-300"
                     }`}
                   >
                     <div className="flex items-center gap-2">
@@ -139,11 +139,11 @@ export function ManualOverridePanel({
                         value={p.value}
                         checked={newPlan === p.value}
                         onChange={() => setNewPlan(p.value)}
-                        className="accent-blue-600"
+                        className="accent-brand-600"
                       />
-                      <span className="text-sm font-medium text-zinc-900">{p.label}</span>
+                      <span className="text-sm font-medium text-neutral-900">{p.label}</span>
                     </div>
-                    <span className="mt-0.5 pl-5 text-[11px] text-zinc-400">{p.desc}</span>
+                    <span className="mt-0.5 pl-5 text-[11px] text-neutral-400">{p.desc}</span>
                   </label>
                 ))}
               </div>
@@ -151,15 +151,15 @@ export function ManualOverridePanel({
 
             {/* Note */}
             <div>
-              <label className="block text-xs font-semibold uppercase tracking-wide text-zinc-400 mb-1.5">
-                Reason / Note <span className="normal-case font-normal text-zinc-300">(saved in activity log)</span>
+              <label className="block text-xs font-semibold text-neutral-400 mb-1.5">
+                Reason / Note <span className="normal-case font-normal text-neutral-300">(saved in activity log)</span>
               </label>
               <textarea
                 value={note}
                 onChange={(e) => setNote(e.target.value)}
                 rows={2}
                 placeholder="e.g. Comping account for beta tester, refund issued, etc."
-                className="block w-full resize-none rounded-lg border border-zinc-300 px-3 py-2 text-sm placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+                className="block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-sm placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500"
               />
             </div>
 
@@ -174,18 +174,18 @@ export function ManualOverridePanel({
             )}
 
             <div className="flex items-center justify-between">
-              <p className="text-xs text-zinc-400">
-                Current plan: <strong className="text-zinc-600">{found.planTier}</strong>
+              <p className="text-xs text-neutral-400">
+                Current plan: <strong className="text-neutral-600">{found.planTier}</strong>
                 {newPlan !== found.planTier && (
-                  <> → <strong className="text-blue-600">{newPlan}</strong></>
+                  <> → <strong className="text-brand-700">{newPlan}</strong></>
                 )}
               </p>
               <button
                 onClick={handleOverride}
                 disabled={overriding || newPlan === found.planTier}
-                className="rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 disabled:opacity-50"
+                className="rounded-lg px-4 py-2 text-sm font-medium transition-colors disabled:opacity-50 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
               >
-                {overriding ? "Applying…" : "Apply Override"}
+                {overriding ? "Applying…" : "Apply override"}
               </button>
             </div>
           </div>

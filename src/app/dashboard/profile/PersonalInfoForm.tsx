@@ -10,7 +10,7 @@ import { useT } from "@/lib/i18n";
 function Field({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
         {label}
       </label>
       {children}
@@ -19,7 +19,7 @@ function Field({ label, children }: { label: string; children: React.ReactNode }
 }
 
 const inputCls =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 sm:text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-600";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200 sm:text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:placeholder-neutral-500 dark:focus:border-neutral-400 dark:focus:ring-neutral-700";
 
 // ─── Change password section ──────────────────────────────────────────────────
 
@@ -85,7 +85,7 @@ function ChangePasswordSection() {
       </Field>
       <div className="flex justify-end">
         <button type="submit" disabled={pending}
-          className="w-full rounded-lg bg-zinc-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:w-auto sm:py-2">
+          className="w-full rounded-lg bg-neutral-900 px-4 py-2.5 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto sm:py-2">
           {pending ? m.submitting : m.submit}
         </button>
       </div>
@@ -102,16 +102,16 @@ function AvatarSection({ name }: { name: string }) {
 
   return (
     <div className="flex flex-col items-center gap-3 pb-4 sm:items-start">
-      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-zinc-200 text-2xl font-bold text-zinc-600 ring-4 ring-zinc-100 dark:bg-zinc-600 dark:text-zinc-200 dark:ring-zinc-700">
+      <div className="flex h-24 w-24 items-center justify-center rounded-full bg-neutral-200 text-2xl font-semibold text-neutral-600 ring-4 ring-neutral-100 dark:bg-neutral-700 dark:text-neutral-200 dark:ring-neutral-800">
         {initials}
       </div>
       <button
         type="button"
         disabled
-        className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-400 dark:border-zinc-600 dark:text-zinc-500"
+        className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-400 dark:border-neutral-700 dark:text-neutral-500"
         title="Photo upload coming soon"
       >
-        Change Photo
+        Change photo
       </button>
     </div>
   );
@@ -139,7 +139,7 @@ export function PersonalInfoForm({ name, email }: { name: string; email: string 
         <Field label={p.emailLabel}>
           <input type="email" value={email} readOnly
             className={`${inputCls} cursor-not-allowed opacity-60`} />
-          <p className="mt-1 text-xs text-zinc-400">{p.emailNote}</p>
+          <p className="mt-1 text-xs text-neutral-400">{p.emailNote}</p>
         </Field>
 
         {state && "error" in state && (
@@ -149,14 +149,14 @@ export function PersonalInfoForm({ name, email }: { name: string; email: string 
         )}
 
         {/* Save bar — sticky on mobile */}
-        <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-zinc-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
+        <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
           <div className="flex items-center justify-between gap-3 sm:justify-end">
             {state && "success" in state && (
               <span className="text-sm text-emerald-600 dark:text-emerald-400">{t.profile.saved}</span>
             )}
             <button type="submit" disabled={pending}
-              className="flex-1 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:flex-none sm:py-2">
+              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2">
               {pending ? t.profile.saving : p.saveButton}
             </button>
           </div>
@@ -164,11 +164,11 @@ export function PersonalInfoForm({ name, email }: { name: string; email: string 
       </form>
 
       {/* Divider */}
-      <div className="border-t border-zinc-100 dark:border-zinc-700" />
+      <div className="border-t border-neutral-100 dark:border-neutral-800" />
 
       {/* Change password */}
       <div>
-        <h3 className="mb-4 text-sm font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="mb-4 text-sm font-semibold text-neutral-900 dark:text-neutral-50">
           {p.passwordTitle}
         </h3>
         <ChangePasswordSection />

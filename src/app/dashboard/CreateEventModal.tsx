@@ -1,6 +1,7 @@
 "use client";
 
 import { useActionState, useEffect, useRef, useState } from "react";
+import { Plus } from "lucide-react";
 import { createPortal } from "react-dom";
 import Link from "next/link";
 import { createEventAction } from "./actions";
@@ -19,7 +20,7 @@ function Toast({ message, onDone }: { message: string; onDone: () => void }) {
   }, [onDone]);
 
   return (
-    <div className="fixed bottom-6 right-6 z-80 flex items-center gap-3 rounded-xl bg-zinc-900 px-5 py-3.5 text-sm font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 dark:bg-zinc-50 dark:text-zinc-900">
+    <div className="fixed bottom-6 right-6 z-80 flex items-center gap-3 rounded-xl bg-neutral-900 px-5 py-3.5 text-sm font-medium text-white shadow-lg animate-in fade-in slide-in-from-bottom-4 dark:bg-neutral-50 dark:text-neutral-900">
       <svg className="h-4 w-4 shrink-0 text-emerald-400 dark:text-emerald-600" viewBox="0 0 20 20" fill="currentColor">
         <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.857-9.809a.75.75 0 0 0-1.214-.882l-3.483 4.79-1.88-1.88a.75.75 0 1 0-1.06 1.061l2.5 2.5a.75.75 0 0 0 1.137-.089l4-5.5Z" clipRule="evenodd" />
       </svg>
@@ -87,13 +88,13 @@ export function CreateEventModal({
         <button
           onClick={handleTrigger}
           aria-label={t.dashboard.createEvent.trigger}
-          className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full bg-zinc-900 shadow-lg transition-transform active:scale-95 hover:scale-105 dark:bg-zinc-50"
+          className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full bg-neutral-900 shadow-lg transition-transform active:scale-95 dark:bg-neutral-50"
           style={{
             bottom: "calc(56px + env(safe-area-inset-bottom) + 16px)",
             right: "16px",
           }}
         >
-          <svg className="h-6 w-6 text-white dark:text-zinc-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
+          <svg className="h-6 w-6 text-white dark:text-neutral-900" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth={2.5}>
             <path strokeLinecap="round" strokeLinejoin="round" d="M12 4.5v15m7.5-7.5h-15" />
           </svg>
         </button>
@@ -123,8 +124,9 @@ export function CreateEventModal({
       <>
         <button
           onClick={handleTrigger}
-          className="rounded-xl bg-zinc-900 px-6 py-3 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="inline-flex h-10 items-center gap-2 rounded-lg bg-neutral-900 px-5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
+          <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
           {t.dashboard.createEvent.trigger}
         </button>
 
@@ -150,8 +152,9 @@ export function CreateEventModal({
     <>
       <button
         onClick={handleTrigger}
-        className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+        className="inline-flex h-9 items-center gap-2 rounded-lg bg-neutral-900 px-4 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
       >
+        <Plus size={16} strokeWidth={1.5} aria-hidden="true" />
         {t.dashboard.createEvent.trigger}
       </button>
 
@@ -179,23 +182,23 @@ function UpgradePrompt({ t, onClose }: { t: ReturnType<typeof useT>; onClose: ()
     <div className="fixed inset-0 z-60 overflow-y-auto" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="flex min-h-full items-center justify-center p-4">
-        <div className="relative z-50 w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl dark:bg-zinc-800">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+        <div className="relative z-50 w-full max-w-sm rounded-2xl bg-white p-8 shadow-2xl dark:bg-neutral-900 dark:ring-1 dark:ring-white/[0.08]">
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
             {t.dashboard.upgrade.eventLimitTitle}
           </h2>
-          <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
+          <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
             {t.dashboard.upgrade.eventLimitBody}
           </p>
           <div className="mt-6 flex gap-3">
             <Link
               href="/pricing"
-              className="flex-1 rounded-lg bg-zinc-900 py-2.5 text-center text-sm font-medium text-white hover:bg-zinc-700 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="flex-1 rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               {t.dashboard.upgrade.cta}
             </Link>
             <button
               onClick={onClose}
-              className="flex-1 rounded-lg border border-zinc-200 py-2.5 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-700"
+              className="flex-1 rounded-lg border border-neutral-200 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
             >
               {t.common.cancel}
             </button>
@@ -237,17 +240,17 @@ function EventModal({
 
       {/* Mobile: bottom sheet | Desktop: centered */}
       <div className="fixed inset-x-0 bottom-0 z-60 animate-in slide-in-from-bottom sm:inset-0 sm:flex sm:items-center sm:justify-center sm:p-4">
-        <div className="relative w-full rounded-t-2xl bg-white shadow-2xl dark:bg-zinc-800 sm:max-w-md sm:rounded-2xl">
+        <div className="relative w-full rounded-t-2xl bg-white shadow-2xl dark:bg-neutral-900 sm:max-w-md sm:rounded-2xl">
           {/* Header */}
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4 dark:border-zinc-700 sm:px-6">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4 dark:border-neutral-800 sm:px-6">
             {/* Drag handle — mobile only */}
-            <div className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-zinc-200 dark:bg-zinc-600 sm:hidden" />
-            <h2 id="modal-title" className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+            <div className="absolute left-1/2 top-2.5 h-1 w-10 -translate-x-1/2 rounded-full bg-neutral-200 dark:bg-neutral-700 sm:hidden" />
+            <h2 id="modal-title" className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
               {t.dashboard.createEvent.modalTitle}
             </h2>
             <button
               onClick={onClose}
-              className="rounded-lg p-1 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              className="rounded-lg p-1 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
               aria-label={t.common.close_aria}
             >
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -265,7 +268,7 @@ function EventModal({
             )}
 
             <div>
-              <label htmlFor="event-name" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              <label htmlFor="event-name" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 {t.dashboard.createEvent.nameLabel} <span className="text-red-500">*</span>
               </label>
               <input
@@ -276,12 +279,12 @@ function EventModal({
                 required
                 maxLength={120}
                 placeholder={t.dashboard.createEvent.namePlaceholder}
-                className="mt-1.5 block h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-50 dark:placeholder-zinc-500 sm:h-auto sm:py-2 sm:text-sm"
+                className="mt-1.5 block h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:placeholder-neutral-500 sm:h-auto sm:py-2 sm:text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="event-date" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+              <label htmlFor="event-date" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
                 {t.dashboard.createEvent.dateLabel} <span className="text-red-500">*</span>
               </label>
               <input
@@ -290,14 +293,14 @@ function EventModal({
                 type="date"
                 required
                 defaultValue={today()}
-                className="mt-1.5 block h-12 w-full rounded-lg border border-zinc-300 bg-white px-3 text-base text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-50 sm:h-auto sm:py-2 sm:text-sm"
+                className="mt-1.5 block h-12 w-full rounded-lg border border-neutral-300 bg-white px-3 text-base text-neutral-900 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 sm:h-auto sm:py-2 sm:text-sm"
               />
             </div>
 
             <div>
-              <label htmlFor="event-description" className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
-                {t.dashboard.createEvent.descriptionLabel}{" "}
-                <span className="font-normal text-zinc-400">({t.common.optional})</span>
+              <label htmlFor="event-description" className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
+                {t.dashboard.createEvent.descriptionLabel}{""}
+                <span className="font-normal text-neutral-400">({t.common.optional})</span>
               </label>
               <textarea
                 id="event-description"
@@ -305,7 +308,7 @@ function EventModal({
                 rows={3}
                 maxLength={500}
                 placeholder={t.dashboard.createEvent.descriptionPlaceholder}
-                className="mt-1.5 block w-full resize-none rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-50 dark:placeholder-zinc-500"
+                className="mt-1.5 block w-full resize-none rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:placeholder-neutral-500"
               />
             </div>
 
@@ -316,14 +319,14 @@ function EventModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="py-1 text-center text-sm font-medium text-zinc-500 dark:text-zinc-400"
+                  className="py-1 text-center text-sm font-medium text-neutral-500 dark:text-neutral-400"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={pending}
-                  className="flex h-12 w-full items-center justify-center rounded-lg bg-zinc-900 text-base font-medium text-white transition-colors disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900"
+                  className="flex h-12 w-full items-center justify-center rounded-lg bg-neutral-900 text-base font-medium text-white transition-colors disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900"
                 >
                   {pending ? t.dashboard.createEvent.submitting : t.dashboard.createEvent.submit}
                 </button>
@@ -333,14 +336,14 @@ function EventModal({
                 <button
                   type="button"
                   onClick={onClose}
-                  className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+                  className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
                 >
                   {t.common.cancel}
                 </button>
                 <button
                   type="submit"
                   disabled={pending}
-                  className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200"
+                  className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
                 >
                   {pending ? t.dashboard.createEvent.submitting : t.dashboard.createEvent.submit}
                 </button>

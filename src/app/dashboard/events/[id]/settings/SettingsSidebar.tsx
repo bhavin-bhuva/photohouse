@@ -37,7 +37,7 @@ interface Props {
   brandColor: string;
 }
 
-const DANGER_ITEM: NavItem = { id: "danger-zone", label: "Danger Zone", icon: "danger-zone" };
+const DANGER_ITEM: NavItem = { id: "danger-zone", label: "Danger zone", icon: "danger-zone" };
 
 export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: Props) {
   const router = useRouter();
@@ -106,7 +106,7 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
       <nav
         ref={mobileNavRef}
         aria-label="Settings sections"
-        className="sticky top-0 z-30 -mx-4 flex gap-2 overflow-x-auto border-b border-zinc-200 bg-zinc-50/95 px-4 py-3 backdrop-blur dark:border-zinc-700 dark:bg-zinc-900/95 md:hidden"
+        className="sticky top-0 z-30 -mx-4 flex gap-2 overflow-x-auto border-b border-neutral-200 bg-neutral-50/95 px-4 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-950/95 md:hidden"
       >
         {allItems.map((item) => {
           const active = activeId === item.id;
@@ -122,13 +122,13 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
                   ? ""
                   : isDanger
                     ? "border-transparent text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-950/40"
-                    : "border-zinc-200 text-zinc-600 hover:bg-zinc-100 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+                    : "border-neutral-200 text-neutral-600 hover:bg-neutral-100 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900"
               }`}
             >
               {(() => { const Icon = ICON_MAP[item.id]; return Icon ? <Icon size={ICON_MD} aria-hidden /> : null; })()}
               <span>{item.label}</span>
               {item.badge && (
-                <span className="rounded-full bg-black/10 px-1.5 py-px text-[10px] leading-none dark:bg-white/20">
+                <span className="rounded-full bg-black/10 px-1.5 py-px text-[11px] leading-none dark:bg-white/20">
                   {item.badge}
                 </span>
               )}
@@ -146,7 +146,7 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
             className="group flex items-center gap-2 text-left"
           >
             <svg
-              className="h-3.5 w-3.5 shrink-0 text-zinc-400 transition-transform duration-150 group-hover:-translate-x-0.5 dark:text-zinc-500"
+              className="h-3.5 w-3.5 shrink-0 text-neutral-400 transition-transform duration-150 group-hover:-translate-x-0.5 dark:text-neutral-500"
               viewBox="0 0 20 20"
               fill="currentColor"
             >
@@ -157,8 +157,8 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
               />
             </svg>
             <div className="min-w-0">
-              <p className="truncate text-sm font-medium text-zinc-800 dark:text-zinc-100">{eventName}</p>
-              <p className="text-xs text-zinc-400 dark:text-zinc-500">Event Settings</p>
+              <p className="truncate text-sm font-medium text-neutral-800 dark:text-neutral-100">{eventName}</p>
+              <p className="text-xs text-neutral-400 dark:text-neutral-500">Event settings</p>
             </div>
           </button>
 
@@ -169,8 +169,8 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
                 <button
                   key={item.id}
                   onClick={() => scrollTo(item.id)}
-                  className={`flex w-full items-center gap-2.5 rounded-r-lg py-2 pl-3 pr-2 text-left text-sm transition-colors hover:bg-zinc-100 dark:hover:bg-zinc-800/60 ${
-                    active ? "" : "text-zinc-400 dark:text-zinc-500"
+                  className={`flex w-full items-center gap-2.5 rounded-r-lg py-2 pl-3 pr-2 text-left text-sm transition-colors hover:bg-neutral-100 dark:hover:bg-neutral-900/60 ${
+                    active ? "" : "text-neutral-400 dark:text-neutral-500"
                   }`}
                   style={
                     active
@@ -187,12 +187,12 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
                       <Icon
                         size={ICON_MD}
                         aria-hidden
-                        className={active ? "text-[var(--content-primary)]" : "text-zinc-400 dark:text-zinc-500"}
+                        className={active ? "text-[var(--content-primary)]" : "text-neutral-400 dark:text-neutral-500"}
                       />
                     ) : null;
                   })()}
                   <span
-                    className={active ? "flex-1 truncate font-medium text-[var(--content-primary)]" : "flex-1 truncate text-zinc-600 dark:text-zinc-400"}
+                    className={active ? "flex-1 truncate font-medium text-[var(--content-primary)]" : "flex-1 truncate text-neutral-600 dark:text-neutral-400"}
                   >
                     {item.label}
                   </span>
@@ -204,8 +204,8 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
                           : item.badgeVariant === "success"
                             ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-950 dark:text-emerald-300"
                             : item.badgeVariant === "muted"
-                              ? "bg-zinc-100 text-zinc-500 dark:bg-zinc-800 dark:text-zinc-400"
-                              : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-300"
+                              ? "bg-neutral-100 text-neutral-500 dark:bg-neutral-900 dark:text-neutral-400"
+                              : "bg-neutral-100 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-300"
                       }`}
                     >
                       {item.badge}
@@ -215,7 +215,7 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
               );
             })}
 
-            <hr className="!my-2 border-zinc-200 dark:border-zinc-700" />
+            <hr className="!my-2 border-neutral-200 dark:border-neutral-800" />
 
             <button
               onClick={() => scrollTo("danger-zone")}
@@ -235,7 +235,7 @@ export function SettingsSidebar({ eventName, navItems, backHref, brandColor }: P
                 className={ICON_COLOR.destructive}
               />
               <span className="flex-1 truncate font-medium text-red-600 dark:text-red-400">
-                Danger Zone
+                Danger zone
               </span>
             </button>
           </nav>

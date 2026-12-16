@@ -38,29 +38,29 @@ function formatTs(iso: string): { date: string; time: string } {
 
 // Action badge
 const ACTION_STYLE: Record<string, string> = {
-  DELETED:          "bg-red-100     text-red-700",
-  SUSPENDED:        "bg-red-100     text-red-700",
+  DELETED:          "bg-red-100 text-red-700",
+  SUSPENDED:        "bg-red-100 text-red-700",
   UNSUSPENDED:      "bg-emerald-100 text-emerald-700",
   RESTORED:         "bg-emerald-100 text-emerald-700",
-  CHANGED:          "bg-amber-100   text-amber-700",
-  RESET:            "bg-sky-100     text-sky-700",
-  IMPERSONATED:     "bg-violet-100  text-violet-700",
-  EXITED:           "bg-zinc-100    text-zinc-600",
-  INCREASED:        "bg-blue-100    text-blue-700",
+  CHANGED:          "bg-amber-100 text-amber-700",
+  RESET:            "bg-brand-100 text-brand-700",
+  IMPERSONATED:     "bg-brand-100 text-brand-700",
+  EXITED:           "bg-neutral-100 text-neutral-600",
+  INCREASED:        "bg-brand-100 text-brand-700",
 };
 
 function actionBadgeCls(action: string): string {
   const prefix = action.split("_")[0];
-  return ACTION_STYLE[prefix] ?? "bg-zinc-100 text-zinc-600";
+  return ACTION_STYLE[prefix] ?? "bg-neutral-100 text-neutral-600";
 }
 
 function actionLabel(action: string): string {
-  return action.replace(/_/g, " ");
+  return action.replace(/_/g, "");
 }
 
 // Target type badge
 const TARGET_TYPE_CLS: Record<string, string> = {
-  USER:  "bg-blue-50  text-blue-600",
+  USER:  "bg-brand-50 text-brand-700",
   EVENT: "bg-amber-50 text-amber-600",
   PHOTO: "bg-emerald-50 text-emerald-600",
 };
@@ -86,13 +86,13 @@ function JsonViewer({ value }: { value: unknown }) {
   const html = json.replace(
     /("(\\u[a-zA-Z0-9]{4}|\\[^u]|[^\\"])*"(\s*:)?|\b(true|false|null)\b|-?\d+(?:\.\d*)?(?:[eE][+\-]?\d+)?)/g,
     (match) => {
-      let cls = "text-violet-400"; // number
+      let cls = "text-brand-400"; // number
       if (/^"/.test(match)) {
-        cls = /:$/.test(match) ? "text-sky-300" : "text-emerald-300"; // key vs string
+        cls = /:$/.test(match) ? "text-brand-300" : "text-emerald-300"; // key vs string
       } else if (/true|false/.test(match)) {
         cls = "text-amber-300";
       } else if (/null/.test(match)) {
-        cls = "text-zinc-500";
+        cls = "text-neutral-500";
       }
       return `<span class="${cls}">${match}</span>`;
     }
@@ -100,7 +100,7 @@ function JsonViewer({ value }: { value: unknown }) {
 
   return (
     <pre
-      className="overflow-x-auto rounded-lg bg-zinc-900 p-4 text-xs leading-relaxed text-zinc-100"
+      className="overflow-x-auto rounded-lg bg-neutral-900 p-4 text-xs leading-relaxed text-neutral-100"
       dangerouslySetInnerHTML={{ __html: html }}
     />
   );
@@ -287,7 +287,7 @@ export function ActivityClient({
             onChange={(e) => updateParams({ from: e.target.value || null, page: null })}
             className="rounded-lg border border-border bg-surface-input px-3 py-2 text-base focus:border-brand focus:outline-none sm:text-sm"
           />
-          <span className="text-xs text-zinc-400">to</span>
+          <span className="text-xs text-neutral-400">to</span>
           <input
             type="date"
             value={dateTo}
@@ -299,7 +299,7 @@ export function ActivityClient({
         {/* Metadata search */}
         <form onSubmit={handleSearchSubmit} className="flex items-center gap-1.5">
           <div className="relative">
-            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">
+            <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-400">
               <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clipRule="evenodd" />
               </svg>
@@ -309,7 +309,7 @@ export function ActivityClient({
               value={searchInput}
               onChange={(e) => setSearchInput(e.target.value)}
               placeholder="Search metadata…"
-              className="w-52 rounded-lg border border-border bg-surface-input py-2 pl-9 pr-3 text-base text-zinc-900 placeholder-zinc-400 focus:border-brand focus:outline-none sm:text-sm"
+              className="w-52 rounded-lg border border-border bg-surface-input py-2 pl-9 pr-3 text-base text-neutral-900 placeholder-neutral-400 focus:border-brand focus:outline-none sm:text-sm"
             />
           </div>
           <button
@@ -322,7 +322,7 @@ export function ActivityClient({
             <button
               type="button"
               onClick={() => { setSearchInput(""); updateParams({ search: null, page: null }); }}
-              className="text-xs text-zinc-400 hover:text-zinc-700"
+              className="text-xs text-neutral-400 hover:text-neutral-700"
             >
               Clear
             </button>
@@ -331,7 +331,7 @@ export function ActivityClient({
 
         {/* Result count + Export */}
         <div className="flex w-full flex-col gap-2 sm:ml-auto sm:w-auto sm:flex-row sm:items-center sm:gap-3">
-          <span className="text-xs text-zinc-400">
+          <span className="text-xs text-neutral-400">
             {total.toLocaleString()} result{total !== 1 ? "s" : ""}
           </span>
           <ExportCsvButton filters={currentFilters} />
@@ -341,7 +341,7 @@ export function ActivityClient({
       {/* ── Mobile card list ── */}
       <div className="space-y-2 sm:hidden">
         {rows.length === 0 ? (
-          <p className="rounded-xl border border-border bg-surface-card px-4 py-10 text-center text-sm text-zinc-400">
+          <p className="rounded-xl border border-border bg-surface-card px-4 py-10 text-center text-sm text-neutral-400">
             No activity found matching your filters.
           </p>
         ) : rows.map((row) => {
@@ -357,13 +357,13 @@ export function ActivityClient({
                 className="flex w-full items-center gap-3 px-4 py-3.5 text-left"
               >
                 <div className="min-w-0 flex-1">
-                  <p className="text-xs font-medium text-zinc-800">{ts.date} · {ts.time}</p>
+                  <p className="text-xs font-medium text-neutral-800">{ts.date} · {ts.time}</p>
                 </div>
-                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${actionBadgeCls(row.action)}`}>
+                <span className={`shrink-0 rounded-md px-2 py-0.5 text-xs font-semibold ${actionBadgeCls(row.action)}`}>
                   {actionLabel(row.action)}
                 </span>
                 <svg
-                  className={`h-4 w-4 shrink-0 text-zinc-300 transition-transform ${isExpanded ? "rotate-90" : ""}`}
+                  className={`h-4 w-4 shrink-0 text-neutral-300 transition-transform ${isExpanded ? "rotate-90" : ""}`}
                   viewBox="0 0 20 20" fill="currentColor"
                 >
                   <path fillRule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
@@ -372,33 +372,33 @@ export function ActivityClient({
 
               {/* Expanded: full details */}
               {isExpanded && (
-                <div className="border-t border-zinc-100 px-4 pb-4 pt-3 space-y-2 text-xs">
+                <div className="border-t border-neutral-100 px-4 pb-4 pt-3 space-y-2 text-xs">
                   <div className="flex gap-2">
-                    <span className="w-20 shrink-0 text-zinc-400">Admin</span>
-                    <span className="text-zinc-700">{row.adminName ?? row.adminEmail}</span>
+                    <span className="w-20 shrink-0 text-neutral-400">Admin</span>
+                    <span className="text-neutral-700">{row.adminName ?? row.adminEmail}</span>
                   </div>
                   <div className="flex gap-2">
-                    <span className="w-20 shrink-0 text-zinc-400">Target</span>
-                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TARGET_TYPE_CLS[row.targetType] ?? "bg-zinc-100 text-zinc-600"}`}>
+                    <span className="w-20 shrink-0 text-neutral-400">Target</span>
+                    <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TARGET_TYPE_CLS[row.targetType] ?? "bg-neutral-100 text-neutral-600"}`}>
                       {row.targetType}
                     </span>
                     {link ? (
-                      <Link href={link} className="font-mono text-blue-600 hover:underline" title={row.targetId}>
+                      <Link href={link} className="font-mono text-brand-700 hover:underline" title={row.targetId}>
                         {shortId(row.targetId)}
                       </Link>
                     ) : (
-                      <code className="rounded bg-zinc-100 px-1 text-zinc-600" title={row.targetId}>{shortId(row.targetId)}</code>
+                      <code className="rounded bg-neutral-100 px-1 text-neutral-600" title={row.targetId}>{shortId(row.targetId)}</code>
                     )}
                   </div>
                   {row.ipAddress && (
                     <div className="flex gap-2">
-                      <span className="w-20 shrink-0 text-zinc-400">IP</span>
-                      <code className="text-zinc-500">{row.ipAddress}</code>
+                      <span className="w-20 shrink-0 text-neutral-400">IP</span>
+                      <code className="text-neutral-500">{row.ipAddress}</code>
                     </div>
                   )}
                   {hasMetadata && (
-                    <div className="mt-2 overflow-hidden rounded-xl border border-zinc-200">
-                      <div className="bg-zinc-800 px-3 py-1.5 text-xs text-zinc-400">metadata</div>
+                    <div className="mt-2 overflow-hidden rounded-xl border border-neutral-200">
+                      <div className="bg-neutral-800 px-3 py-1.5 text-xs text-neutral-400">metadata</div>
                       <div style={{ maxHeight: 150, overflowY: "auto" }}>
                         <JsonViewer value={row.metadata} />
                       </div>
@@ -415,23 +415,23 @@ export function ActivityClient({
       <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm sm:block">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50">
+            <tr className="border-b border-neutral-100 bg-neutral-50">
               {/* Expand toggle col */}
               <th className="w-8 px-3 py-3" />
               {["Timestamp", "Admin", "Action", "Target Type", "Target ID", "IP Address", "Metadata"].map((h) => (
                 <th
                   key={h}
-                  className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500"
+                  className="whitespace-nowrap px-4 py-3 text-left text-xs font-semibold text-neutral-500"
                 >
                   {h}
                 </th>
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-50">
+          <tbody className="divide-y divide-neutral-50">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={8} className="px-4 py-12 text-center text-sm text-zinc-400">
+                <td colSpan={8} className="px-4 py-12 text-center text-sm text-neutral-400">
                   No activity found matching your filters.
                 </td>
               </tr>
@@ -443,7 +443,7 @@ export function ActivityClient({
 
               return (
                 <React.Fragment key={row.id}>
-                  <tr className={`transition-colors ${isExpanded ? "bg-zinc-50" : "hover:bg-zinc-50/60"}`}>
+                  <tr className={`transition-colors ${isExpanded ? "bg-neutral-50" : "hover:bg-neutral-50/60"}`}>
                     {/* Expand toggle */}
                     <td className="px-3 py-3">
                       {hasMetadata ? (
@@ -462,34 +462,34 @@ export function ActivityClient({
                     </td>
                     {/* Timestamp */}
                     <td className="whitespace-nowrap px-4 py-3">
-                      <p className="text-xs font-medium text-zinc-800">{ts.date}</p>
-                      <p className="text-xs text-zinc-400">{ts.time}</p>
+                      <p className="text-xs font-medium text-neutral-800">{ts.date}</p>
+                      <p className="text-xs text-neutral-400">{ts.time}</p>
                     </td>
                     {/* Admin */}
                     <td className="px-4 py-3">
-                      <p className="text-xs font-medium text-zinc-800">{row.adminName ?? "—"}</p>
-                      <p className="text-xs text-zinc-400">{row.adminEmail}</p>
+                      <p className="text-xs font-medium text-neutral-800">{row.adminName ?? "—"}</p>
+                      <p className="text-xs text-neutral-400">{row.adminEmail}</p>
                     </td>
                     {/* Action */}
                     <td className="px-4 py-3">
-                      <span className={`rounded-md px-2 py-0.5 text-xs font-semibold uppercase tracking-wide ${actionBadgeCls(row.action)}`}>
+                      <span className={`rounded-md px-2 py-0.5 text-xs font-semibold ${actionBadgeCls(row.action)}`}>
                         {actionLabel(row.action)}
                       </span>
                     </td>
                     {/* Target Type */}
                     <td className="px-4 py-3">
-                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TARGET_TYPE_CLS[row.targetType] ?? "bg-zinc-100 text-zinc-600"}`}>
+                      <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${TARGET_TYPE_CLS[row.targetType] ?? "bg-neutral-100 text-neutral-600"}`}>
                         {row.targetType}
                       </span>
                     </td>
                     {/* Target ID */}
                     <td className="px-4 py-3">
                       {link ? (
-                        <Link href={link} className="font-mono text-xs text-blue-600 hover:underline" title={row.targetId}>
+                        <Link href={link} className="font-mono text-xs text-brand-700 hover:underline" title={row.targetId}>
                           {shortId(row.targetId)}
                         </Link>
                       ) : (
-                        <code className="rounded bg-zinc-100 px-1.5 py-0.5 text-xs text-zinc-600" title={row.targetId}>
+                        <code className="rounded bg-neutral-100 px-1.5 py-0.5 text-xs text-neutral-600" title={row.targetId}>
                           {shortId(row.targetId)}
                         </code>
                       )}
@@ -497,9 +497,9 @@ export function ActivityClient({
                     {/* IP */}
                     <td className="px-4 py-3">
                       {row.ipAddress ? (
-                        <code className="text-xs text-zinc-500">{row.ipAddress}</code>
+                        <code className="text-xs text-neutral-500">{row.ipAddress}</code>
                       ) : (
-                        <span className="text-zinc-300">—</span>
+                        <span className="text-neutral-300">—</span>
                       )}
                     </td>
                     {/* Metadata preview */}
@@ -507,29 +507,29 @@ export function ActivityClient({
                       {hasMetadata ? (
                         <button
                           onClick={() => toggleExpand(row.id)}
-                          className="max-w-[200px] truncate rounded bg-zinc-100 px-2 py-0.5 text-left text-xs font-mono text-zinc-500 hover:bg-zinc-200"
+                          className="max-w-[200px] truncate rounded bg-neutral-100 px-2 py-0.5 text-left text-xs font-mono text-neutral-500 hover:bg-neutral-200"
                           title="Click to expand"
                         >
                           {JSON.stringify(row.metadata).slice(0, 60)}
                           {JSON.stringify(row.metadata).length > 60 ? "…" : ""}
                         </button>
                       ) : (
-                        <span className="text-zinc-300">—</span>
+                        <span className="text-neutral-300">—</span>
                       )}
                     </td>
                   </tr>
 
                   {/* Expanded metadata row */}
                   {isExpanded && hasMetadata && (
-                    <tr className="bg-zinc-50">
+                    <tr className="bg-neutral-50">
                       <td />
                       <td colSpan={7} className="px-4 pb-4 pt-1">
-                        <div className="overflow-hidden rounded-xl border border-zinc-200">
-                          <div className="flex items-center justify-between border-b border-zinc-200 bg-zinc-800 px-4 py-2">
-                            <span className="text-xs font-medium text-zinc-400">metadata · {row.action}</span>
+                        <div className="overflow-hidden rounded-xl border border-neutral-200">
+                          <div className="flex items-center justify-between border-b border-neutral-200 bg-neutral-800 px-4 py-2">
+                            <span className="text-xs font-medium text-neutral-400">metadata · {row.action}</span>
                             <button
                               onClick={() => { navigator.clipboard.writeText(JSON.stringify(row.metadata, null, 2)); }}
-                              className="flex items-center gap-1 text-xs text-zinc-500 hover:text-zinc-300"
+                              className="flex items-center gap-1 text-xs text-neutral-500 hover:text-neutral-300"
                               title="Copy to clipboard"
                             >
                               <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
@@ -554,14 +554,14 @@ export function ActivityClient({
       {/* ── Pagination ── */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-neutral-400">
             Page {currentPage} of {totalPages} · {total.toLocaleString()} total
           </p>
           <div className="flex items-center gap-1">
             <button
               onClick={() => updateParams({ page: currentPage > 2 ? String(currentPage - 1) : null })}
               disabled={currentPage <= 1}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
             >
               ← Prev
             </button>
@@ -577,8 +577,8 @@ export function ActivityClient({
                   onClick={() => updateParams({ page: p > 1 ? String(p) : null })}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                     p === currentPage
-                      ? "bg-blue-600 text-white"
-                      : "border border-zinc-300 text-zinc-600 hover:bg-zinc-50"
+                      ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                      : "border border-neutral-300 text-neutral-600 hover:bg-neutral-50"
                   }`}
                 >
                   {p}
@@ -588,7 +588,7 @@ export function ActivityClient({
             <button
               onClick={() => updateParams({ page: String(currentPage + 1) })}
               disabled={currentPage >= totalPages}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
             >
               Next →
             </button>

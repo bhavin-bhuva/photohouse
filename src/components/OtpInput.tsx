@@ -118,7 +118,7 @@ export function OtpInput({
               onPaste={i === 0 ? handlePaste : undefined}
               onFocus={() => setFocusedIndex(i)}
               onBlur={() => setFocusedIndex(null)}
-              className="h-16 w-16 rounded-xl text-center text-2xl font-bold transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
+              className="h-16 w-16 rounded-xl text-center text-2xl font-semibold transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-40"
               style={isError
                 ? { background: 'rgba(239, 68, 68, 0.08)', border: '2px solid #EF4444', color: '#dc2626' }
                 : { background: 'var(--theme-surface)', border: `2px solid ${focusedIndex === i ? 'var(--theme-accent)' : 'var(--theme-border)'}`, color: 'var(--theme-text)' }

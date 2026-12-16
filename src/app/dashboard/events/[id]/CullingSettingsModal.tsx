@@ -28,10 +28,10 @@ export type CullingSettingsModalProps = {
 function PlanBadge({ tier }: { tier: "PRO" | "STUDIO" }) {
   return (
     <span
-      className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[9px] font-bold uppercase tracking-wide ${
+      className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
         tier === "STUDIO"
-          ? "bg-violet-100 text-violet-700 dark:bg-violet-900/40 dark:text-violet-300"
-          : "bg-blue-100 text-blue-700 dark:bg-blue-900/40 dark:text-blue-300"
+          ? "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
+          : "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
       }`}
     >
       {tier}
@@ -56,11 +56,11 @@ function Toggle({
       disabled={disabled}
       onClick={() => !disabled && onChange(!checked)}
       className={`relative inline-flex h-5 w-9 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${
-        checked ? "bg-zinc-900 dark:bg-zinc-100" : "bg-zinc-200 dark:bg-zinc-700"
+        checked ? "bg-neutral-900 dark:bg-neutral-100" : "bg-neutral-200 dark:bg-neutral-800"
       }`}
     >
       <span
-        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform dark:bg-zinc-900 ${
+        className={`inline-block h-3.5 w-3.5 transform rounded-full bg-white shadow transition-transform dark:bg-neutral-950 ${
           checked ? "translate-x-4" : "translate-x-0.5"
         }`}
       />
@@ -103,15 +103,15 @@ export function CullingSettingsModal({
       onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}
     >
       <div className="absolute inset-0 bg-black/50" onClick={onClose} />
-      <div className="relative z-10 w-full max-w-md rounded-t-2xl bg-white p-6 shadow-2xl dark:bg-zinc-900 sm:rounded-2xl">
+      <div className="relative z-10 w-full max-w-md rounded-t-2xl bg-white p-6 shadow-2xl dark:bg-neutral-950 sm:rounded-2xl">
         {/* Header */}
         <div className="mb-5 flex items-center justify-between">
-          <h2 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-            AI Culling Settings
+          <h2 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+            AI culling settings
           </h2>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200 focus:outline-none"
+            className="rounded-lg p-1.5 text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-200 focus:outline-none"
           >
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -141,11 +141,11 @@ export function CullingSettingsModal({
           {/* Enable culling */}
           <div className="flex items-center justify-between gap-4">
             <div>
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
-                Enable AI Culling
+              <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
+                Enable AI culling
                 {!isPro && <PlanBadge tier="PRO" />}
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Show the Culling tab and enable analysis for this event
               </p>
             </div>
@@ -159,10 +159,10 @@ export function CullingSettingsModal({
           {/* Auto-cull on upload */}
           <div className={`flex items-center justify-between gap-4 ${!settings.cullingEnabled ? "opacity-40" : ""}`}>
             <div>
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                 Auto-cull on upload
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Analyze each photo immediately after upload
               </p>
             </div>
@@ -175,7 +175,7 @@ export function CullingSettingsModal({
 
           {/* Sensitivity */}
           <div className={!settings.cullingEnabled ? "opacity-40" : ""}>
-            <p className="mb-2 text-sm font-medium text-zinc-900 dark:text-zinc-100">
+            <p className="mb-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               Sensitivity
               {!isStudio && <PlanBadge tier="STUDIO" />}
             </p>
@@ -190,8 +190,8 @@ export function CullingSettingsModal({
                     onClick={() => isStudio && settings.cullingEnabled && handleToggle("cullingSensitivity", level)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${
                       active
-                        ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                        : "border-zinc-200 text-zinc-700 hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-800"
+                        ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
+                        : "border-neutral-200 text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-900"
                     }`}
                   >
                     <span className="w-14 shrink-0 text-xs font-semibold">{label}</span>
@@ -205,11 +205,11 @@ export function CullingSettingsModal({
           {/* Reject burst duplicates */}
           <div className={`flex items-center justify-between gap-4 ${!settings.cullingEnabled ? "opacity-40" : ""}`}>
             <div>
-              <p className="text-sm font-medium text-zinc-900 dark:text-zinc-100">
+              <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                 Auto-reject burst duplicates
                 {!isStudio && <PlanBadge tier="STUDIO" />}
               </p>
-              <p className="text-xs text-zinc-500 dark:text-zinc-400">
+              <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Automatically reject all but the best shot in each burst group
               </p>
             </div>
@@ -221,7 +221,7 @@ export function CullingSettingsModal({
           </div>
         </div>
 
-        <p className="mt-6 text-center text-[11px] text-zinc-400">
+        <p className="mt-6 text-center text-[11px] text-neutral-400">
           Changes save automatically
         </p>
       </div>

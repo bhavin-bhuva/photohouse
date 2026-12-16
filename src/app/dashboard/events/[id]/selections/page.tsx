@@ -80,16 +80,16 @@ export default async function SelectionsPage({
   const pendingCount = selections.filter((s) => s.status === "PENDING").length;
 
   return (
-    <div className="min-h-screen bg-zinc-50 dark:bg-zinc-900">
+    <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
       {/* Top bar */}
-      <header className="sticky top-0 z-40 border-b border-zinc-200 bg-white/90 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/90">
+      <header className="sticky top-0 z-40 border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/90">
         <div className="mx-auto max-w-4xl px-4 py-4 sm:px-6">
 
           {/* Back + title row */}
           <div className="flex items-center gap-3">
             <Link
               href={`/dashboard/events/${id}`}
-              className="shrink-0 rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+              className="shrink-0 rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
               aria-label={t.selections.backAriaLabel}
             >
               <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
@@ -98,12 +98,12 @@ export default async function SelectionsPage({
             </Link>
             <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
-                <h1 className="text-lg font-semibold text-zinc-900 dark:text-zinc-50">
+                <h1 className="text-lg font-semibold text-neutral-900 dark:text-neutral-50">
                   {t.selections.title}
                 </h1>
                 {/* Submissions count badge */}
                 {selections.length > 0 && (
-                  <span className="inline-flex items-center rounded-full bg-zinc-100 px-2 py-0.5 text-xs font-medium text-zinc-600 dark:bg-zinc-700 dark:text-zinc-300">
+                  <span className="inline-flex items-center rounded-full bg-neutral-100 px-2 py-0.5 text-xs font-medium text-neutral-600 dark:bg-neutral-800 dark:text-neutral-300">
                     {t.selections.submissionsCount(selections.length)}
                   </span>
                 )}
@@ -113,7 +113,7 @@ export default async function SelectionsPage({
                   </span>
                 )}
               </div>
-              <p className="text-sm text-zinc-500 dark:text-zinc-400">{event.name}</p>
+              <p className="text-sm text-neutral-500 dark:text-neutral-400">{event.name}</p>
             </div>
           </div>
         </div>
@@ -121,14 +121,14 @@ export default async function SelectionsPage({
 
       <main className="mx-auto max-w-4xl px-4 py-6 sm:px-6 sm:py-8">
         {selections.length === 0 ? (
-          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-zinc-300 bg-white py-20 dark:border-zinc-700 dark:bg-zinc-800">
-            <svg className="mb-4 h-12 w-12 text-zinc-300 dark:text-zinc-600" viewBox="0 0 24 24" fill="currentColor">
+          <div className="flex flex-col items-center justify-center rounded-2xl border border-dashed border-neutral-300 bg-white py-20 dark:border-neutral-800 dark:bg-neutral-900">
+            <svg className="mb-4 h-12 w-12 text-neutral-300 dark:text-neutral-600" viewBox="0 0 24 24" fill="currentColor">
               <path fillRule="evenodd" d="M2.25 12c0-5.385 4.365-9.75 9.75-9.75s9.75 4.365 9.75 9.75-4.365 9.75-9.75 9.75S2.25 17.385 2.25 12Zm13.36-1.814a.75.75 0 1 0-1.22-.872l-3.236 4.53L9.53 12.22a.75.75 0 0 0-1.06 1.06l2.25 2.25a.75.75 0 0 0 1.14-.094l3.75-5.25Z" clipRule="evenodd" />
             </svg>
-            <p className="text-base font-medium text-zinc-500 dark:text-zinc-400">
+            <p className="text-base font-medium text-neutral-500 dark:text-neutral-400">
               {t.selections.emptyTitle}
             </p>
-            <p className="mt-1 text-sm text-zinc-400 dark:text-zinc-500">
+            <p className="mt-1 text-sm text-neutral-400 dark:text-neutral-500">
               {t.selections.emptySubtitle}
             </p>
           </div>

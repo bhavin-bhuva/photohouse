@@ -94,7 +94,7 @@ export function LightboxInfoPanel({
   ].filter(Boolean) : [];
 
   return (
-    <div className="bg-zinc-950/95 px-4 py-4 backdrop-blur-md">
+    <div className="bg-neutral-950/95 px-4 py-4 backdrop-blur-md">
 
       {/* ── File info ── */}
       <div className="space-y-1.5">
@@ -138,21 +138,21 @@ export function LightboxInfoPanel({
       {hasExif && (
         <>
           <div className="my-3 border-t border-white/10" />
-          <p className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-white/40">
+          <p className="mb-1.5 text-[11px] font-semibold text-white/40">
             Camera
           </p>
           {hasCamera && (
             <div className="flex items-center gap-2">
               <IconCamera size={ICON_SM} className={`${ICON_COLOR.muted} shrink-0`} aria-hidden="true" />
               <p className="text-[13px] text-white/80">
-                {[exifData!.cameraMake, exifData!.cameraModel].filter(Boolean).join(" ")}
+                {[exifData!.cameraMake, exifData!.cameraModel].filter(Boolean).join("")}
               </p>
             </div>
           )}
           {hasTechRow && (
             <div className="mt-1 flex items-center gap-2">
               <IconLens size={ICON_SM} className={`${ICON_COLOR.muted} shrink-0`} aria-hidden="true" />
-              <p className="text-[13px] text-white/70">{techParts.join("  ")}</p>
+              <p className="text-[13px] text-white/70">{techParts.join("")}</p>
             </div>
           )}
         </>

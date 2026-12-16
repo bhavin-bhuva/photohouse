@@ -13,7 +13,7 @@ type WatermarkPosition = "BOTTOM_RIGHT" | "BOTTOM_LEFT" | "BOTTOM_CENTER";
 // ─── Shared input class ───────────────────────────────────────────────────────
 
 const inputCls =
-  "w-full rounded-lg border border-zinc-300 bg-white px-3 py-2.5 text-base text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 sm:text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-50 dark:placeholder-zinc-500 dark:focus:border-zinc-400 dark:focus:ring-zinc-600";
+  "w-full rounded-lg border border-neutral-300 bg-white px-3 py-2.5 text-base text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200 sm:text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-50 dark:placeholder-neutral-500 dark:focus:border-neutral-400 dark:focus:ring-neutral-700";
 
 function Field({
   label,
@@ -26,11 +26,11 @@ function Field({
 }) {
   return (
     <div>
-      <label className="mb-1.5 block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+      <label className="mb-1.5 block text-sm font-medium text-neutral-700 dark:text-neutral-300">
         {label}
       </label>
       {children}
-      {hint && <p className="mt-1 text-xs text-zinc-400">{hint}</p>}
+      {hint && <p className="mt-1 text-xs text-neutral-400">{hint}</p>}
     </div>
   );
 }
@@ -38,13 +38,13 @@ function Field({
 // ─── Brand color swatches ─────────────────────────────────────────────────────
 
 const PRESET_COLORS = [
-  "#18181b", // zinc-900
+  "#18181b", // neutral-900
   "#ef4444", // red-500
   "#f97316", // orange-500
   "#eab308", // yellow-500
   "#22c55e", // green-500
-  "#3b82f6", // blue-500
-  "#8b5cf6", // violet-500
+  "#3b82f6", // brand-500
+  "#8b5cf6", // brand-500
   "#ec4899", // pink-500
 ];
 
@@ -62,10 +62,10 @@ function BrandColorPicker({ color, onChange }: { color: string; onChange: (c: st
             key={c}
             type="button"
             onClick={() => onChange(c)}
-            className={`h-10 w-10 rounded-lg transition-all ${
+            className={`h-10 w-10 rounded-lg transition ${
               color === c
-                ? "ring-2 ring-zinc-900 ring-offset-2 dark:ring-zinc-100 dark:ring-offset-zinc-800"
-                : "ring-1 ring-zinc-200 hover:ring-zinc-400 dark:ring-zinc-600"
+                ? "ring-2 ring-neutral-900 ring-offset-2 dark:ring-neutral-100 dark:ring-offset-neutral-800"
+                : "ring-1 ring-neutral-200 hover:ring-neutral-400 dark:ring-neutral-700"
             }`}
             style={{ backgroundColor: c }}
             aria-label={`Color ${c}`}
@@ -76,7 +76,7 @@ function BrandColorPicker({ color, onChange }: { color: string; onChange: (c: st
       {/* Custom hex + color picker */}
       <div className="flex items-center gap-3">
         <div
-          className="relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-zinc-200 dark:ring-zinc-600"
+          className="relative h-10 w-10 shrink-0 cursor-pointer overflow-hidden rounded-lg ring-1 ring-neutral-200 dark:ring-neutral-700"
           onClick={() => inputRef.current?.click()}
         >
           <input
@@ -96,7 +96,7 @@ function BrandColorPicker({ color, onChange }: { color: string; onChange: (c: st
             if (/^#[0-9a-fA-F]{6}$/.test(v)) onChange(v);
           }}
           placeholder="#18181b"
-          className="flex-1 rounded-lg border border-zinc-200 bg-white px-3 py-2.5 font-mono text-base text-zinc-700 sm:text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300"
+          className="flex-1 rounded-lg border border-neutral-200 bg-white px-3 py-2.5 font-mono text-base text-neutral-700 sm:text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300"
         />
       </div>
     </Field>
@@ -155,12 +155,12 @@ function LogoUpload({ currentLogoUrl }: { currentLogoUrl: string | null }) {
   return (
     <div className="flex flex-col items-center gap-3 sm:flex-row sm:items-center sm:gap-5">
       {/* Preview */}
-      <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-zinc-100 ring-1 ring-zinc-200 dark:bg-zinc-700 dark:ring-zinc-600 sm:h-20 sm:w-20">
+      <div className="relative flex h-24 w-24 shrink-0 items-center justify-center overflow-hidden rounded-2xl bg-neutral-100 ring-1 ring-neutral-200 dark:bg-neutral-800 dark:ring-neutral-700 sm:h-20 sm:w-20">
         {displayUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
           <img src={displayUrl} alt="Studio logo" className="h-full w-full object-cover" style={{ maxWidth: 200 }} />
         ) : (
-          <svg className="h-8 w-8 text-zinc-300 dark:text-zinc-500" viewBox="0 0 24 24" fill="currentColor">
+          <svg className="h-8 w-8 text-neutral-300 dark:text-neutral-500" viewBox="0 0 24 24" fill="currentColor">
             <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
             <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
           </svg>
@@ -181,11 +181,11 @@ function LogoUpload({ currentLogoUrl }: { currentLogoUrl: string | null }) {
           type="button"
           onClick={() => inputRef.current?.click()}
           disabled={uploading}
-          className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-60 dark:border-zinc-600 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-60 dark:border-neutral-700 dark:text-neutral-300 dark:hover:bg-neutral-800"
         >
           {uploading ? s.logoUploading : displayUrl ? s.logoChange : s.logoUpload}
         </button>
-        <p className="text-xs text-zinc-400">{s.logoHint}</p>
+        <p className="text-xs text-neutral-400">{s.logoHint}</p>
         {error && <p className="text-xs text-red-500">{error}</p>}
       </div>
 
@@ -225,8 +225,8 @@ function WatermarkPreview({
 
   return (
     <div>
-      <p className="mb-2 text-sm font-medium text-zinc-700 dark:text-zinc-300">{wm.previewLabel}</p>
-      <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-zinc-400 to-zinc-600" style={{ aspectRatio: "16/9" }}>
+      <p className="mb-2 text-sm font-medium text-neutral-700 dark:text-neutral-300">{wm.previewLabel}</p>
+      <div className="relative w-full overflow-hidden rounded-xl bg-gradient-to-br from-neutral-400 to-neutral-600" style={{ aspectRatio: "16/9" }}>
         <div className="absolute inset-0 flex items-center justify-center opacity-10">
           <svg className="h-16 w-16 text-white" fill="currentColor" viewBox="0 0 24 24">
             <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
@@ -247,7 +247,7 @@ function WatermarkPreview({
                 className="h-10 w-10 rounded object-contain drop-shadow-lg"
               />
             ) : (
-              <p className="text-sm font-bold text-white drop-shadow-lg">
+              <p className="text-sm font-semibold text-white drop-shadow-lg">
                 {studioName || "Studio Name"}
               </p>
             )}
@@ -293,16 +293,16 @@ function PositionButton({
       disabled={disabled}
       className={`flex flex-1 flex-col items-center gap-2 rounded-xl border-2 p-3 transition-colors disabled:cursor-not-allowed disabled:opacity-40 ${
         active
-          ? "border-zinc-900 bg-zinc-50 dark:border-zinc-300 dark:bg-zinc-700/60"
-          : "border-zinc-200 bg-white hover:border-zinc-300 dark:border-zinc-600 dark:bg-zinc-700/20 dark:hover:border-zinc-500"
+          ? "border-neutral-900 bg-neutral-50 dark:border-neutral-300 dark:bg-neutral-800/60"
+          : "border-neutral-200 bg-white hover:border-neutral-300 dark:border-neutral-700 dark:bg-neutral-800/20 dark:hover:border-neutral-500"
       }`}
     >
       {/* Mini preview */}
-      <div className={`flex h-10 w-full rounded-lg bg-zinc-200 dark:bg-zinc-600 ${dotPos} p-1.5`}>
-        <div className={`h-2.5 w-2.5 rounded-full ${active ? "bg-zinc-900 dark:bg-zinc-100" : "bg-zinc-400 dark:bg-zinc-400"}`} />
+      <div className={`flex h-10 w-full rounded-lg bg-neutral-200 dark:bg-neutral-700 ${dotPos} p-1.5`}>
+        <div className={`h-2.5 w-2.5 rounded-full ${active ? "bg-neutral-900 dark:bg-neutral-100" : "bg-neutral-400 dark:bg-neutral-400"}`} />
       </div>
       <span className={`text-xs font-medium leading-tight text-center ${
-        active ? "text-zinc-900 dark:text-zinc-100" : "text-zinc-500 dark:text-zinc-400"
+        active ? "text-neutral-900 dark:text-neutral-100" : "text-neutral-500 dark:text-neutral-400"
       }`}>
         {label}
       </span>
@@ -349,19 +349,19 @@ export function WatermarkSettings({
             role="switch"
             aria-checked={enabled}
             onClick={() => setEnabled((v) => !v)}
-            className={`relative mt-0.5 h-5 w-9 shrink-0 overflow-hidden rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-zinc-400 ${
-              enabled ? "bg-zinc-900 dark:bg-zinc-50" : "bg-zinc-300 dark:bg-zinc-600"
+            className={`relative mt-0.5 h-5 w-9 shrink-0 overflow-hidden rounded-full transition-colors focus:outline-none focus-visible:ring-2 focus-visible:ring-neutral-400 ${
+              enabled ? "bg-neutral-900 dark:bg-neutral-50" : "bg-neutral-300 dark:bg-neutral-700"
             }`}
           >
             <span
-              className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform dark:bg-zinc-900 ${
+              className={`absolute left-0 top-0.5 h-4 w-4 rounded-full bg-white shadow transition-transform dark:bg-neutral-950 ${
                 enabled ? "translate-x-[18px]" : "translate-x-0.5"
               }`}
             />
           </button>
           <div>
-            <p className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{wm.enabledLabel}</p>
-            <p className="mt-0.5 text-xs text-zinc-400">{wm.enabledHint}</p>
+            <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{wm.enabledLabel}</p>
+            <p className="mt-0.5 text-xs text-neutral-400">{wm.enabledHint}</p>
           </div>
         </div>
 
@@ -391,10 +391,10 @@ export function WatermarkSettings({
             value={opacity}
             disabled={!enabled}
             onChange={(e) => setOpacity(Number(e.target.value))}
-            className="w-full cursor-pointer accent-zinc-900 disabled:opacity-40 dark:accent-zinc-50"
+            className="w-full cursor-pointer accent-neutral-900 disabled:opacity-40 dark:accent-neutral-50"
             style={{ height: 24 }}
           />
-          <div className="mt-1 flex justify-between text-xs text-zinc-400">
+          <div className="mt-1 flex justify-between text-xs text-neutral-400">
             <span>10%</span>
             <span>80%</span>
           </div>
@@ -408,7 +408,7 @@ export function WatermarkSettings({
 
         {/* Sticky save bar on mobile */}
         <div
-          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-zinc-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
+          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div className="flex items-center justify-between gap-3 sm:justify-end">
@@ -418,7 +418,7 @@ export function WatermarkSettings({
             <button
               type="submit"
               disabled={pending}
-              className="flex-1 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:flex-none sm:py-2"
+              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2"
             >
               {pending ? t.profile.saving : wm.saveButton}
             </button>
@@ -457,7 +457,7 @@ export function StudioBrandingForm({ profile }: { profile: StudioProfileData }) 
         <LogoUpload currentLogoUrl={profile.logoUrl} />
       </Field>
 
-      <div className="border-t border-zinc-100 dark:border-zinc-700" />
+      <div className="border-t border-neutral-100 dark:border-neutral-800" />
 
       <form id="studio-branding-form" action={formAction} className="space-y-5">
         <input type="hidden" name="brandColor" value={color} />
@@ -504,7 +504,7 @@ export function StudioBrandingForm({ profile }: { profile: StudioProfileData }) 
 
         {/* Sticky save bar on mobile */}
         <div
-          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-zinc-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-zinc-700 dark:bg-zinc-800/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
+          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
           style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
         >
           <div className="flex items-center justify-between gap-3 sm:justify-end">
@@ -512,7 +512,7 @@ export function StudioBrandingForm({ profile }: { profile: StudioProfileData }) 
               <span className="text-sm text-emerald-600 dark:text-emerald-400">{t.profile.saved}</span>
             )}
             <button type="submit" disabled={pending}
-              className="flex-1 rounded-lg bg-zinc-900 px-4 py-3 text-sm font-medium text-white hover:bg-zinc-700 disabled:opacity-60 dark:bg-zinc-50 dark:text-zinc-900 dark:hover:bg-zinc-200 sm:flex-none sm:py-2">
+              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2">
               {pending ? t.profile.saving : s.saveButton}
             </button>
           </div>

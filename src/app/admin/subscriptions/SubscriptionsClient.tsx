@@ -26,28 +26,28 @@ function formatDate(iso: string | null) {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-zinc-100  text-zinc-600" },
-  PRO:    { label: "Pro",    cls: "bg-blue-100  text-blue-700" },
-  STUDIO: { label: "Studio", cls: "bg-violet-100 text-violet-700" },
+  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
+  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
+  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
 };
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
   active:     { label: "Active",     cls: "bg-emerald-100 text-emerald-700" },
-  trialing:   { label: "Trial",      cls: "bg-sky-100     text-sky-700" },
-  past_due:   { label: "Past Due",   cls: "bg-amber-100   text-amber-700" },
-  canceled:   { label: "Canceled",   cls: "bg-red-100     text-red-700" },
-  incomplete: { label: "Incomplete", cls: "bg-zinc-100    text-zinc-500" },
+  trialing:   { label: "Trial",      cls: "bg-brand-100 text-brand-700" },
+  past_due:   { label: "Past due",   cls: "bg-amber-100 text-amber-700" },
+  canceled:   { label: "Canceled",   cls: "bg-red-100 text-red-700" },
+  incomplete: { label: "Incomplete", cls: "bg-neutral-100 text-neutral-500" },
 };
 
 function statusBadge(status: string) {
-  const s = STATUS_BADGE[status] ?? { label: status, cls: "bg-zinc-100 text-zinc-500" };
+  const s = STATUS_BADGE[status] ?? { label: status, cls: "bg-neutral-100 text-neutral-500" };
   return <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${s.cls}`}>{s.label}</span>;
 }
 
 
 function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
   return (
-    <svg className={`ml-1 inline h-3 w-3 ${active ? "text-blue-600" : "text-zinc-300"}`} viewBox="0 0 12 12" fill="currentColor">
+    <svg className={`ml-1 inline h-3 w-3 ${active ? "text-brand-700" : "text-neutral-300"}`} viewBox="0 0 12 12" fill="currentColor">
       {active && dir === "asc"
         ? <path d="M6 2 L10 8 L2 8 Z" />
         : active && dir === "desc"
@@ -117,8 +117,8 @@ export function SubscriptionsClient({
     { key: "plan",            label: "Plan",            sortable: true  },
     { key: "amount",          label: "Amount",          sortable: false },
     { key: "billing",         label: "Billing",         sortable: false },
-    { key: "createdAt",       label: "Start Date",      sortable: true  },
-    { key: "currentPeriodEnd",label: "Next Billing",    sortable: true  },
+    { key: "createdAt",       label: "Start date",      sortable: true  },
+    { key: "currentPeriodEnd",label: "Next billing",    sortable: true  },
     { key: "status",          label: "Status",          sortable: true  },
     { key: "stripe",          label: "Stripe",          sortable: false },
   ];
@@ -148,29 +148,29 @@ export function SubscriptionsClient({
           <option value="">All statuses</option>
           <option value="active">Active</option>
           <option value="trialing">Trialing</option>
-          <option value="past_due">Past Due</option>
+          <option value="past_due">Past due</option>
           <option value="canceled">Canceled</option>
           <option value="incomplete">Incomplete</option>
         </select>
 
         <div className="flex items-center gap-1.5">
           <input type="date" value={dateFrom} onChange={(e) => updateParams({ from: e.target.value || null, page: null })} className="rounded-lg border border-border bg-surface-input px-3 py-2 text-base focus:border-brand focus:outline-none sm:text-sm" />
-          <span className="text-xs text-zinc-400">to</span>
+          <span className="text-xs text-neutral-400">to</span>
           <input type="date" value={dateTo} onChange={(e) => updateParams({ to: e.target.value || null, page: null })} className="rounded-lg border border-border bg-surface-input px-3 py-2 text-base focus:border-brand focus:outline-none sm:text-sm" />
         </div>
 
-        <span className="ml-auto text-xs text-zinc-400">{total.toLocaleString()} result{total !== 1 ? "s" : ""}</span>
+        <span className="ml-auto text-xs text-neutral-400">{total.toLocaleString()} result{total !== 1 ? "s" : ""}</span>
       </div>
 
       {/* ── Table ── */}
       <div className="overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50">
+            <tr className="border-b border-neutral-100 bg-neutral-50">
               {cols.map((col) => (
                 <th
                   key={col.key}
-                  className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 ${col.sortable ? "cursor-pointer select-none hover:text-zinc-800" : ""}`}
+                  className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold text-neutral-500 ${col.sortable ? "cursor-pointer select-none hover:text-neutral-800" : ""}`}
                   onClick={col.sortable ? () => handleSort(col.key) : undefined}
                 >
                   {col.label}
@@ -179,10 +179,10 @@ export function SubscriptionsClient({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-50">
+          <tbody className="divide-y divide-neutral-50">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={cols.length} className="px-4 py-12 text-center text-sm text-zinc-400">
+                <td colSpan={cols.length} className="px-4 py-12 text-center text-sm text-neutral-400">
                   No subscriptions match your filters.
                 </td>
               </tr>
@@ -192,41 +192,41 @@ export function SubscriptionsClient({
                 <tr
                   key={row.id}
                   onClick={() => router.push(`/admin/photographers/${row.userId}`)}
-                  className="cursor-pointer transition-colors hover:bg-blue-50/30"
+                  className="cursor-pointer transition-colors hover:bg-brand-50/30"
                 >
                   {/* Photographer */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-600">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600">
                         {(row.name ?? row.email)[0].toUpperCase()}
                       </div>
                       <Link
                         href={`/admin/photographers/${row.userId}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="font-medium text-zinc-900 hover:text-blue-600 hover:underline"
+                        className="font-medium text-neutral-900 hover:text-brand-700 hover:underline"
                       >
-                        {row.name ?? <span className="italic text-zinc-400">No name</span>}
+                        {row.name ?? <span className="italic text-neutral-400">No name</span>}
                       </Link>
                     </div>
                   </td>
                   {/* Email */}
-                  <td className="px-4 py-3 text-zinc-500">{row.email}</td>
+                  <td className="px-4 py-3 text-neutral-500">{row.email}</td>
                   {/* Plan */}
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${plan.cls}`}>{plan.label}</span>
                   </td>
                   {/* Amount */}
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-zinc-700">
+                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-neutral-700">
                     {planAmounts[row.planTier] ?? "—"}
                   </td>
                   {/* Billing */}
-                  <td className="px-4 py-3 text-zinc-400">
+                  <td className="px-4 py-3 text-neutral-400">
                     {row.planTier === "FREE" ? "—" : "Monthly"}
                   </td>
                   {/* Start date */}
-                  <td className="px-4 py-3 whitespace-nowrap text-zinc-500">{formatDate(row.createdAt)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-neutral-500">{formatDate(row.createdAt)}</td>
                   {/* Next billing */}
-                  <td className="px-4 py-3 whitespace-nowrap text-zinc-500">{formatDate(row.currentPeriodEnd)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-neutral-500">{formatDate(row.currentPeriodEnd)}</td>
                   {/* Status */}
                   <td className="px-4 py-3">{statusBadge(row.status)}</td>
                   {/* Stripe link */}
@@ -235,7 +235,7 @@ export function SubscriptionsClient({
                       href={row.stripeUrl}
                       target="_blank"
                       rel="noopener noreferrer"
-                      className="inline-flex items-center gap-1 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium text-zinc-600 transition-colors hover:border-violet-300 hover:bg-violet-50 hover:text-violet-700"
+                      className="inline-flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
                       title={`Open in Stripe (${row.stripeCustomerId})`}
                     >
                       <svg className="h-3 w-3" viewBox="0 0 24 24" fill="currentColor">
@@ -254,16 +254,16 @@ export function SubscriptionsClient({
       {/* ── Pagination ── */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400">Page {currentPage} of {totalPages} · {total.toLocaleString()} total</p>
+          <p className="text-xs text-neutral-400">Page {currentPage} of {totalPages} · {total.toLocaleString()} total</p>
           <div className="flex items-center gap-1">
-            <button onClick={() => updateParams({ page: currentPage > 2 ? String(currentPage - 1) : null })} disabled={currentPage <= 1} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40">← Prev</button>
+            <button onClick={() => updateParams({ page: currentPage > 2 ? String(currentPage - 1) : null })} disabled={currentPage <= 1} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40">← Prev</button>
             {Array.from({ length: Math.min(totalPages, 7) }, (_, i) => {
               const p = totalPages <= 7 ? i + 1 : currentPage <= 4 ? i + 1 : currentPage >= totalPages - 3 ? totalPages - 6 + i : currentPage - 3 + i;
               return (
-                <button key={p} onClick={() => updateParams({ page: p > 1 ? String(p) : null })} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${p === currentPage ? "bg-blue-600 text-white" : "border border-zinc-300 text-zinc-600 hover:bg-zinc-50"}`}>{p}</button>
+                <button key={p} onClick={() => updateParams({ page: p > 1 ? String(p) : null })} className={`rounded-lg px-3 py-1.5 text-xs font-medium ${p === currentPage ? "bg-neutral-900 text-white" : "border border-neutral-300 text-neutral-600 hover:bg-neutral-50"}`}>{p}</button>
               );
             })}
-            <button onClick={() => updateParams({ page: String(currentPage + 1) })} disabled={currentPage >= totalPages} className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40">Next →</button>
+            <button onClick={() => updateParams({ page: String(currentPage + 1) })} disabled={currentPage >= totalPages} className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40">Next →</button>
           </div>
         </div>
       )}

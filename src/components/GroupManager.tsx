@@ -124,7 +124,7 @@ function ColorPicker({
           key={c}
           type="button"
           aria-label={c}
-          className="h-5 w-5 rounded-full transition-transform hover:scale-110"
+          className="h-5 w-5 rounded-full transition-transform"
           style={{
             backgroundColor: c,
             outline: value === c ? `2px solid ${c}` : "2px solid transparent",
@@ -165,16 +165,16 @@ function DeleteModal({
       onClick={onCancel}
     >
       <div
-        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-zinc-800"
+        className="w-full max-w-sm rounded-2xl bg-white p-6 shadow-2xl dark:bg-neutral-900"
         onClick={(e) => e.stopPropagation()}
       >
-        <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
+        <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
           Delete &ldquo;{group.name}&rdquo;
         </h3>
 
-        <p className="mt-2 text-sm text-zinc-500 dark:text-zinc-400">
-          This group contains{" "}
-          <span className="font-medium text-zinc-700 dark:text-zinc-300">
+        <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
+          This group contains{""}
+          <span className="font-medium text-neutral-700 dark:text-neutral-300">
             {group.photoCount} {group.photoCount === 1 ? "photo" : "photos"}
           </span>
           .
@@ -182,11 +182,11 @@ function DeleteModal({
 
         {others.length > 0 && (
           <div className="mt-4">
-            <label className="block text-sm font-medium text-zinc-700 dark:text-zinc-300">
+            <label className="block text-sm font-medium text-neutral-700 dark:text-neutral-300">
               Move photos to
             </label>
             <select
-              className="mt-1.5 w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-base text-zinc-900 sm:text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+              className="mt-1.5 w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-base text-neutral-900 sm:text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
               value={reassignId}
               onChange={(e) => setReassignId(e.target.value)}
             >
@@ -203,7 +203,7 @@ function DeleteModal({
         <div className="mt-5 flex justify-end gap-2">
           <button
             onClick={onCancel}
-            className="rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
+            className="rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
           >
             Cancel
           </button>
@@ -300,7 +300,7 @@ function GroupRowMenu({
 
   if (saving) {
     return (
-      <div className="flex h-7 w-7 items-center justify-center text-zinc-400">
+      <div className="flex h-7 w-7 items-center justify-center text-neutral-400">
         <SpinnerIcon />
       </div>
     );
@@ -311,25 +311,25 @@ function GroupRowMenu({
       <button
         aria-label="Group options"
         onClick={() => setMenu(menu.type === "open" ? { type: "closed" } : { type: "open" })}
-        className="flex h-7 w-7 items-center justify-center rounded-md text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700 dark:hover:text-zinc-200"
+        className="flex h-7 w-7 items-center justify-center rounded-md text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
       >
         <DotsVerticalIcon />
       </button>
 
       {menu.type === "open" && (
-        <div className="absolute right-0 top-8 z-20 w-48 rounded-xl border border-zinc-200 bg-white py-1 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
+        <div className="absolute right-0 top-8 z-20 w-48 rounded-xl border border-neutral-200 bg-white py-1 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
           <button
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
             onClick={() => { setRenameValue(group.name); setMenu({ type: "renaming" }); }}
           >
-            <svg className="h-4 w-4 shrink-0 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+            <svg className="h-4 w-4 shrink-0 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
               <path d="M2.695 14.763l-1.262 3.154a.5.5 0 0 0 .65.65l3.155-1.262a4 4 0 0 0 1.343-.885L17.5 5.5a2.121 2.121 0 0 0-3-3L3.58 13.42a4 4 0 0 0-.885 1.343Z" />
             </svg>
             Rename
           </button>
 
           <button
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
             onClick={() => { setColorValue(group.color ?? "#6366f1"); setMenu({ type: "recoloring" }); }}
           >
             <span className="h-4 w-4 shrink-0 rounded-full ring-1 ring-black/10" style={{ backgroundColor: group.color ?? "#6366f1" }} />
@@ -337,14 +337,14 @@ function GroupRowMenu({
           </button>
 
           <button
-            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-300 dark:hover:bg-zinc-700"
+            className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800"
             onClick={toggleVisible}
           >
             <EyeIcon open={!group.isVisible} />
             {group.isVisible ? "Hide from gallery" : "Show in gallery"}
           </button>
 
-          <div className="my-1 border-t border-zinc-100 dark:border-zinc-700" />
+          <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
 
           <button
             className="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:text-red-400 dark:hover:bg-red-900/20"
@@ -360,7 +360,7 @@ function GroupRowMenu({
 
       {/* ── Inline rename form ── */}
       {menu.type === "renaming" && (
-        <div className="absolute right-0 top-8 z-20 w-56 rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
+        <div className="absolute right-0 top-8 z-20 w-56 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
           <input
             ref={renameInputRef}
             type="text"
@@ -370,7 +370,7 @@ function GroupRowMenu({
               if (e.key === "Enter") { e.preventDefault(); submitRename(); }
               if (e.key === "Escape") setMenu({ type: "closed" });
             }}
-            className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-base text-zinc-900 outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 sm:text-sm dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+            className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-base text-neutral-900 outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 sm:text-sm dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
           />
           {renameError && (
             <p className="mt-1 text-xs text-red-500">{renameError}</p>
@@ -378,13 +378,13 @@ function GroupRowMenu({
           <div className="mt-2 flex justify-end gap-1.5">
             <button
               onClick={() => setMenu({ type: "closed" })}
-              className="rounded-md px-2.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              className="rounded-md px-2.5 py-1 text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>
             <button
               onClick={submitRename}
-              className="rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               Save
             </button>
@@ -394,19 +394,19 @@ function GroupRowMenu({
 
       {/* ── Inline color picker ── */}
       {menu.type === "recoloring" && (
-        <div className="absolute right-0 top-8 z-20 w-52 rounded-xl border border-zinc-200 bg-white p-3 shadow-lg dark:border-zinc-700 dark:bg-zinc-800">
-          <p className="mb-2 text-xs font-medium text-zinc-500 dark:text-zinc-400">Choose color</p>
+        <div className="absolute right-0 top-8 z-20 w-52 rounded-xl border border-neutral-200 bg-white p-3 shadow-lg dark:border-neutral-800 dark:bg-neutral-900">
+          <p className="mb-2 text-xs font-medium text-neutral-500 dark:text-neutral-400">Choose color</p>
           <ColorPicker value={colorValue} onChange={setColorValue} />
           <div className="mt-3 flex justify-end gap-1.5">
             <button
               onClick={() => setMenu({ type: "closed" })}
-              className="rounded-md px-2.5 py-1 text-xs text-zinc-500 hover:bg-zinc-100 dark:hover:bg-zinc-700"
+              className="rounded-md px-2.5 py-1 text-xs text-neutral-500 hover:bg-neutral-100 dark:hover:bg-neutral-800"
             >
               Cancel
             </button>
             <button
               onClick={submitColor}
-              className="rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+              className="rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               Apply
             </button>
@@ -481,8 +481,8 @@ function SortableGroupRow({
       style={style}
       className={`flex min-h-[56px] items-center gap-2 rounded-lg px-2 py-1.5 transition-colors sm:min-h-0 ${
         isDragging
-          ? "z-10 bg-zinc-100 shadow-md dark:bg-zinc-700"
-          : "hover:bg-zinc-50 dark:hover:bg-zinc-700/50"
+          ? "z-10 bg-neutral-100 shadow-md dark:bg-neutral-800"
+          : "hover:bg-neutral-50 dark:hover:bg-neutral-800/50"
       }`}
     >
       {/* Drag handle — desktop only */}
@@ -491,7 +491,7 @@ function SortableGroupRow({
         {...listeners}
         aria-label="Drag to reorder"
         suppressHydrationWarning
-        className="hidden shrink-0 cursor-grab touch-none text-zinc-300 hover:text-zinc-500 active:cursor-grabbing dark:text-zinc-600 dark:hover:text-zinc-400 sm:block"
+        className="hidden shrink-0 cursor-grab touch-none text-neutral-300 hover:text-neutral-500 active:cursor-grabbing dark:text-neutral-600 dark:hover:text-neutral-400 sm:block"
       >
         <DragHandleIcon />
       </button>
@@ -503,7 +503,7 @@ function SortableGroupRow({
             onClick={() => onMoveUp(group.id)}
             disabled={isFirst}
             aria-label="Move up"
-            className="flex h-5 w-5 items-center justify-center rounded text-zinc-400 disabled:opacity-20 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700"
+            className="flex h-5 w-5 items-center justify-center rounded text-neutral-400 disabled:opacity-20 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800"
           >
             <ChevronUpIcon />
           </button>
@@ -511,7 +511,7 @@ function SortableGroupRow({
             onClick={() => onMoveDown(group.id)}
             disabled={isLast}
             aria-label="Move down"
-            className="flex h-5 w-5 items-center justify-center rounded text-zinc-400 disabled:opacity-20 hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-700"
+            className="flex h-5 w-5 items-center justify-center rounded text-neutral-400 disabled:opacity-20 hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-800"
           >
             <ChevronDownIcon />
           </button>
@@ -528,15 +528,15 @@ function SortableGroupRow({
       <span
         className={`min-w-0 flex-1 truncate text-sm font-medium ${
           group.isVisible
-            ? "text-zinc-800 dark:text-zinc-200"
-            : "text-zinc-400 line-through dark:text-zinc-500"
+            ? "text-neutral-800 dark:text-neutral-200"
+            : "text-neutral-400 line-through dark:text-neutral-500"
         }`}
       >
         {group.name}
       </span>
 
       {/* Photo count */}
-      <span className="shrink-0 text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
+      <span className="shrink-0 text-xs tabular-nums text-neutral-400 dark:text-neutral-500">
         {group.photoCount}
       </span>
 
@@ -550,8 +550,8 @@ function SortableGroupRow({
         }}
         className={`shrink-0 transition-colors ${
           group.isVisible
-            ? "text-zinc-400 hover:text-zinc-600 dark:hover:text-zinc-300"
-            : "text-zinc-300 hover:text-zinc-500 dark:text-zinc-600 dark:hover:text-zinc-400"
+            ? "text-neutral-400 hover:text-neutral-600 dark:hover:text-neutral-300"
+            : "text-neutral-300 hover:text-neutral-500 dark:text-neutral-600 dark:hover:text-neutral-400"
         }`}
       >
         <EyeIcon open={group.isVisible} />
@@ -604,7 +604,7 @@ function AddGroupForm({
   }
 
   return (
-    <div className="mt-1 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/50">
+    <div className="mt-1 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900/50">
       <input
         ref={inputRef}
         type="text"
@@ -615,12 +615,12 @@ function AddGroupForm({
           if (e.key === "Enter") { e.preventDefault(); submit(); }
           if (e.key === "Escape") onCancel();
         }}
-        className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 outline-none focus:border-zinc-500 focus:ring-1 focus:ring-zinc-500 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-100"
+        className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 outline-none focus:border-neutral-500 focus:ring-1 focus:ring-neutral-500 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-100"
       />
       {error && <p className="mt-1 text-xs text-red-500">{error}</p>}
 
       <div className="mt-2.5">
-        <p className="mb-1.5 text-xs font-medium text-zinc-500 dark:text-zinc-400">Color</p>
+        <p className="mb-1.5 text-xs font-medium text-neutral-500 dark:text-neutral-400">Color</p>
         <ColorPicker value={color} onChange={setColor} />
       </div>
 
@@ -628,14 +628,14 @@ function AddGroupForm({
         <button
           onClick={onCancel}
           disabled={saving}
-          className="rounded-md px-3 py-1.5 text-xs font-medium text-zinc-500 hover:bg-zinc-100 disabled:opacity-50 dark:hover:bg-zinc-700"
+          className="rounded-md px-3 py-1.5 text-xs font-medium text-neutral-500 hover:bg-neutral-100 disabled:opacity-50 dark:hover:bg-neutral-800"
         >
           Cancel
         </button>
         <button
           onClick={submit}
           disabled={saving || !name.trim()}
-          className="flex items-center gap-1.5 rounded-md bg-zinc-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-zinc-700 disabled:opacity-50 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-zinc-200"
+          className="flex items-center gap-1.5 rounded-md bg-neutral-900 px-3 py-1.5 text-xs font-medium text-white hover:bg-neutral-700 disabled:opacity-50 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           {saving && <SpinnerIcon />}
           {saving ? "Adding…" : "Add"}
@@ -722,10 +722,10 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
   const panelContent = (
     <>
       {/* Reorder toggle (mobile) + Add Group */}
-      <div className="flex items-center justify-between border-b border-zinc-100 px-4 py-3 dark:border-zinc-700">
+      <div className="flex items-center justify-between border-b border-neutral-100 px-4 py-3 dark:border-neutral-800">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-50">
-            Photo Groups
+          <h2 className="text-sm font-semibold text-neutral-900 dark:text-neutral-50">
+            Photo groups
           </h2>
           {/* Reorder mode toggle — mobile only */}
           {groups.length > 1 && (
@@ -733,8 +733,8 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
               onClick={() => setReorderMode((v) => !v)}
               className={`rounded-md px-2 py-0.5 text-xs font-medium transition-colors sm:hidden ${
                 reorderMode
-                  ? "bg-zinc-900 text-white dark:bg-zinc-50 dark:text-zinc-900"
-                  : "border border-zinc-300 text-zinc-500 dark:border-zinc-600 dark:text-zinc-400"
+                  ? "bg-neutral-900 text-white dark:bg-neutral-50 dark:text-neutral-900"
+                  : "border border-neutral-300 text-neutral-500 dark:border-neutral-700 dark:text-neutral-400"
               }`}
             >
               {reorderMode ? "Done" : "Reorder"}
@@ -744,10 +744,10 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
         {!showAddForm && (
           <button
             onClick={() => setShowAddForm(true)}
-            className="flex items-center gap-1 rounded-lg border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-300 dark:hover:bg-zinc-600"
+            className="flex items-center gap-1 rounded-lg border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-700"
           >
             <PlusIcon />
-            Add Group
+            Add group
           </button>
         )}
       </div>
@@ -781,7 +781,7 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
           </DndContext>
         ) : (
           !showAddForm && (
-            <p className="py-3 text-center text-xs text-zinc-400 dark:text-zinc-500">
+            <p className="py-3 text-center text-xs text-neutral-400 dark:text-neutral-500">
               No groups yet — add one to organize your photos.
             </p>
           )
@@ -797,9 +797,9 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
         )}
 
         <div className="mt-1 flex min-h-[44px] items-center gap-2 rounded-lg px-2 py-1.5 sm:min-h-0">
-          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-zinc-300 dark:bg-zinc-600" />
-          <span className="flex-1 text-sm text-zinc-500 dark:text-zinc-400">Ungrouped</span>
-          <span className="text-xs tabular-nums text-zinc-400 dark:text-zinc-500">
+          <span className="h-2.5 w-2.5 shrink-0 rounded-full bg-neutral-300 dark:bg-neutral-700" />
+          <span className="flex-1 text-sm text-neutral-500 dark:text-neutral-400">Ungrouped</span>
+          <span className="text-xs tabular-nums text-neutral-400 dark:text-neutral-500">
             {ungroupedCount}
           </span>
         </div>
@@ -810,7 +810,7 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
   return (
     <>
       {/* Desktop: inline panel */}
-      <div className="hidden rounded-xl border border-zinc-200 bg-white dark:border-zinc-700 dark:bg-zinc-800 sm:block">
+      <div className="hidden rounded-xl border border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 sm:block">
         {panelContent}
       </div>
 
@@ -818,14 +818,14 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
       <div className="sm:hidden">
         <button
           onClick={() => setSheetOpen(true)}
-          className="flex items-center gap-2 rounded-xl border border-zinc-300 bg-white px-4 py-2.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-300 dark:hover:bg-zinc-700"
+          className="flex items-center gap-2 rounded-xl border border-neutral-300 bg-white px-4 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
         >
-          <svg className="h-4 w-4 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+          <svg className="h-4 w-4 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
             <path d="M5 4a2 2 0 0 1 2-2h6a2 2 0 0 1 2 2v14l-5-2.5L5 18V4Z" />
           </svg>
-          Manage Groups
+          Manage groups
           {groups.length > 0 && (
-            <span className="ml-auto rounded-full bg-zinc-100 px-1.5 py-0.5 text-xs font-medium text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400">
+            <span className="ml-auto rounded-full bg-neutral-100 px-1.5 py-0.5 text-xs font-medium text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400">
               {groups.length}
             </span>
           )}
@@ -837,10 +837,10 @@ export function GroupManager({ eventId, initialGroups, ungroupedCount }: GroupMa
               className="fixed inset-0 bg-black/50 backdrop-blur-sm"
               onClick={() => setSheetOpen(false)}
             />
-            <div className="fixed inset-x-0 bottom-0 z-10 flex animate-in slide-in-from-bottom flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-zinc-800"
+            <div className="fixed inset-x-0 bottom-0 z-10 flex animate-in slide-in-from-bottom flex-col rounded-t-2xl bg-white shadow-2xl dark:bg-neutral-900"
               style={{ maxHeight: "60vh" }}>
               {/* Drag handle */}
-              <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-zinc-200 dark:bg-zinc-600" />
+              <div className="mx-auto mt-2.5 h-1 w-10 shrink-0 rounded-full bg-neutral-200 dark:bg-neutral-700" />
               {panelContent}
             </div>
           </div>,

@@ -53,16 +53,7 @@ function formatShortDate(date: Date | string): string {
   return new Date(date).toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
 
-const GRADIENTS = [
-  "from-rose-300 to-orange-200",
-  "from-sky-300 to-blue-200",
-  "from-violet-300 to-purple-200",
-  "from-emerald-300 to-teal-200",
-  "from-amber-300 to-yellow-200",
-  "from-pink-300 to-rose-200",
-  "from-indigo-300 to-blue-200",
-  "from-cyan-300 to-sky-200",
-];
+const GRADIENTS = ["from-neutral-200 to-neutral-200 dark:from-neutral-800 dark:to-neutral-800"];
 function cardGradient(id: string) { return GRADIENTS[id.charCodeAt(0) % GRADIENTS.length]; }
 
 function selectionKey(slug: string)  { return `selection-${slug}`; }
@@ -400,7 +391,7 @@ function Lightbox({
           onPointerUp={handleSwipeEnd}
           onPointerCancel={() => { swipeActive.current = false; setSwipeOffset({ x: 0, y: 0 }); }}
         >
-          <button onClick={prev} disabled={!hasPrev} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.prevAriaLabel} className="absolute left-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
+          <button onClick={prev} disabled={!hasPrev} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.prevAriaLabel} className="absolute left-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
             <ChevronLeftIcon />
           </button>
 
@@ -427,7 +418,7 @@ function Lightbox({
             </div>
           )}
 
-          <button onClick={next} disabled={!hasNext} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.nextAriaLabel} className="absolute right-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
+          <button onClick={next} disabled={!hasNext} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.nextAriaLabel} className="absolute right-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
             <ChevronRightIcon />
           </button>
         </div>
@@ -553,7 +544,7 @@ function NewBadge({ createdAt }: { createdAt: Date }) {
   const isNew = Date.now() - new Date(createdAt).getTime() < 24 * 60 * 60 * 1000;
   if (!isNew) return null;
   return (
-    <div className="absolute right-1.5 top-1.5 z-10 rounded-full bg-green-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+    <div className="absolute right-1.5 top-1.5 z-10 rounded-full bg-green-500 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
       New
     </div>
   );
@@ -598,22 +589,18 @@ function PhotoCard({
   // In select mode: tapping a selected photo opens the note sheet; unselected → select
   const handleClick = selectMode ? (isSelected ? onOpenNote : onToggle) : onOpen;
   const handleKey = (e: React.KeyboardEvent) => {
-    if (e.key === "Enter" || e.key === " ") handleClick();
+    if (e.key === "Enter" || e.key === "") handleClick();
   };
 
   return (
     <div
-      className={`group overflow-hidden rounded-xl bg-[var(--theme-surface)] transition-shadow ${
-        isSelected
-          ? "ring-2 ring-blue-500 shadow-lg shadow-blue-500/20"
-          : "hover:shadow-lg"
-      }`}
-      style={isSelected ? undefined : { outline: "2px solid var(--theme-border)" }}
+      className="group overflow-hidden rounded-lg bg-[var(--theme-surface)]"
+      style={isSelected ? { outline: "2px solid var(--g-accent)", outlineOffset: 2 } : undefined}
     >
       <div
         role="button"
         tabIndex={0}
-        className={`relative block w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 ${
+        className={`relative block w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400 ${
           selectMode ? "cursor-pointer" : "cursor-zoom-in"
         }`}
         style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : "4/3" }}
@@ -631,7 +618,7 @@ function PhotoCard({
           <img
             src={photo.thumbnailUrl}
             alt={photo.filename}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300"
             loading="lazy"
           />
         ) : (
@@ -647,20 +634,20 @@ function PhotoCard({
 
         {/* Select mode: checkbox overlay */}
         {selectMode && (
-          <div className={`absolute inset-0 transition-colors duration-150 ${isSelected ? "bg-blue-500/10" : "bg-transparent group-hover:bg-black/10"}`}>
+          <div className={`absolute inset-0 transition-colors duration-150 ${isSelected ? "bg-black/10" : "bg-transparent group-hover:bg-black/10"}`}>
             <div
-              className={`absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full border-2 transition-all duration-150 ${
+              className={`absolute right-2.5 top-2.5 flex h-6 w-6 items-center justify-center rounded-full border-2 transition duration-150 ${
                 isSelected
-                  ? "border-blue-500 bg-blue-500 opacity-100"
+                  ? "g-accent-bg border-transparent opacity-100"
                   : "border-white/80 bg-black/20 opacity-0 group-hover:opacity-100"
               }`}
             >
-              {isSelected && <CheckIcon className="h-3.5 w-3.5 text-white" />}
+              {isSelected && <CheckIcon className="g-on-accent h-3.5 w-3.5" />}
             </div>
             {/* Note indicator dot */}
             {isSelected && hasNote && (
-              <div className="absolute bottom-2 right-2 flex h-4 w-4 items-center justify-center rounded-full bg-blue-500">
-                <svg className="h-2.5 w-2.5 text-white" viewBox="0 0 20 20" fill="currentColor">
+              <div className="absolute bottom-2 right-2 flex h-4 w-4 items-center justify-center rounded-full g-accent-bg">
+                <svg className="g-on-accent h-2.5 w-2.5" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M2 5a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V5Zm3 1a1 1 0 0 0 0 2h10a1 1 0 1 0 0-2H5Zm0 4a1 1 0 0 0 0 2h6a1 1 0 1 0 0-2H5Z" clipRule="evenodd" />
                 </svg>
               </div>
@@ -683,7 +670,7 @@ function PhotoCard({
               onClick={handleDownload}
               disabled={downloading}
               aria-label={t.gallery.downloadAriaLabel(photo.filename)}
-              className="flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-zinc-900 shadow-sm backdrop-blur-sm transition-all hover:bg-white disabled:opacity-60"
+              className="flex items-center gap-1.5 rounded-lg bg-white/95 px-3 py-1.5 text-xs font-semibold text-neutral-900 shadow-sm backdrop-blur-sm transition hover:bg-white disabled:opacity-60"
             >
               {downloading ? <SpinnerIcon className="h-3.5 w-3.5 animate-spin" /> : <DownloadIcon className="h-3.5 w-3.5" />}
               {downloading ? t.common.downloadPreparing : t.common.download}
@@ -693,7 +680,7 @@ function PhotoCard({
 
         {/* Download error overlay */}
         {downloadError && (
-          <div className="absolute inset-x-0 bottom-0 z-20 bg-red-600/90 px-2 py-1 text-center text-[10px] text-white">
+          <div className="absolute inset-x-0 bottom-0 z-20 bg-red-600/90 px-2 py-1 text-center text-[11px] text-white">
             {downloadError}
           </div>
         )}
@@ -930,18 +917,18 @@ export function Gallery({
     <>
       {/* ── Face-search filter badge ── */}
       {matchedPhotoIds !== null && (
-        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-blue-100 pl-3 pr-1.5 py-1 dark:bg-blue-950/60">
-          <svg className="h-3.5 w-3.5 shrink-0 text-blue-600 dark:text-blue-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+        <div className="mb-4 inline-flex items-center gap-2 rounded-full bg-brand-100 pl-3 pr-1.5 py-1 dark:bg-brand-950/60">
+          <svg className="h-3.5 w-3.5 shrink-0 text-brand-700 dark:text-brand-400" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
             <path d="M10 12.5a2.5 2.5 0 1 0 0-5 2.5 2.5 0 0 0 0 5Z" />
             <path fillRule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clipRule="evenodd" />
           </svg>
-          <span className="text-xs font-semibold text-blue-700 dark:text-blue-300">
+          <span className="text-xs font-semibold text-brand-700 dark:text-brand-300">
             {t.faceSearch.filteredBanner(matchedPhotoIds.length)}
           </span>
           <button
             onClick={() => setMatchedPhotoIds(null)}
             aria-label={t.faceSearch.clearFilter}
-            className="flex h-5 w-5 items-center justify-center rounded-full text-blue-500 transition-colors hover:bg-blue-200 hover:text-blue-700 dark:text-blue-400 dark:hover:bg-blue-900 dark:hover:text-blue-200"
+            className="flex h-5 w-5 items-center justify-center rounded-full text-brand-700 transition-colors hover:bg-brand-200 hover:text-brand-700 dark:text-brand-400 dark:hover:bg-brand-900 dark:hover:text-brand-200"
           >
             <svg className="h-3 w-3" viewBox="0 0 12 12" fill="currentColor">
               <path d="M1.72 1.72a.75.75 0 0 1 1.06 0L6 4.94l3.22-3.22a.75.75 0 0 1 1.06 1.06L7.06 6l3.22 3.22a.75.75 0 0 1-1.06 1.06L6 7.06l-3.22 3.22a.75.75 0 0 1-1.06-1.06L4.94 6 1.72 2.78a.75.75 0 0 1 0-1.06Z" />
@@ -959,7 +946,7 @@ export function Gallery({
         >
           <button
             onClick={() => handleGroupSelect(null)}
-            className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full px-4 text-sm font-medium transition-all duration-200 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full px-4 text-sm font-medium transition duration-200 whitespace-nowrap"
             style={activeGroupId === null
               ? { background: "var(--theme-text)", color: "var(--theme-bg)" }
               : { background: "var(--theme-surface)", color: "var(--theme-text-muted)", border: "1px solid var(--theme-border)" }
@@ -975,7 +962,7 @@ export function Gallery({
               <button
                 key={group.id}
                 onClick={() => handleGroupSelect(group.id)}
-                className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full px-4 text-sm font-medium transition-all duration-200 whitespace-nowrap"
+                className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full px-4 text-sm font-medium transition duration-200 whitespace-nowrap"
                 style={isActive
                   ? { background: color, color: "#fff" }
                   : { background: "var(--theme-surface)", color: "var(--theme-text)", border: `1px solid ${color}40` }
@@ -990,7 +977,7 @@ export function Gallery({
         </div>
         {/* Right: density + select/done */}
         <div className="flex shrink-0 items-center gap-2">
-          <GridDensityControl value={density} onChange={setDensity} hideMobile={["comfortable"]} />
+          <GridDensityControl value={density} onChange={setDensity} hideMobile={["comfortable"]} themed />
           {selectionEnabled && !submitted && mode === "view" && (
             <button
               onClick={() => switchMode("select")}
@@ -1002,7 +989,7 @@ export function Gallery({
               </svg>
               {t.gallery.modeSelect}
               {selectedIds.size > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full g-accent-bg g-on-accent px-1 text-[11px] font-semibold">
                   {selectedIds.size}
                 </span>
               )}
@@ -1043,7 +1030,7 @@ export function Gallery({
           {faceSearchEnabled && (
             <button
               onClick={() => setShowFaceSearch(true)}
-              className="hidden min-h-[48px] items-center gap-2 rounded-lg bg-blue-600 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-blue-700 sm:flex sm:min-h-0"
+              className="hidden min-h-[48px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:flex sm:min-h-0 g-accent-bg g-on-accent hover:opacity-90"
             >
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clipRule="evenodd" />
@@ -1128,7 +1115,7 @@ export function Gallery({
           </svg>
           {t.gallery.modeSelect}
           {selectedIds.size > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full bg-blue-500 px-1 text-[10px] font-bold text-white">
+            <span className="flex h-5 min-w-5 items-center justify-center rounded-full g-accent-bg g-on-accent px-1 text-[11px] font-semibold">
               {selectedIds.size}
             </span>
           )}
@@ -1160,7 +1147,7 @@ export function Gallery({
               <p className="mt-3 text-sm font-medium text-[var(--theme-text)]">No matching photos found</p>
               <button
                 onClick={() => setMatchedPhotoIds(null)}
-                className="mt-3 text-xs text-blue-600 underline-offset-2 hover:underline dark:text-blue-400"
+                className="mt-3 text-xs text-brand-700 underline-offset-2 hover:underline dark:text-brand-400"
               >
                 {t.faceSearch.viewAll}
               </button>
@@ -1254,7 +1241,7 @@ export function Gallery({
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || selectedIds.size === 0}
-                  className="flex items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:hidden"
+                  className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 sm:hidden g-accent-bg g-on-accent hover:opacity-90"
                 >
                   {submitting && <SpinnerIcon className="h-4 w-4 animate-spin" />}
                   {submitting ? t.gallery.submitting : t.gallery.submitButton}
@@ -1270,7 +1257,7 @@ export function Gallery({
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || selectedIds.size === 0}
-                  className="hidden items-center gap-2 rounded-lg bg-blue-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:flex"
+                  className="hidden items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:opacity-50 sm:flex g-accent-bg g-on-accent hover:opacity-90"
                 >
                   {submitting && <SpinnerIcon className="h-4 w-4 animate-spin" />}
                   {submitting ? t.gallery.submitting : t.gallery.submitButton}
@@ -1289,7 +1276,7 @@ export function Gallery({
                   </p>
                   <button
                     onClick={() => setBarExpanded(false)}
-                    className="text-xs text-zinc-400 hover:text-zinc-600"
+                    className="text-xs text-neutral-400 hover:text-neutral-600"
                   >
                     Collapse
                   </button>
@@ -1309,26 +1296,26 @@ export function Gallery({
                       value={customerName}
                       onChange={(e) => setCustomerName(e.target.value)}
                       placeholder={t.gallery.namePlaceholder}
-                      className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-[var(--g-accent)]"
                       style={{ background: 'var(--theme-surface)', border: '1px solid var(--theme-border)', color: 'var(--theme-text)' }}
                     />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--theme-text-muted)' }}>
-                      {t.gallery.emailLabel} <span className="text-zinc-400">({t.common.optional})</span>
+                      {t.gallery.emailLabel} <span className="text-neutral-400">({t.common.optional})</span>
                     </label>
                     <input
                       type="email"
                       value={customerEmail}
                       onChange={(e) => setCustomerEmail(e.target.value)}
                       placeholder={t.gallery.emailPlaceholder}
-                      className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-blue-500"
+                      className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-[var(--g-accent)]"
                       style={{ background: 'var(--theme-surface)', border: '1px solid var(--theme-border)', color: 'var(--theme-text)' }}
                     />
                   </div>
                   <div>
                     <label className="mb-1 block text-xs font-medium" style={{ color: 'var(--theme-text-muted)' }}>
-                      {t.gallery.noteLabel} <span className="text-zinc-400">({t.common.optional})</span>
+                      {t.gallery.noteLabel} <span className="text-neutral-400">({t.common.optional})</span>
                     </label>
                     <div className="relative">
                       <textarea
@@ -1336,10 +1323,10 @@ export function Gallery({
                         onChange={(e) => setCustomerNote(e.target.value.slice(0, 300))}
                         placeholder={t.gallery.notePlaceholder}
                         rows={2}
-                        className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-blue-500"
+                        className="w-full rounded-lg px-3 py-2 text-base focus:outline-none focus:ring-1 focus:ring-[var(--g-accent)]"
                         style={{ background: 'var(--theme-surface)', border: '1px solid var(--theme-border)', color: 'var(--theme-text)' }}
                       />
-                      <span className="absolute bottom-1.5 right-2 text-[10px] text-zinc-400">
+                      <span className="absolute bottom-1.5 right-2 text-[11px] text-neutral-400">
                         {customerNote.length}/300
                       </span>
                     </div>
@@ -1349,7 +1336,7 @@ export function Gallery({
                 <button
                   onClick={handleSubmit}
                   disabled={submitting || selectedIds.size === 0}
-                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg bg-blue-600 py-3 text-sm font-semibold text-white transition-colors hover:bg-blue-700 disabled:opacity-50 sm:ml-auto sm:w-auto sm:px-6"
+                  className="mt-3 flex w-full items-center justify-center gap-2 rounded-lg py-3 text-sm font-semibold transition-colors disabled:opacity-50 sm:ml-auto sm:w-auto sm:px-6 g-accent-bg g-on-accent hover:opacity-90"
                 >
                   {submitting && <SpinnerIcon className="h-4 w-4 animate-spin" />}
                   {submitting ? t.gallery.submitting : t.gallery.submitButton}
@@ -1382,9 +1369,9 @@ export function Gallery({
               placeholder={t.gallery.notePlaceholder}
               rows={3}
               style={{ height: 100 }}
-              className="gallery-input w-full resize-none rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-base text-[var(--theme-text)] focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500"
+              className="gallery-input w-full resize-none rounded-lg border border-[var(--theme-border)] bg-[var(--theme-surface)] px-3 py-2 text-base text-[var(--theme-text)] focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-[var(--g-accent)]"
             />
-            <p className="mb-4 mt-1 text-right text-[10px] text-zinc-400">{noteSheetDraft.length}/200</p>
+            <p className="mb-4 mt-1 text-right text-[11px] text-neutral-400">{noteSheetDraft.length}/200</p>
             <button
               onClick={() => {
                 const pid = noteSheetPhotoId;
@@ -1396,7 +1383,7 @@ export function Gallery({
                 });
                 setNoteSheetPhotoId(null);
               }}
-              className="mb-3 w-full rounded-lg bg-blue-600 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-blue-700"
+              className="mb-3 w-full rounded-lg py-2.5 text-sm font-semibold transition-colors g-accent-bg g-on-accent hover:opacity-90"
             >
               {t.gallery.saveNote}
             </button>

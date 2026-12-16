@@ -4,7 +4,7 @@ export default async function MaintenancePage() {
   const appName = await getSetting(SETTING_KEYS.APP_NAME);
 
   return (
-    <div className="flex min-h-screen flex-col items-center justify-center bg-zinc-50 px-4 text-center">
+    <div className="flex min-h-screen flex-col items-center justify-center bg-neutral-50 px-4 text-center">
       <div className="max-w-md">
         {/* Icon */}
         <div className="mx-auto mb-6 flex h-16 w-16 items-center justify-center rounded-2xl bg-amber-100">
@@ -13,19 +13,15 @@ export default async function MaintenancePage() {
           </svg>
         </div>
 
-        <h1 className="text-2xl font-bold text-zinc-900">{appName} is under maintenance</h1>
-        <p className="mt-3 text-sm leading-relaxed text-zinc-500">
-          We&apos;re making some improvements. We&apos;ll be back shortly.
-          Please check back in a little while.
+        <h1 className="text-2xl font-medium text-neutral-900">{appName} is under maintenance</h1>
+        <p className="mt-3 text-sm leading-relaxed text-neutral-500">
+          Galleries and uploads are paused while the service is updated. They will be back shortly.
         </p>
 
-        <div className="mt-8 inline-flex items-center gap-2 rounded-full border border-amber-200 bg-amber-50 px-4 py-2 text-sm font-medium text-amber-700">
-          <span className="relative flex h-2 w-2">
-            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-amber-400 opacity-75" />
-            <span className="relative inline-flex h-2 w-2 rounded-full bg-amber-500" />
-          </span>
+        <p className="mt-8 inline-flex items-center gap-2 text-sm text-neutral-500">
+          <span className="h-2 w-2 rounded-full bg-brand" />
           Maintenance in progress
-        </div>
+        </p>
       </div>
     </div>
   );

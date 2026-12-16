@@ -27,7 +27,7 @@ const QRCardPreview = dynamic(
   {
     ssr: false,
     loading: () => (
-      <div className="h-[127px] w-[200px] animate-pulse rounded-lg bg-zinc-100 dark:bg-zinc-800" />
+      <div className="h-[127px] w-[200px] animate-pulse rounded-lg bg-neutral-100 dark:bg-neutral-900" />
     ),
   },
 );
@@ -150,13 +150,13 @@ function Toggle({
           disabled={disabled}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <div className={`h-5 w-9 rounded-full transition-colors ${checked && !disabled ? "bg-blue-600" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+        <div className={`h-5 w-9 rounded-full transition-colors ${checked && !disabled ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700"}`} />
         {/* Toggle knob — intentionally white on all themes */}
         <div className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white dark:bg-white shadow transition-transform ${checked && !disabled ? "translate-x-4" : "translate-x-0"}`} />
       </div>
       <div>
-        <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">{label}</span>
-        {description && <p className="mt-0.5 text-xs text-zinc-400 dark:text-zinc-500">{description}</p>}
+        <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">{label}</span>
+        {description && <p className="mt-0.5 text-xs text-neutral-400 dark:text-neutral-500">{description}</p>}
       </div>
     </label>
   );
@@ -174,7 +174,7 @@ function CopyButton({ text }: { text: string }) {
   return (
     <button
       onClick={handleCopy}
-      className="flex shrink-0 items-center gap-1 rounded-md bg-zinc-900 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-zinc-700 dark:bg-zinc-100 dark:text-zinc-900 dark:hover:bg-white"
+      className="flex shrink-0 items-center gap-1 rounded-md bg-neutral-900 px-2.5 py-1 text-xs font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
     >
       {copied ? (
         <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
@@ -196,7 +196,7 @@ function CopyButton({ text }: { text: string }) {
 function DrawerSection({ label, children }: { label: string; children: React.ReactNode }) {
   return (
     <div>
-      <p className="mb-3 text-[11px] font-semibold uppercase tracking-widest text-zinc-400 dark:text-zinc-500">
+      <p className="mb-3 text-[11px] font-semibold text-neutral-400 dark:text-neutral-500">
         {label}
       </p>
       {children}
@@ -245,19 +245,19 @@ function LinkCard({
   }
 
   const protectionLabel =
-    link.accessType === "PIN" ? "PIN Protected" :
-    link.accessType === "PASSWORD" ? "Password Protected" :
+    link.accessType === "PIN" ? "PIN protected" :
+    link.accessType === "PASSWORD" ? "Password protected" :
     "Public";
 
   const protectionBadgeClass =
     link.accessType === "PIN"
-      ? "bg-blue-100 text-blue-700 dark:bg-blue-900/30 dark:text-blue-400"
+      ? "bg-brand-100 text-brand-700 dark:bg-brand-900/30 dark:text-brand-400"
       : link.accessType === "PASSWORD"
       ? "bg-emerald-100 text-emerald-700 dark:bg-emerald-900/30 dark:text-emerald-400"
-      : "bg-zinc-100 text-zinc-600 dark:bg-zinc-800 dark:text-zinc-400";
+      : "bg-neutral-100 text-neutral-600 dark:bg-neutral-900 dark:text-neutral-400";
 
   return (
-    <div className="rounded-xl border border-zinc-200 bg-white p-4 dark:border-zinc-700 dark:bg-zinc-800/60">
+    <div className="rounded-xl border border-neutral-200 bg-white p-4 dark:border-neutral-800 dark:bg-neutral-900/60">
       {/* Header row */}
       <div className="flex items-start justify-between gap-2">
         <div className="flex flex-wrap items-center gap-2">
@@ -275,7 +275,7 @@ function LinkCard({
               type="button"
               onClick={handleTogglePin}
               disabled={pinLoading}
-              className="text-xs text-blue-600 hover:underline dark:text-blue-400 disabled:opacity-50"
+              className="text-xs text-brand-700 hover:underline dark:text-brand-400 disabled:opacity-50"
             >
               {pinLoading ? "Loading…" : pinVisible ? "Hide PIN" : "Show PIN"}
             </button>
@@ -295,24 +295,24 @@ function LinkCard({
 
       {/* PIN reveal */}
       {pinVisible && pin && (
-        <p className="mt-2 font-mono text-sm font-bold tracking-[0.35em] text-blue-700 dark:text-blue-400">
+        <p className="mt-2 font-mono text-sm font-semibold tracking-[0.35em] text-brand-700 dark:text-brand-400">
           {pin}
         </p>
       )}
 
       {/* URL row */}
       <div className="mt-2.5 flex items-center gap-2">
-        <p className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-500 dark:text-zinc-400">
+        <p className="min-w-0 flex-1 truncate font-mono text-xs text-neutral-500 dark:text-neutral-400">
           {url}
         </p>
         <CopyButton text={url} />
       </div>
 
       {/* Meta row */}
-      <p className="mt-2 text-xs text-zinc-400 dark:text-zinc-500">
+      <p className="mt-2 text-xs text-neutral-400 dark:text-neutral-500">
         Created {formatDate(link.createdAt)}
         {link.expiresAt && (
-          <> · {isExpired ? `Expired ${formatDateShort(link.expiresAt)}` : `Exp ${formatDateShort(link.expiresAt)}`}</>
+          <> · {isExpired ? `Expired ${formatDateShort(link.expiresAt)}`:`Exp ${formatDateShort(link.expiresAt)}`}</>
         )}
       </p>
 
@@ -324,17 +324,17 @@ function LinkCard({
           onClick={() => {
             window.open(`/api/preview/${link.id}`, "_blank", "noopener,noreferrer");
           }}
-          className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          className="flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900"
         >
           <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
             <path fillRule="evenodd" d="M4 4a2 2 0 0 1 2-2h4.586A2 2 0 0 1 12 2.586L15.414 6A2 2 0 0 1 16 7.414V16a2 2 0 0 1-2 2H6a2 2 0 0 1-2-2V4Zm2 6a1 1 0 0 1 1-1h6a1 1 0 1 1 0 2H7a1 1 0 0 1-1-1Zm1 3a1 1 0 1 0 0 2h6a1 1 0 1 0 0-2H7Z" clipRule="evenodd" />
           </svg>
-          QR Card
+          QR card
         </button>
 
         <button
           onClick={() => onEdit(link)}
-          className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-800"
+          className="flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900"
         >
           <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
             <path d="m5.433 13.917 1.262-3.155A4 4 0 0 1 7.58 9.42l6.92-6.918a2.121 2.121 0 0 1 3 3l-6.92 6.918c-.383.383-.84.685-1.343.886l-3.154 1.262a.5.5 0 0 1-.65-.65Z" />
@@ -346,7 +346,7 @@ function LinkCard({
         <button
           onClick={handleRevoke}
           disabled={revoking}
-          className="flex items-center gap-1.5 rounded-lg border border-zinc-200 px-3 py-1.5 text-xs font-medium text-red-500 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-40 dark:border-zinc-700 dark:text-red-400 dark:hover:bg-red-950/30"
+          className="flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-red-500 transition-colors hover:border-red-200 hover:bg-red-50 disabled:opacity-40 dark:border-neutral-800 dark:text-red-400 dark:hover:bg-red-950/30"
         >
           {revoking ? (
             <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -544,7 +544,7 @@ function CreateEditDrawer({
     setQrGenerating(null);
     if ("error" in result) { setQrError(result.error); return; }
     const slug = editLink.slug;
-    triggerQrDownload(result.data, type === "card" ? `qr-card-${slug}.png` : type === "a4" ? `qr-a4-${slug}.png` : `qr-${slug}.png`);
+    triggerQrDownload(result.data, type === "card" ? `qr-card-${slug}.png` : type === "a4" ? `qr-a4-${slug}.png`:`qr-${slug}.png`);
   }
 
   const galleryUrl = editLink ? `${baseUrl}/share/${editLink.slug}` : "";
@@ -559,17 +559,17 @@ function CreateEditDrawer({
 
       {/* Drawer panel */}
       <div
-        className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-2xl dark:bg-zinc-900 sm:w-[480px]"
+        className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-2xl dark:bg-neutral-950 sm:w-[480px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
-        <div className="flex shrink-0 items-center justify-between border-b border-zinc-200 px-6 py-4 dark:border-zinc-800">
-          <h3 className="text-base font-semibold text-zinc-900 dark:text-zinc-50">
-            {isEdit ? `Edit Link /${editLink!.slug.slice(0, 8)}…` : "Create Shared Link"}
+        <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-900">
+          <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
+            {isEdit ? `Edit Link /${editLink!.slug.slice(0, 8)}…` : "Create shared link"}
           </h3>
           <button
             onClick={onClose}
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-200"
+            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
           >
             <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
               <path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" />
@@ -586,8 +586,8 @@ function CreateEditDrawer({
               <p className="mb-2 text-sm font-semibold text-emerald-800 dark:text-emerald-300">
                 Link created!
               </p>
-              <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-emerald-200 dark:bg-zinc-900 dark:ring-emerald-800">
-                <p className="min-w-0 flex-1 truncate font-mono text-xs text-zinc-700 dark:text-zinc-200">
+              <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-emerald-200 dark:bg-neutral-950 dark:ring-emerald-800">
+                <p className="min-w-0 flex-1 truncate font-mono text-xs text-neutral-700 dark:text-neutral-200">
                   {baseUrl}/share/{createdSlug}
                 </p>
                 <CopyButton text={`${baseUrl}/share/${createdSlug}`} />
@@ -595,8 +595,8 @@ function CreateEditDrawer({
               {createdPin && (
                 <div className="mt-3">
                   <p className="mb-1 text-xs font-medium text-emerald-700 dark:text-emerald-400">PIN for your client:</p>
-                  <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-emerald-200 dark:bg-zinc-900 dark:ring-emerald-800">
-                    <p className="flex-1 font-mono text-xl font-bold tracking-[0.5em] text-zinc-800 dark:text-zinc-100">
+                  <div className="flex items-center gap-2 rounded-lg bg-white px-3 py-2 ring-1 ring-emerald-200 dark:bg-neutral-950 dark:ring-emerald-800">
+                    <p className="flex-1 font-mono text-xl font-semibold tracking-[0.5em] text-neutral-800 dark:text-neutral-100">
                       {createdPin}
                     </p>
                     <CopyButton text={createdPin} />
@@ -608,7 +608,7 @@ function CreateEditDrawer({
                   href={`/api/preview/${createdId}`}
                   target="_blank"
                   rel="noopener noreferrer"
-                  className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:bg-zinc-900 dark:text-emerald-400"
+                  className="mt-3 flex items-center justify-center gap-1.5 rounded-lg border border-emerald-300 bg-white px-3 py-2 text-xs font-medium text-emerald-700 hover:bg-emerald-50 dark:border-emerald-700 dark:bg-neutral-950 dark:text-emerald-400"
                 >
                   Preview gallery experience →
                 </a>
@@ -619,16 +619,16 @@ function CreateEditDrawer({
           {/* ── 1. Protection ── */}
           <DrawerSection label="Protection">
             {/* Access type radio group */}
-            <div className="flex rounded-lg border border-zinc-200 bg-zinc-50 p-0.5 dark:border-zinc-700 dark:bg-zinc-800/50">
+            <div className="flex rounded-lg border border-neutral-200 bg-neutral-50 p-0.5 dark:border-neutral-800 dark:bg-neutral-900/50">
               {(["NONE", "PIN", "PASSWORD"] as AccessType[]).map((type) => (
                 <button
                   key={type}
                   type="button"
                   onClick={() => { setField("accessType", type); setFormError(""); }}
-                  className={`flex-1 rounded-md py-1.5 text-xs font-medium transition-all ${
+                  className={`flex-1 rounded-md py-1.5 text-xs font-medium transition ${
                     form.accessType === type
-                      ? "bg-white text-zinc-900 shadow-sm dark:bg-zinc-700 dark:text-zinc-50"
-                      : "text-zinc-500 hover:text-zinc-700 dark:text-zinc-400 dark:hover:text-zinc-200"
+                      ? "bg-white text-neutral-900 shadow-sm dark:bg-neutral-800 dark:text-neutral-50"
+                      : "text-neutral-500 hover:text-neutral-700 dark:text-neutral-400 dark:hover:text-neutral-200"
                   }`}
                 >
                   {type === "NONE" ? "Public" : type === "PIN" ? "PIN" : "Password"}
@@ -648,7 +648,7 @@ function CreateEditDrawer({
             {form.accessType === "PIN" && (
               <div className="mt-3 space-y-3">
                 <div>
-                  <p className="mb-2 text-xs font-medium text-zinc-600 dark:text-zinc-400">
+                  <p className="mb-2 text-xs font-medium text-neutral-600 dark:text-neutral-400">
                     {isEdit ? "New PIN (leave empty to keep current)" : "4-digit PIN"}
                   </p>
                   <div className="flex items-center gap-3">
@@ -662,7 +662,7 @@ function CreateEditDrawer({
                     <button
                       type="button"
                       onClick={() => setField("pin", generateSecurePin())}
-                      className="rounded-lg border border-zinc-300 p-2 text-zinc-500 transition-colors hover:bg-zinc-50 hover:text-zinc-700 dark:border-zinc-600 dark:text-zinc-400 dark:hover:bg-zinc-700"
+                      className="rounded-lg border border-neutral-300 p-2 text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-700 dark:border-neutral-700 dark:text-neutral-400 dark:hover:bg-neutral-800"
                       title="Generate PIN"
                     >
                       <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
@@ -683,7 +683,7 @@ function CreateEditDrawer({
             {form.accessType === "PASSWORD" && (
               <div className="mt-3 grid grid-cols-2 gap-3">
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <label className="mb-1 block text-xs font-medium text-neutral-500 dark:text-neutral-400">
                     {isEdit ? "New password" : "Password"} <span className="text-red-500">*</span>
                   </label>
                   <input
@@ -691,11 +691,11 @@ function CreateEditDrawer({
                     value={form.password}
                     onChange={(e) => setField("password", e.target.value)}
                     placeholder={isEdit ? "Leave blank to keep" : "Min 4 chars"}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder-zinc-500"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500"
                   />
                 </div>
                 <div>
-                  <label className="mb-1 block text-xs font-medium text-zinc-500 dark:text-zinc-400">
+                  <label className="mb-1 block text-xs font-medium text-neutral-500 dark:text-neutral-400">
                     Confirm <span className="text-red-500">{!isEdit ? "*" : ""}</span>
                   </label>
                   <input
@@ -703,7 +703,7 @@ function CreateEditDrawer({
                     value={form.confirmPassword}
                     onChange={(e) => setField("confirmPassword", e.target.value)}
                     placeholder={isEdit ? "Leave blank to keep" : "Repeat password"}
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder-zinc-500"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500"
                   />
                 </div>
               </div>
@@ -725,7 +725,7 @@ function CreateEditDrawer({
                   value={form.expiresAt}
                   onChange={(e) => setField("expiresAt", e.target.value)}
                   min={new Date().toISOString().slice(0, 10)}
-                  className="rounded-lg border border-zinc-300 bg-white px-3 py-2 text-sm text-zinc-900 focus:border-zinc-500 focus:outline-none focus:ring-2 focus:ring-zinc-200 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50"
+                  className="rounded-lg border border-neutral-300 bg-white px-3 py-2 text-sm text-neutral-900 focus:border-neutral-500 focus:outline-none focus:ring-2 focus:ring-neutral-200 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50"
                 />
               </div>
             )}
@@ -771,8 +771,8 @@ function CreateEditDrawer({
 
           {/* ── 4. Group Visibility ── */}
           {groups.length > 0 && (
-            <DrawerSection label="Group Visibility">
-              <div className="space-y-2 rounded-lg border border-zinc-200 bg-zinc-50 p-3 dark:border-zinc-700 dark:bg-zinc-800/40">
+            <DrawerSection label="Group visibility">
+              <div className="space-y-2 rounded-lg border border-neutral-200 bg-neutral-50 p-3 dark:border-neutral-800 dark:bg-neutral-900/40">
                 {groups.map((g) => {
                   const visible = g.id in form.groupOverrides ? form.groupOverrides[g.id] : true;
                   return (
@@ -786,14 +786,14 @@ function CreateEditDrawer({
                             setField("groupOverrides", { ...form.groupOverrides, [g.id]: e.target.checked })
                           }
                         />
-                        <div className={`h-5 w-9 rounded-full transition-colors ${visible ? "bg-blue-600" : "bg-zinc-300 dark:bg-zinc-600"}`} />
+                        <div className={`h-5 w-9 rounded-full transition-colors ${visible ? "bg-brand-600" : "bg-neutral-300 dark:bg-neutral-700"}`} />
                         {/* Toggle knob — intentionally white on all themes */}
                         <div className={`absolute top-0.5 left-0.5 h-4 w-4 rounded-full bg-white dark:bg-white shadow transition-transform ${visible ? "translate-x-4" : "translate-x-0"}`} />
                       </div>
-                      <span className="flex items-center gap-2 text-sm text-zinc-700 dark:text-zinc-300">
+                      <span className="flex items-center gap-2 text-sm text-neutral-700 dark:text-neutral-300">
                         <span className="h-2 w-2 shrink-0 rounded-full" style={{ backgroundColor: g.color ?? "#6366f1" }} />
                         {g.name}
-                        <span className="text-xs text-zinc-400">({g.photoCount})</span>
+                        <span className="text-xs text-neutral-400">({g.photoCount})</span>
                       </span>
                     </label>
                   );
@@ -803,26 +803,26 @@ function CreateEditDrawer({
           )}
 
           {/* ── 5. Default View ── */}
-          <DrawerSection label="Default View">
+          <DrawerSection label="Default view">
             <GridDensityControl
               value={form.defaultGridDensity}
               onChange={(v) => setField("defaultGridDensity", v)}
             />
-            <p className="mt-1.5 text-xs text-zinc-400">Clients can change this themselves</p>
+            <p className="mt-1.5 text-xs text-neutral-400">Clients can change this themselves</p>
           </DrawerSection>
 
           {/* ── 6. Gallery ── */}
           <DrawerSection label="Gallery">
-            <div className="rounded-xl border border-zinc-200 bg-zinc-50 px-4 py-3 dark:border-zinc-700 dark:bg-zinc-800/40">
-              <p className="text-sm text-zinc-600 dark:text-zinc-400">
-                Gallery theme, welcome screen, and animation are configured in the{" "}
+            <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
+              <p className="text-sm text-neutral-600 dark:text-neutral-400">
+                Gallery theme, welcome screen, and animation are configured in the{""}
                 <a
                   href="#gallery"
                   onClick={(e) => { e.preventDefault(); onClose(); setTimeout(() => document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" }), 50); }}
-                  className="font-medium text-indigo-600 hover:underline dark:text-indigo-400"
+                  className="font-medium text-brand-700 hover:underline dark:text-brand-400"
                 >
-                  Gallery Customisation
-                </a>{" "}
+                  Gallery customisation
+                </a>{""}
                 section and apply to all links for this event.
               </p>
             </div>
@@ -830,7 +830,7 @@ function CreateEditDrawer({
 
           {/* ── 7. QR Card (edit mode only) ── */}
           {isEdit && editLink && (
-            <DrawerSection label="QR Card">
+            <DrawerSection label="QR card">
               <div className="space-y-4">
                 {/* Scale down the 300×191 card to ~200px wide */}
                 <div className="flex justify-center">
@@ -851,15 +851,15 @@ function CreateEditDrawer({
 
                 <div>
                   <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-medium text-zinc-600 dark:text-zinc-400">Card message</label>
-                    <span className="text-[10px] text-zinc-400">{form.cardMessage.length}/40</span>
+                    <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Card message</label>
+                    <span className="text-[11px] text-neutral-400">{form.cardMessage.length}/40</span>
                   </div>
                   <input
                     type="text"
                     value={form.cardMessage}
                     onChange={(e) => setField("cardMessage", e.target.value.slice(0, 40))}
                     placeholder="Custom message"
-                    className="w-full rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-sm text-zinc-900 placeholder-zinc-400 focus:border-zinc-500 focus:outline-none dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-50 dark:placeholder-zinc-500"
+                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500"
                   />
                 </div>
 
@@ -869,7 +869,7 @@ function CreateEditDrawer({
                       key={type}
                       onClick={() => handleQrDownload(type)}
                       disabled={!!qrGenerating}
-                      className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 py-1.5 text-xs font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-300"
+                      className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
                     >
                       {qrGenerating === type ? (
                         <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -882,8 +882,8 @@ function CreateEditDrawer({
                         </svg>
                       )}
                       {qrGenerating === type ? "Generating…" :
-                        type === "card" ? "Download PNG Card" :
-                        type === "a4" ? "Download A4 Sheet" :
+                        type === "card" ? "Download PNG card" :
+                        type === "a4" ? "Download A4 sheet" :
                         "Download QR Only"}
                     </button>
                   ))}
@@ -902,11 +902,11 @@ function CreateEditDrawer({
         </div>
 
         {/* Footer */}
-        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-zinc-200 px-6 py-4 dark:border-zinc-800">
+        <div className="flex shrink-0 items-center justify-end gap-3 border-t border-neutral-200 px-6 py-4 dark:border-neutral-900">
           <button
             type="button"
             onClick={onClose}
-            className="rounded-lg px-4 py-2 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-100 dark:text-zinc-400 dark:hover:bg-zinc-800"
+            className="rounded-lg px-4 py-2 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-100 dark:text-neutral-400 dark:hover:bg-neutral-900"
           >
             Cancel
           </button>
@@ -914,7 +914,7 @@ function CreateEditDrawer({
             type="button"
             onClick={handleSave}
             disabled={isPending || !!createdSlug}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 disabled:cursor-not-allowed disabled:opacity-50 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+            className="flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             {isPending && (
               <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -922,7 +922,7 @@ function CreateEditDrawer({
                 <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
               </svg>
             )}
-            {isPending ? "Saving…" : "Save Link"}
+            {isPending ? "Saving…" : "Save link"}
           </button>
         </div>
       </div>
@@ -1000,19 +1000,19 @@ export function SharedLinksSection({
     <div>
       {/* Header row */}
       <div className="flex items-center justify-between">
-        <p className="text-sm text-zinc-500 dark:text-zinc-400">
+        <p className="text-sm text-neutral-500 dark:text-neutral-400">
           {links.length === 0
             ? "No shared links yet"
             : `${links.length} link${links.length !== 1 ? "s" : ""}`}
         </p>
         <button
           onClick={openCreate}
-          className="flex items-center gap-2 rounded-lg bg-indigo-600 px-4 py-2 text-sm font-semibold text-white transition-colors hover:bg-indigo-500 dark:bg-indigo-500 dark:hover:bg-indigo-400"
+          className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
         >
           <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
             <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
           </svg>
-          Create New Link
+          Create new link
         </button>
       </div>
 
@@ -1032,25 +1032,25 @@ export function SharedLinksSection({
       ) : (
         /* Empty state */
         <div className="mt-12 flex flex-col items-center justify-center gap-4 py-8 text-center">
-          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-zinc-100 dark:bg-zinc-800">
-            <svg className="h-8 w-8 text-zinc-400" viewBox="0 0 20 20" fill="currentColor">
+          <div className="flex h-16 w-16 items-center justify-center rounded-2xl bg-neutral-100 dark:bg-neutral-900">
+            <svg className="h-8 w-8 text-neutral-400" viewBox="0 0 20 20" fill="currentColor">
               <path d="M13 4.5a2.5 2.5 0 1 1 .702 1.737L6.97 9.604a2.518 2.518 0 0 1 0 .792l6.733 3.367a2.5 2.5 0 1 1-.671 1.341l-6.733-3.367a2.5 2.5 0 1 1 0-3.474l6.733-3.366A2.52 2.52 0 0 1 13 4.5Z" />
             </svg>
           </div>
           <div>
-            <p className="font-semibold text-zinc-700 dark:text-zinc-300">No shared links yet</p>
-            <p className="mt-1 text-sm text-zinc-500 dark:text-zinc-400">
+            <p className="font-semibold text-neutral-700 dark:text-neutral-300">No shared links yet</p>
+            <p className="mt-1 text-sm text-neutral-500 dark:text-neutral-400">
               Create a link to share this gallery with clients
             </p>
           </div>
           <button
             onClick={openCreate}
-            className="flex items-center gap-2 rounded-lg bg-indigo-600 px-5 py-2.5 text-sm font-semibold text-white transition-colors hover:bg-indigo-500"
+            className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
               <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
             </svg>
-            Create First Link
+            Create first link
           </button>
         </div>
       )}

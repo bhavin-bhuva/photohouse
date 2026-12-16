@@ -29,10 +29,10 @@ function Section({
   children: React.ReactNode;
 }) {
   return (
-    <section className="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
-      <div className="border-b border-zinc-100 bg-zinc-50 px-5 py-4">
-        <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
-        {description && <p className="mt-0.5 text-xs text-zinc-400">{description}</p>}
+    <section className="overflow-hidden rounded-xl border border-neutral-200 bg-white shadow-sm">
+      <div className="border-b border-neutral-100 bg-neutral-50 px-5 py-4">
+        <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
+        {description && <p className="mt-0.5 text-xs text-neutral-400">{description}</p>}
       </div>
       <div className="p-5">{children}</div>
     </section>
@@ -51,8 +51,8 @@ function Field({
   return (
     <div className="flex items-start justify-between gap-6">
       <div className="min-w-0 flex-1">
-        <p className="text-sm font-medium text-zinc-900">{label}</p>
-        {hint && <p className="mt-0.5 text-xs text-zinc-400">{hint}</p>}
+        <p className="text-sm font-medium text-neutral-900">{label}</p>
+        {hint && <p className="mt-0.5 text-xs text-neutral-400">{hint}</p>}
       </div>
       <div className="w-72 shrink-0">{children}</div>
     </div>
@@ -79,8 +79,8 @@ function Toggle({
       aria-checked={checked}
       aria-label={label}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-blue-600 ${
-        checked ? "bg-blue-600" : "bg-zinc-200"
+      className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer items-center rounded-full border-2 border-transparent transition-colors focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600 ${
+        checked ? "bg-brand-600" : "bg-neutral-200"
       }`}
     >
       <span
@@ -99,7 +99,7 @@ function SaveButton({ saving, onClick }: { saving: boolean; onClick: () => void 
       type="button"
       onClick={onClick}
       disabled={saving}
-      className="rounded-lg bg-zinc-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-zinc-700 disabled:opacity-50"
+      className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 disabled:opacity-50"
     >
       {saving ? "Saving…" : "Save changes"}
     </button>
@@ -145,44 +145,44 @@ export function PlatformSettingsSection({
 
   return (
     <Section
-      title="Platform Settings"
+      title="Platform settings"
       description="Global configuration that affects all users."
     >
       <div className="space-y-5">
-        <Field label="App Name" hint="Displayed in emails and the maintenance page.">
+        <Field label="App name" hint="Displayed in emails and the maintenance page.">
           <input
             type="text"
             value={appName}
             onChange={(e) => setAppName(e.target.value)}
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base text-zinc-900 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
           />
         </Field>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
-        <Field label="Support Email" hint="Shown on public gallery and error pages.">
+        <Field label="Support email" hint="Shown on public gallery and error pages.">
           <input
             type="email"
             value={supportEmail}
             onChange={(e) => setSupportEmail(e.target.value)}
             placeholder="support@yourcompany.com"
-            className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+            className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
           />
         </Field>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
         <Field
-          label="Maintenance Mode"
+          label="Maintenance mode"
           hint="Redirects /dashboard and /share/* to a maintenance page. Admin panel stays accessible."
         >
           <div className="flex items-center gap-3">
             <Toggle
               checked={maintenanceMode}
               onChange={setMaintenanceMode}
-              label="Maintenance Mode"
+              label="Maintenance mode"
             />
-            <span className={`text-sm font-medium ${maintenanceMode ? "text-amber-600" : "text-zinc-400"}`}>
+            <span className={`text-sm font-medium ${maintenanceMode ? "text-amber-600" : "text-neutral-400"}`}>
               {maintenanceMode ? "On — users will see maintenance page" : "Off"}
             </span>
           </div>
@@ -194,10 +194,10 @@ export function PlatformSettingsSection({
           )}
         </Field>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
         <Field
-          label="New Signups"
+          label="New signups"
           hint="When disabled, the /register page will reject new registrations."
         >
           <div className="flex items-center gap-3">
@@ -208,13 +208,13 @@ export function PlatformSettingsSection({
               activeLabel="Enabled"
               inactiveLabel="Disabled"
             />
-            <span className={`text-sm font-medium ${signupsEnabled ? "text-zinc-400" : "text-red-600"}`}>
+            <span className={`text-sm font-medium ${signupsEnabled ? "text-neutral-400" : "text-red-600"}`}>
               {signupsEnabled ? "Enabled" : "Disabled — no new registrations"}
             </span>
           </div>
         </Field>
 
-        <div className="border-t border-zinc-100 pt-4 flex items-center justify-between">
+        <div className="border-t border-neutral-100 pt-4 flex items-center justify-between">
           <StatusMsg error={err} success={ok} />
           <SaveButton saving={saving} onClick={handleSave} />
         </div>
@@ -239,10 +239,10 @@ function GbInput({
   badgeCls: string;
 }) {
   return (
-    <div className="rounded-xl border border-zinc-200 p-4">
+    <div className="rounded-xl border border-neutral-200 p-4">
       <div className="mb-3 flex items-center gap-2">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeCls}`}>{badge}</span>
-        <span className="text-sm font-medium text-zinc-700">{label}</span>
+        <span className="text-sm font-medium text-neutral-700">{label}</span>
       </div>
       <div className="flex items-center gap-2">
         <input
@@ -251,9 +251,9 @@ function GbInput({
           step="1"
           value={value}
           onChange={(e) => onChange(e.target.value)}
-          className="w-24 rounded-lg border border-zinc-300 px-3 py-1.5 text-base text-zinc-900 focus:border-blue-500 focus:outline-none sm:text-sm"
+          className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
         />
-        <span className="text-sm text-zinc-500">GB</span>
+        <span className="text-sm text-neutral-500">GB</span>
       </div>
     </div>
   );
@@ -301,66 +301,66 @@ export function PlanLimitsSection({
 
   return (
     <Section
-      title="Plan Limits"
+      title="Plan limits"
       description="Changes apply immediately to all existing users of each plan."
     >
       <div className="space-y-5">
         {/* Storage limits */}
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Storage per plan</p>
+          <p className="mb-3 text-xs font-semibold text-neutral-400">Storage per plan</p>
           <div className="grid grid-cols-3 gap-3">
-            <GbInput label="Free"   value={freeGb}   onChange={setFreeGb}   badge="FREE"   badgeCls="bg-zinc-100  text-zinc-700" />
-            <GbInput label="Pro"    value={proGb}     onChange={setProGb}    badge="PRO"    badgeCls="bg-blue-100  text-blue-700" />
-            <GbInput label="Studio" value={studioGb}  onChange={setStudioGb} badge="STUDIO" badgeCls="bg-violet-100 text-violet-700" />
+            <GbInput label="Free"   value={freeGb}   onChange={setFreeGb}   badge="FREE"   badgeCls="bg-neutral-100 text-neutral-700" />
+            <GbInput label="Pro"    value={proGb}     onChange={setProGb}    badge="PRO"    badgeCls="bg-brand-100 text-brand-700" />
+            <GbInput label="Studio" value={studioGb}  onChange={setStudioGb} badge="STUDIO" badgeCls="bg-brand-100 text-brand-700" />
           </div>
         </div>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
         {/* Event limits */}
         <div>
-          <p className="mb-3 text-xs font-semibold uppercase tracking-wide text-zinc-400">Max events per plan</p>
+          <p className="mb-3 text-xs font-semibold text-neutral-400">Max events per plan</p>
           <div className="grid grid-cols-3 gap-3">
-            <div className="rounded-xl border border-zinc-200 p-4">
+            <div className="rounded-xl border border-neutral-200 p-4">
               <div className="mb-3 flex items-center gap-2">
-                <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-semibold text-zinc-700">FREE</span>
-                <span className="text-sm font-medium text-zinc-700">Max events</span>
+                <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">Free</span>
+                <span className="text-sm font-medium text-neutral-700">Max events</span>
               </div>
               <div className="flex items-center gap-2">
                 <input
                   type="number" min="1" step="1" value={evFree}
                   onChange={(e) => setEvFree(e.target.value)}
-                  className="w-24 rounded-lg border border-zinc-300 px-3 py-1.5 text-base text-zinc-900 focus:border-blue-500 focus:outline-none sm:text-sm"
+                  className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                 />
-                <span className="text-sm text-zinc-500">events</span>
+                <span className="text-sm text-neutral-500">events</span>
               </div>
             </div>
-            <div className="rounded-xl border border-zinc-200 p-4">
+            <div className="rounded-xl border border-neutral-200 p-4">
               <div className="mb-3 flex items-center gap-2">
-                <span className="rounded-full bg-blue-100 px-2 py-0.5 text-[11px] font-semibold text-blue-700">PRO</span>
-                <span className="text-sm font-medium text-zinc-700">Max events</span>
+                <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">Pro</span>
+                <span className="text-sm font-medium text-neutral-700">Max events</span>
               </div>
               <div className="flex items-center gap-2">
                 <input
                   type="number" min="1" step="1" value={evPro}
                   onChange={(e) => setEvPro(e.target.value)}
-                  className="w-24 rounded-lg border border-zinc-300 px-3 py-1.5 text-base text-zinc-900 focus:border-blue-500 focus:outline-none sm:text-sm"
+                  className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                 />
-                <span className="text-sm text-zinc-500">events</span>
+                <span className="text-sm text-neutral-500">events</span>
               </div>
             </div>
-            <div className="flex items-center rounded-xl border border-zinc-100 bg-zinc-50 p-4">
+            <div className="flex items-center rounded-xl border border-neutral-100 bg-neutral-50 p-4">
               <div>
                 <div className="mb-1 flex items-center gap-2">
-                  <span className="rounded-full bg-violet-100 px-2 py-0.5 text-[11px] font-semibold text-violet-700">STUDIO</span>
+                  <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">Studio</span>
                 </div>
-                <p className="text-sm text-zinc-400">Unlimited events</p>
+                <p className="text-sm text-neutral-400">Unlimited events</p>
               </div>
             </div>
           </div>
         </div>
 
-        <div className="border-t border-zinc-100 pt-4 flex items-center justify-between">
+        <div className="border-t border-neutral-100 pt-4 flex items-center justify-between">
           <StatusMsg error={err} success={ok} />
           <SaveButton saving={saving} onClick={handleSave} />
         </div>
@@ -438,50 +438,50 @@ export function EmailSettingsSection({
 
   return (
     <Section
-      title="Email Settings"
+      title="Email settings"
       description="Amazon SES credentials and sending diagnostics."
     >
       <div className="space-y-5">
 
         {/* ── SES credentials form ── */}
         <div className="space-y-4">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">AWS SES Credentials</p>
-          <p className="text-xs text-zinc-400 -mt-2">
+          <p className="text-xs font-semibold text-neutral-400">AWS SES credentials</p>
+          <p className="text-xs text-neutral-400 -mt-2">
             DB settings override environment variables. Leave fields blank to use env vars as fallback.
           </p>
 
-          <Field label="From Email" hint="Must be a verified SES identity (e.g. noreply@yourdomain.com).">
+          <Field label="From email" hint="Must be a verified SES identity (e.g. noreply@yourdomain.com).">
             <input
               type="email"
               value={fromEmail}
               onChange={(e) => setFromEmail(e.target.value)}
               placeholder={process.env.NEXT_PUBLIC_SES_FROM_EMAIL ?? "noreply@yourdomain.com"}
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
             />
           </Field>
 
-          <Field label="AWS Region" hint='e.g. "us-east-1" or "ap-south-1"'>
+          <Field label="AWS region" hint='e.g. "us-east-1" or "ap-south-1"'>
             <input
               type="text"
               value={awsRegion}
               onChange={(e) => setAwsRegion(e.target.value)}
               placeholder="us-east-1"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base font-mono text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base font-mono text-neutral-900 placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
             />
           </Field>
 
-          <Field label="Access Key ID" hint="IAM user with SES send permissions.">
+          <Field label="Access key ID" hint="IAM user with SES send permissions.">
             <input
               type="text"
               value={awsKeyId}
               onChange={(e) => setAwsKeyId(e.target.value)}
               placeholder="AKIAIOSFODNN7EXAMPLE"
-              className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base font-mono text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+              className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base font-mono text-neutral-900 placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
             />
           </Field>
 
           <Field
-            label="Secret Access Key"
+            label="Secret access key"
             hint={initialSes.hasSecret ? "A key is stored. Click to replace it." : "Paste your AWS secret access key."}
           >
             <div className="relative">
@@ -500,10 +500,10 @@ export function EmailSettingsSection({
                 }}
                 onChange={(e) => setAwsSecret(e.target.value)}
                 placeholder={initialSes.hasSecret ? "Enter new key to replace…" : "Paste secret access key"}
-                className="w-full rounded-lg border border-zinc-300 px-3 py-2 text-base font-mono text-zinc-900 placeholder-zinc-400 focus:border-blue-500 focus:outline-none focus:ring-1 focus:ring-blue-500 sm:text-sm"
+                className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base font-mono text-neutral-900 placeholder-neutral-400 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
               />
               {initialSes.hasSecret && awsSecret === SECRET_MASK && (
-                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[10px] font-semibold text-emerald-700">
+                <span className="pointer-events-none absolute right-3 top-1/2 -translate-y-1/2 rounded-full bg-emerald-100 px-1.5 py-0.5 text-[11px] font-semibold text-emerald-700">
                   stored
                 </span>
               )}
@@ -516,11 +516,11 @@ export function EmailSettingsSection({
           </div>
         </div>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
         {/* Test email */}
         <Field
-          label="Test Email"
+          label="Test email"
           hint={`Sends a test email to your admin address (${adminEmail}).`}
         >
           <div className="space-y-2">
@@ -528,7 +528,7 @@ export function EmailSettingsSection({
               type="button"
               onClick={handleTestEmail}
               disabled={sending}
-              className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+              className="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
             >
               {sending ? (
                 <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -546,11 +546,11 @@ export function EmailSettingsSection({
           </div>
         </Field>
 
-        <div className="border-t border-zinc-100" />
+        <div className="border-t border-neutral-100" />
 
         {/* SES quota */}
         <Field
-          label="SES Sending Quota"
+          label="SES sending quota"
           hint="24-hour sending limit and current usage from AWS."
         >
           {quota ? (
@@ -558,16 +558,16 @@ export function EmailSettingsSection({
               {/* Usage bar */}
               <div>
                 <div className="mb-1 flex items-center justify-between text-xs">
-                  <span className="text-zinc-500">
+                  <span className="text-neutral-500">
                     {quota.sentLast24Hours.toLocaleString()} of {quota.max24HourSend.toLocaleString()} sent (24h)
                   </span>
-                  <span className={`font-semibold ${quota.percentUsed >= 80 ? "text-red-600" : "text-zinc-600"}`}>
+                  <span className={`font-semibold ${quota.percentUsed >= 80 ? "text-red-600" : "text-neutral-600"}`}>
                     {quota.percentUsed}%
                   </span>
                 </div>
-                <div className="h-2 overflow-hidden rounded-full bg-zinc-100">
+                <div className="h-2 overflow-hidden rounded-full bg-neutral-100">
                   <div
-                    className={`h-full rounded-full transition-all ${
+                    className={`h-full rounded-full transition ${
                       quota.percentUsed >= 80 ? "bg-red-500" : quota.percentUsed >= 50 ? "bg-amber-400" : "bg-emerald-500"
                     }`}
                     style={{ width: `${Math.min(100, quota.percentUsed)}%` }}
@@ -576,20 +576,20 @@ export function EmailSettingsSection({
               </div>
               {/* Stats */}
               <div className="grid grid-cols-2 gap-2 text-xs">
-                <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5">
-                  <p className="text-zinc-400">Max send rate</p>
-                  <p className="mt-0.5 font-semibold text-zinc-800">{quota.maxSendRate}/sec</p>
+                <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-2.5">
+                  <p className="text-neutral-400">Max send rate</p>
+                  <p className="mt-0.5 font-semibold text-neutral-800">{quota.maxSendRate}/sec</p>
                 </div>
-                <div className="rounded-lg border border-zinc-100 bg-zinc-50 p-2.5">
-                  <p className="text-zinc-400">Daily limit</p>
-                  <p className="mt-0.5 font-semibold text-zinc-800">{quota.max24HourSend.toLocaleString()}</p>
+                <div className="rounded-lg border border-neutral-100 bg-neutral-50 p-2.5">
+                  <p className="text-neutral-400">Daily limit</p>
+                  <p className="mt-0.5 font-semibold text-neutral-800">{quota.max24HourSend.toLocaleString()}</p>
                 </div>
               </div>
               <button
                 type="button"
                 onClick={handleLoadQuota}
                 disabled={loadingQ}
-                className="text-xs text-zinc-400 hover:text-zinc-600"
+                className="text-xs text-neutral-400 hover:text-neutral-600"
               >
                 Refresh
               </button>
@@ -600,7 +600,7 @@ export function EmailSettingsSection({
                 type="button"
                 onClick={handleLoadQuota}
                 disabled={loadingQ}
-                className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
               >
                 {loadingQ ? (
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -628,9 +628,9 @@ export function EmailSettingsSection({
 type PlanTier = "FREE" | "PRO" | "STUDIO";
 
 const TIER_BADGE: Record<PlanTier, string> = {
-  FREE:   "bg-zinc-100 text-zinc-700",
-  PRO:    "bg-blue-100 text-blue-700",
-  STUDIO: "bg-violet-100 text-violet-700",
+  FREE:   "bg-neutral-100 text-neutral-700",
+  PRO:    "bg-brand-100 text-brand-700",
+  STUDIO: "bg-brand-100 text-brand-700",
 };
 
 function PlanToggleRow({
@@ -648,7 +648,7 @@ function PlanToggleRow({
     <div className="flex items-center justify-between">
       <div className="flex items-center gap-2">
         <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TIER_BADGE[tier]}`}>{tier}</span>
-        <span className="text-sm text-zinc-700">{label}</span>
+        <span className="text-sm text-neutral-700">{label}</span>
       </div>
       <Toggle checked={checked} onChange={onChange} label={`${tier} ${label}`} />
     </div>
@@ -657,10 +657,10 @@ function PlanToggleRow({
 
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
-    <div className="rounded-xl border border-zinc-200 p-3.5">
-      <p className="text-xs text-zinc-400">{label}</p>
-      <p className="mt-1 text-xl font-bold text-zinc-900">{value}</p>
-      {sub && <p className="mt-0.5 text-[10px] text-zinc-400">{sub}</p>}
+    <div className="rounded-xl border border-neutral-200 p-3.5">
+      <p className="text-xs text-neutral-400">{label}</p>
+      <p className="mt-1 text-xl font-semibold text-neutral-900">{value}</p>
+      {sub && <p className="mt-0.5 text-[11px] text-neutral-400">{sub}</p>}
     </div>
   );
 }
@@ -778,28 +778,28 @@ export function FaceSettingsSection({
 
         {/* ── Global Controls ── */}
         <div className="space-y-5">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Global Controls</p>
+          <p className="text-xs font-semibold text-neutral-400">Global controls</p>
 
           <Field
-            label="Face Detection Feature"
+            label="Face detection feature"
             hint="Master toggle. When off, all face UI is hidden across the entire platform."
           >
             <div className="flex items-center gap-3">
               <Toggle
                 checked={featureEnabled}
                 onChange={setFeatureEnabled}
-                label="Face Detection Feature Enabled"
+                label="Face detection feature enabled"
               />
-              <span className={`text-sm font-medium ${featureEnabled ? "text-zinc-400" : "text-red-600"}`}>
+              <span className={`text-sm font-medium ${featureEnabled ? "text-neutral-400" : "text-red-600"}`}>
                 {featureEnabled ? "Enabled" : "Disabled — face UI hidden platform-wide"}
               </span>
             </div>
           </Field>
 
-          <div className="border-t border-zinc-100" />
+          <div className="border-t border-neutral-100" />
 
           <Field
-            label="Default Face Indexing for New Events"
+            label="Default face indexing for new events"
             hint="When on, face indexing is pre-enabled when photographers create a new event."
           >
             <div className="flex items-center gap-3">
@@ -810,16 +810,16 @@ export function FaceSettingsSection({
                 activeLabel="On by default"
                 inactiveLabel="Off by default"
               />
-              <span className="text-sm text-zinc-400">
+              <span className="text-sm text-neutral-400">
                 {defaultIndexing ? "On by default" : "Off by default"}
               </span>
             </div>
           </Field>
 
-          <div className="border-t border-zinc-100" />
+          <div className="border-t border-neutral-100" />
 
           <Field
-            label="Similarity Threshold"
+            label="Similarity threshold"
             hint="How strict face matching is (0.5 = loose, 0.8 = strict). Default: 0.6."
           >
             <div className="space-y-2">
@@ -831,18 +831,18 @@ export function FaceSettingsSection({
                   step="0.05"
                   value={similarityThreshold}
                   onChange={(e) => setSimilarityThreshold(e.target.value)}
-                  className="w-40 accent-blue-600"
+                  className="w-40 accent-brand-600"
                 />
-                <span className="w-10 text-sm font-mono font-semibold text-zinc-800">{parseFloat(similarityThreshold).toFixed(2)}</span>
+                <span className="w-10 text-sm font-mono font-semibold text-neutral-800">{parseFloat(similarityThreshold).toFixed(2)}</span>
               </div>
-              <div className="flex justify-between text-[10px] text-zinc-400">
+              <div className="flex justify-between text-[11px] text-neutral-400">
                 <span>0.50 — Loose</span>
                 <span>0.80 — Strict</span>
               </div>
             </div>
           </Field>
 
-          <div className="border-t border-zinc-100" />
+          <div className="border-t border-neutral-100" />
 
           <Field
             label="Max Faces per Event"
@@ -855,21 +855,21 @@ export function FaceSettingsSection({
                 step="1000"
                 value={maxPerEvent}
                 onChange={(e) => setMaxPerEvent(e.target.value)}
-                className="w-28 rounded-lg border border-zinc-300 px-3 py-1.5 text-base text-zinc-900 focus:border-blue-500 focus:outline-none sm:text-sm"
+                className="w-28 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
               />
-              <span className="text-sm text-zinc-500">faces</span>
+              <span className="text-sm text-neutral-500">faces</span>
             </div>
           </Field>
 
-          <div className="border-t border-zinc-100 pt-4 flex items-center justify-between">
+          <div className="border-t border-neutral-100 pt-4 flex items-center justify-between">
             <StatusMsg error={globalErr} success={globalOk} />
             <SaveButton saving={savingGlobal} onClick={handleSaveGlobal} />
           </div>
         </div>
 
         {/* ── Face Service Health ── */}
-        <div className="space-y-4 border-t border-zinc-100 pt-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Face Service Health</p>
+        <div className="space-y-4 border-t border-neutral-100 pt-6">
+          <p className="text-xs font-semibold text-neutral-400">Face service health</p>
           {health ? (
             <div className="space-y-3">
               <div className={`flex items-center gap-3 rounded-xl px-4 py-3 ${health.online ? "bg-emerald-50" : "bg-red-50"}`}>
@@ -880,7 +880,7 @@ export function FaceSettingsSection({
                   <p className={`text-sm font-semibold ${health.online ? "text-emerald-800" : "text-red-800"}`}>
                     {health.online ? "Online" : "Offline"}
                   </p>
-                  <p className="text-xs text-zinc-500">
+                  <p className="text-xs text-neutral-500">
                     {health.responseMs}ms · checked {new Date(health.checkedAt).toLocaleTimeString()}
                   </p>
                   {health.detail && (
@@ -892,7 +892,7 @@ export function FaceSettingsSection({
                 type="button"
                 onClick={handleCheckHealth}
                 disabled={checkingHealth}
-                className="text-xs text-zinc-400 hover:text-zinc-600"
+                className="text-xs text-neutral-400 hover:text-neutral-600"
               >
                 Test again
               </button>
@@ -903,7 +903,7 @@ export function FaceSettingsSection({
                 type="button"
                 onClick={handleCheckHealth}
                 disabled={checkingHealth}
-                className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
               >
                 {checkingHealth ? (
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -916,7 +916,7 @@ export function FaceSettingsSection({
                     <path fillRule="evenodd" d="M.664 10.59a1.651 1.651 0 0 1 0-1.186A10.004 10.004 0 0 1 10 3c4.257 0 7.893 2.66 9.336 6.41.147.381.146.804 0 1.186A10.004 10.004 0 0 1 10 17c-4.257 0-7.893-2.66-9.336-6.41ZM14 10a4 4 0 1 1-8 0 4 4 0 0 1 8 0Z" clipRule="evenodd" />
                   </svg>
                 )}
-                {checkingHealth ? "Checking…" : "Test Face Service"}
+                {checkingHealth ? "Checking…" : "Test face service"}
               </button>
               {healthErr && <p className="text-xs text-red-600">{healthErr}</p>}
             </div>
@@ -924,8 +924,8 @@ export function FaceSettingsSection({
         </div>
 
         {/* ── Usage Stats ── */}
-        <div className="space-y-4 border-t border-zinc-100 pt-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Usage Statistics</p>
+        <div className="space-y-4 border-t border-neutral-100 pt-6">
+          <p className="text-xs font-semibold text-neutral-400">Usage statistics</p>
           {stats ? (
             <div className="space-y-3">
               <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
@@ -938,7 +938,7 @@ export function FaceSettingsSection({
                 type="button"
                 onClick={handleLoadStats}
                 disabled={loadingStats}
-                className="text-xs text-zinc-400 hover:text-zinc-600"
+                className="text-xs text-neutral-400 hover:text-neutral-600"
               >
                 Refresh
               </button>
@@ -949,7 +949,7 @@ export function FaceSettingsSection({
                 type="button"
                 onClick={handleLoadStats}
                 disabled={loadingStats}
-                className="flex items-center gap-2 rounded-lg border border-zinc-300 bg-white px-4 py-2 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:opacity-50"
+                className="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50"
               >
                 {loadingStats ? (
                   <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -969,21 +969,21 @@ export function FaceSettingsSection({
         </div>
 
         {/* ── Plan Controls ── */}
-        <div className="space-y-5 border-t border-zinc-100 pt-6">
-          <p className="text-xs font-semibold uppercase tracking-wide text-zinc-400">Plan Controls</p>
+        <div className="space-y-5 border-t border-neutral-100 pt-6">
+          <p className="text-xs font-semibold text-neutral-400">Plan controls</p>
 
           <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
             {/* Face Indexing per plan */}
-            <div className="space-y-3 rounded-xl border border-zinc-200 p-4">
-              <p className="text-xs font-semibold text-zinc-600">Face Indexing Access</p>
+            <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
+              <p className="text-xs font-semibold text-neutral-600">Face indexing access</p>
               <PlanToggleRow tier="FREE"   label="can index faces"   checked={indexingFree}   onChange={setIndexingFree} />
               <PlanToggleRow tier="PRO"    label="can index faces"   checked={indexingPro}    onChange={setIndexingPro} />
               <PlanToggleRow tier="STUDIO" label="can index faces"   checked={indexingStudio} onChange={setIndexingStudio} />
             </div>
 
             {/* Face Search per plan */}
-            <div className="space-y-3 rounded-xl border border-zinc-200 p-4">
-              <p className="text-xs font-semibold text-zinc-600">Customer Face Search Access</p>
+            <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
+              <p className="text-xs font-semibold text-neutral-600">Customer face search access</p>
               <PlanToggleRow tier="FREE"   label="customers can search" checked={searchFree}   onChange={setSearchFree} />
               <PlanToggleRow tier="PRO"    label="customers can search" checked={searchPro}    onChange={setSearchPro} />
               <PlanToggleRow tier="STUDIO" label="customers can search" checked={searchStudio} onChange={setSearchStudio} />
@@ -992,7 +992,7 @@ export function FaceSettingsSection({
 
           {/* Monthly search limits */}
           <div>
-            <p className="mb-3 text-xs font-semibold text-zinc-600">Max Face Searches per Month (0 = unlimited)</p>
+            <p className="mb-3 text-xs font-semibold text-neutral-600">Max Face Searches per Month (0 = unlimited)</p>
             <div className="grid grid-cols-3 gap-3">
               {(
                 [
@@ -1001,7 +1001,7 @@ export function FaceSettingsSection({
                   { tier: "STUDIO" as PlanTier, value: maxSearchesStudio,  setValue: setMaxSearchesStudio, badgeCls: TIER_BADGE.STUDIO },
                 ] as const
               ).map(({ tier, value, setValue, badgeCls }) => (
-                <div key={tier} className="rounded-xl border border-zinc-200 p-4">
+                <div key={tier} className="rounded-xl border border-neutral-200 p-4">
                   <div className="mb-3 flex items-center gap-2">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeCls}`}>{tier}</span>
                   </div>
@@ -1012,19 +1012,19 @@ export function FaceSettingsSection({
                       step="100"
                       value={value}
                       onChange={(e) => setValue(e.target.value)}
-                      className="w-24 rounded-lg border border-zinc-300 px-3 py-1.5 text-base text-zinc-900 focus:border-blue-500 focus:outline-none sm:text-sm"
+                      className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                     />
-                    <span className="text-xs text-zinc-400">/mo</span>
+                    <span className="text-xs text-neutral-400">/mo</span>
                   </div>
                   {value === "0" && (
-                    <p className="mt-1 text-[10px] text-emerald-600">Unlimited</p>
+                    <p className="mt-1 text-[11px] text-emerald-600">Unlimited</p>
                   )}
                 </div>
               ))}
             </div>
           </div>
 
-          <div className="border-t border-zinc-100 pt-4 flex items-center justify-between">
+          <div className="border-t border-neutral-100 pt-4 flex items-center justify-between">
             <StatusMsg error={planErr} success={planOk} />
             <SaveButton saving={savingPlan} onClick={handleSavePlanControls} />
           </div>

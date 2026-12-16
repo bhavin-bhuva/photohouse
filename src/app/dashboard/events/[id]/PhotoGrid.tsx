@@ -59,16 +59,7 @@ function showToast(message: string, ok = true) {
   );
 }
 
-const GRADIENTS = [
-  "from-rose-300 to-orange-200",
-  "from-sky-300 to-blue-200",
-  "from-violet-300 to-purple-200",
-  "from-emerald-300 to-teal-200",
-  "from-amber-300 to-yellow-200",
-  "from-pink-300 to-rose-200",
-  "from-indigo-300 to-blue-200",
-  "from-cyan-300 to-sky-200",
-];
+const GRADIENTS = ["from-neutral-200 to-neutral-200 dark:from-neutral-800 dark:to-neutral-800"];
 function cardGradient(id: string) {
   return GRADIENTS[id.charCodeAt(0) % GRADIENTS.length];
 }
@@ -153,7 +144,7 @@ function Toast({
       role="status"
       aria-live="polite"
       className={`fixed bottom-24 left-1/2 z-50 -translate-x-1/2 rounded-xl px-5 py-3 text-sm font-medium text-white shadow-xl ${
-        ok ? "bg-zinc-900 dark:bg-zinc-100 dark:text-zinc-900" : "bg-red-600"
+        ok ? "bg-neutral-900 dark:bg-neutral-100 dark:text-neutral-900" : "bg-red-600"
       }`}
     >
       {message}
@@ -324,7 +315,7 @@ function Lightbox({
           onPointerUp={handleSwipeEnd}
           onPointerCancel={() => { swipeActive.current = false; setSwipeOffset({ x: 0, y: 0 }); }}
         >
-          <button onClick={prev} disabled={!hasPrev} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.prevAriaLabel} className="absolute left-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
+          <button onClick={prev} disabled={!hasPrev} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.prevAriaLabel} className="absolute left-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
             <ChevronLeftIcon />
           </button>
 
@@ -353,7 +344,7 @@ function Lightbox({
             </div>
           )}
 
-          <button onClick={next} disabled={!hasNext} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.nextAriaLabel} className="absolute right-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition-all hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
+          <button onClick={next} disabled={!hasNext} onPointerDown={(e) => e.stopPropagation()} aria-label={t.lightbox.nextAriaLabel} className="absolute right-5 z-10 hidden rounded-full bg-white/10 p-2.5 text-white backdrop-blur-sm transition hover:bg-white/20 disabled:pointer-events-none disabled:opacity-20 sm:block">
             <ChevronRightIcon />
           </button>
         </div>
@@ -463,45 +454,45 @@ function Lightbox({
 function EmptyState() {
   const t = useT();
   return (
-    <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white py-20 text-center dark:border-zinc-700 dark:bg-zinc-800">
+    <div className="rounded-2xl border-2 border-dashed border-neutral-200 bg-white py-20 text-center dark:border-neutral-800 dark:bg-neutral-900">
       <div className="mx-auto w-48">
         <svg viewBox="0 0 200 160" fill="none" xmlns="http://www.w3.org/2000/svg" className="w-full">
-          <rect x="20" y="30" width="110" height="80" rx="10" className="fill-zinc-100 dark:fill-zinc-700" />
-          <rect x="30" y="22" width="110" height="80" rx="10" className="fill-zinc-200 dark:fill-zinc-600" />
-          <rect x="40" y="14" width="120" height="90" rx="10" className="fill-white dark:fill-zinc-700" />
-          <rect x="40" y="14" width="120" height="90" rx="10" className="stroke-zinc-200 dark:stroke-zinc-600" strokeWidth="1.5" />
-          <rect x="68" y="36" width="64" height="46" rx="7" className="fill-zinc-100 dark:fill-zinc-600" />
-          <path d="M82 36 L86 28 H114 L118 36" className="fill-zinc-100 dark:fill-zinc-600" />
-          <circle cx="100" cy="59" r="14" className="fill-zinc-200 dark:fill-zinc-500" />
-          <circle cx="100" cy="59" r="10" className="fill-white dark:fill-zinc-400" />
-          <circle cx="100" cy="59" r="6" className="fill-zinc-300 dark:fill-zinc-500" />
-          <circle cx="100" cy="59" r="2.5" className="fill-zinc-400 dark:fill-zinc-300" />
-          <circle cx="122" cy="42" r="3" className="fill-zinc-300 dark:fill-zinc-400" />
+          <rect x="20" y="30" width="110" height="80" rx="10" className="fill-neutral-100 dark:fill-neutral-700" />
+          <rect x="30" y="22" width="110" height="80" rx="10" className="fill-neutral-200 dark:fill-neutral-600" />
+          <rect x="40" y="14" width="120" height="90" rx="10" className="fill-white dark:fill-neutral-700" />
+          <rect x="40" y="14" width="120" height="90" rx="10" className="stroke-neutral-200 dark:stroke-neutral-600" strokeWidth="1.5" />
+          <rect x="68" y="36" width="64" height="46" rx="7" className="fill-neutral-100 dark:fill-neutral-600" />
+          <path d="M82 36 L86 28 H114 L118 36" className="fill-neutral-100 dark:fill-neutral-600" />
+          <circle cx="100" cy="59" r="14" className="fill-neutral-200 dark:fill-neutral-500" />
+          <circle cx="100" cy="59" r="10" className="fill-white dark:fill-neutral-400" />
+          <circle cx="100" cy="59" r="6" className="fill-neutral-300 dark:fill-neutral-500" />
+          <circle cx="100" cy="59" r="2.5" className="fill-neutral-400 dark:fill-neutral-300" />
+          <circle cx="122" cy="42" r="3" className="fill-neutral-300 dark:fill-neutral-400" />
           <g className="translate-x-[130px] translate-y-[80px]">
-            <circle cx="16" cy="16" r="16" className="fill-zinc-900 dark:fill-zinc-50" />
-            <path d="M16 22V10M10 16l6-6 6 6" stroke="white" className="dark:stroke-zinc-900" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
+            <circle cx="16" cy="16" r="16" className="fill-neutral-900 dark:fill-neutral-50" />
+            <path d="M16 22V10M10 16l6-6 6 6" stroke="white" className="dark:stroke-neutral-900" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
           </g>
-          <circle cx="80" cy="120" r="4" className="fill-zinc-200 dark:fill-zinc-600" />
-          <circle cx="100" cy="120" r="4" className="fill-zinc-900 dark:fill-zinc-50" />
-          <circle cx="120" cy="120" r="4" className="fill-zinc-200 dark:fill-zinc-600" />
+          <circle cx="80" cy="120" r="4" className="fill-neutral-200 dark:fill-neutral-600" />
+          <circle cx="100" cy="120" r="4" className="fill-neutral-900 dark:fill-neutral-50" />
+          <circle cx="120" cy="120" r="4" className="fill-neutral-200 dark:fill-neutral-600" />
         </svg>
       </div>
-      <p className="mt-4 text-sm font-semibold text-zinc-800 dark:text-zinc-200">{t.common.noPhotosYet}</p>
-      <p className="mt-1 text-sm text-zinc-400">{t.photoGrid.emptySubtitle}</p>
+      <p className="mt-4 text-sm font-semibold text-neutral-800 dark:text-neutral-200">{t.common.noPhotosYet}</p>
+      <p className="mt-1 text-sm text-neutral-400">{t.photoGrid.emptySubtitle}</p>
     </div>
   );
 }
 
 function FilterEmptyState({ groupName }: { groupName: string }) {
   return (
-    <div className="rounded-2xl border-2 border-dashed border-zinc-200 bg-white py-16 text-center dark:border-zinc-700 dark:bg-zinc-800">
-      <svg className="mx-auto h-12 w-12 text-zinc-300 dark:text-zinc-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
+    <div className="rounded-2xl border-2 border-dashed border-neutral-200 bg-white py-16 text-center dark:border-neutral-800 dark:bg-neutral-900">
+      <svg className="mx-auto h-12 w-12 text-neutral-300 dark:text-neutral-600" fill="none" viewBox="0 0 24 24" stroke="currentColor" strokeWidth="1.5">
         <path strokeLinecap="round" strokeLinejoin="round" d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5zm10.5-11.25h.008v.008h-.008V8.25zm.375 0a.375.375 0 11-.75 0 .375.375 0 01.75 0z" />
       </svg>
-      <p className="mt-3 text-sm font-medium text-zinc-600 dark:text-zinc-400">
+      <p className="mt-3 text-sm font-medium text-neutral-600 dark:text-neutral-400">
         No loaded photos in <span className="font-semibold">{groupName}</span>
       </p>
-      <p className="mt-1 text-xs text-zinc-400">Scroll down to load more, or try a different filter.</p>
+      <p className="mt-1 text-xs text-neutral-400">Scroll down to load more, or try a different filter.</p>
     </div>
   );
 }
@@ -538,7 +529,7 @@ function AssignAllBanner({
         <span className="font-medium">
           {count.toLocaleString()} ungrouped {count === 1 ? "photo" : "photos"}
         </span>
-        {" "}— assign all to a group?
+        {""}— assign all to a group?
       </span>
 
       <div className="relative" ref={ref}>
@@ -556,7 +547,7 @@ function AssignAllBanner({
               </svg>
             </button>
             {open && (
-              <div className="absolute right-0 top-full z-30 mt-1 min-w-[160px] rounded-xl border border-zinc-200 bg-white py-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-800">
+              <div className="absolute right-0 top-full z-30 mt-1 min-w-[160px] rounded-xl border border-neutral-200 bg-white py-1 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                 {groups.map((g) => (
                   <button
                     key={g.id}
@@ -564,7 +555,7 @@ function AssignAllBanner({
                       setOpen(false);
                       onAssign(g.id, g.name);
                     }}
-                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                    className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800"
                   >
                     <span
                       className="h-2 w-2 shrink-0 rounded-full"
@@ -593,7 +584,7 @@ function GroupDot({ color, name }: { color: string; name: string }) {
         style={{ backgroundColor: color }}
       />
       {/* CSS tooltip — desktop only, no tooltip on mobile */}
-      <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden whitespace-nowrap rounded-lg bg-zinc-900/90 px-2 py-1 text-xs text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover/dot:opacity-100 dark:bg-zinc-700/90 sm:block">
+      <div className="pointer-events-none absolute bottom-full left-0 mb-1 hidden whitespace-nowrap rounded-lg bg-neutral-900/90 px-2 py-1 text-xs text-white opacity-0 shadow-sm transition-opacity duration-150 group-hover/dot:opacity-100 dark:bg-neutral-800/90 sm:block">
         {name}
       </div>
     </div>
@@ -606,7 +597,7 @@ function NewBadge({ createdAt }: { createdAt: Date }) {
   const isNew = Date.now() - new Date(createdAt).getTime() < 24 * 60 * 60 * 1000;
   if (!isNew) return null;
   return (
-    <div className="absolute right-1.5 top-1.5 z-10 rounded-full bg-green-500 px-1.5 py-0.5 text-[10px] font-semibold leading-none text-white">
+    <div className="absolute right-1.5 top-1.5 z-10 rounded-full bg-green-500 px-1.5 py-0.5 text-[11px] font-semibold leading-none text-white">
       New
     </div>
   );
@@ -677,19 +668,19 @@ function PhotoCard({
 
   return (
     <div
-      className={`group relative overflow-hidden rounded-xl bg-zinc-100 ring-1 transition-all dark:bg-zinc-800 ${
+      className={`group relative overflow-hidden rounded-xl bg-neutral-100 ring-1 transition dark:bg-neutral-900 ${
         deleting ? "opacity-40" : ""
       } ${
         isSelected
-          ? "ring-2 ring-indigo-500 dark:ring-indigo-400"
-          : "ring-zinc-200 dark:ring-zinc-700"
+          ? "ring-2 ring-brand-500 dark:ring-brand-400"
+          : "ring-neutral-200 dark:ring-neutral-800"
       }`}
     >
       {/* ── Image area ── */}
       <div
         role="button"
         tabIndex={0}
-        className={`relative block w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-zinc-400 ${
+        className={`relative block w-full overflow-hidden focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-inset focus-visible:ring-neutral-400 ${
           selectionMode ? "cursor-pointer" : "cursor-zoom-in"
         }`}
         style={{ aspectRatio: photo.width && photo.height ? `${photo.width}/${photo.height}` : "4/3" }}
@@ -699,7 +690,7 @@ function PhotoCard({
         onPointerCancel={handlePointerUp}
         onPointerLeave={handlePointerUp}
         onKeyDown={(e) => {
-          if (e.key === "Enter" || e.key === " ") {
+          if (e.key === "Enter" || e.key === "") {
             selectionMode ? onToggleSelect(false) : onOpen();
           }
         }}
@@ -715,7 +706,7 @@ function PhotoCard({
           <img
             src={photo.thumbnailUrl}
             alt={photo.filename}
-            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+            className="absolute inset-0 h-full w-full object-cover transition-transform duration-300"
             loading="lazy"
           />
         ) : (
@@ -736,13 +727,13 @@ function PhotoCard({
               <div className="absolute inset-0 bg-black/10 transition-colors" />
             )}
             {isSelected && (
-              <div className="absolute inset-0 bg-indigo-500/20 transition-colors" />
+              <div className="absolute inset-0 bg-brand-500/20 transition-colors" />
             )}
             <div className="absolute left-2 top-2 z-10">
               <div
                 className={`flex h-6 w-6 items-center justify-center rounded-full border-2 shadow ${
                   isSelected
-                    ? "border-indigo-500 bg-indigo-500 text-white"
+                    ? "border-brand-500 bg-brand-500 text-neutral-950"
                     : "border-white/80 bg-black/20 text-white backdrop-blur-sm"
                 }`}
               >
@@ -767,7 +758,7 @@ function PhotoCard({
               onClick={(e) => { e.stopPropagation(); setConfirmDelete(true); }}
               disabled={deleting}
               aria-label={t.photoGrid.deleteAriaLabel}
-              className="translate-y-1 rounded-lg bg-white/10 p-1.5 text-white opacity-0 backdrop-blur-sm transition-all group-hover:translate-y-0 group-hover:opacity-100 hover:bg-red-500/80 disabled:pointer-events-none"
+              className="translate-y-1 rounded-lg bg-white/10 p-1.5 text-white opacity-0 backdrop-blur-sm transition group-hover:translate-y-0 group-hover:opacity-100 hover:bg-red-500/80 disabled:pointer-events-none"
             >
               <TrashIcon />
             </button>
@@ -797,7 +788,7 @@ function PhotoCard({
 
         {/* ── Delete error overlay ── */}
         {deleteError && (
-          <div className="absolute inset-x-0 bottom-0 z-20 bg-red-600/90 px-2 py-1 text-center text-[10px] text-white">
+          <div className="absolute inset-x-0 bottom-0 z-20 bg-red-600/90 px-2 py-1 text-center text-[11px] text-white">
             {deleteError}
           </div>
         )}
@@ -840,7 +831,7 @@ function BulkActionBar({
 
   return createPortal(
     <div
-      className="fixed inset-x-0 bottom-0 z-40 border-t border-zinc-200 bg-white/95 shadow-2xl backdrop-blur-sm dark:border-zinc-700 dark:bg-zinc-900/95"
+      className="fixed inset-x-0 bottom-0 z-40 border-t border-neutral-200 bg-white/95 shadow-2xl backdrop-blur-sm dark:border-neutral-800 dark:bg-neutral-950/95"
       style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
     >
       <div className="mx-auto flex min-h-[56px] max-w-6xl items-center justify-between gap-2 px-4 py-2 sm:min-h-[64px] sm:gap-4 sm:px-6 sm:py-3">
@@ -849,11 +840,11 @@ function BulkActionBar({
           <button
             onClick={onExit}
             aria-label="Exit selection mode"
-            className="rounded-lg p-1.5 text-zinc-400 transition-colors hover:bg-zinc-100 hover:text-zinc-600 dark:hover:bg-zinc-800 dark:hover:text-zinc-300"
+            className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-300"
           >
             <XIcon className="h-4 w-4" />
           </button>
-          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
             <span className="sm:hidden">{count} selected</span>
             <span className="hidden sm:inline">{count} {count === 1 ? "photo" : "photos"} selected</span>
           </span>
@@ -861,7 +852,7 @@ function BulkActionBar({
 
         {/* Right: actions */}
         {loading ? (
-          <div className="flex items-center gap-2 text-sm text-zinc-500">
+          <div className="flex items-center gap-2 text-sm text-neutral-500">
             <SpinnerIcon className="h-4 w-4" />
             <span className="hidden sm:inline">Working…</span>
           </div>
@@ -872,24 +863,24 @@ function BulkActionBar({
               <button
                 onClick={() => { setAssignOpen((v) => !v); setDeleteStep(false); }}
                 disabled={groups.length === 0}
-                title="Assign Group"
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:px-3"
+                title="Assign group"
+                className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 sm:px-3"
               >
                 <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                   <path d="M10.75 4.75a.75.75 0 0 0-1.5 0v4.5h-4.5a.75.75 0 0 0 0 1.5h4.5v4.5a.75.75 0 0 0 1.5 0v-4.5h4.5a.75.75 0 0 0 0-1.5h-4.5v-4.5Z" />
                 </svg>
-                <span className="hidden sm:inline">Assign Group</span>
-                <svg className="hidden h-3.5 w-3.5 text-zinc-400 sm:block" viewBox="0 0 20 20" fill="currentColor">
+                <span className="hidden sm:inline">Assign group</span>
+                <svg className="hidden h-3.5 w-3.5 text-neutral-400 sm:block" viewBox="0 0 20 20" fill="currentColor">
                   <path fillRule="evenodd" d="M5.22 8.22a.75.75 0 0 1 1.06 0L10 11.94l3.72-3.72a.75.75 0 1 1 1.06 1.06l-4.25 4.25a.75.75 0 0 1-1.06 0L5.22 9.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
                 </svg>
               </button>
 
               {assignOpen && (
-                <div className="absolute bottom-full right-0 mb-2 min-w-[180px] rounded-xl border border-zinc-200 bg-white py-1 shadow-xl dark:border-zinc-700 dark:bg-zinc-800">
+                <div className="absolute bottom-full right-0 mb-2 min-w-[180px] rounded-xl border border-neutral-200 bg-white py-1 shadow-xl dark:border-neutral-800 dark:bg-neutral-900">
                   {groups.map((g) => (
                     <button
                       key={g.id}
-                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-zinc-700 hover:bg-zinc-50 dark:text-zinc-200 dark:hover:bg-zinc-700"
+                      className="flex w-full items-center gap-2.5 px-3 py-2 text-left text-sm text-neutral-700 hover:bg-neutral-50 dark:text-neutral-200 dark:hover:bg-neutral-800"
                       onClick={() => {
                         setAssignOpen(false);
                         onAssign(g.id, g.name);
@@ -909,14 +900,14 @@ function BulkActionBar({
             {/* Remove Group */}
             <button
               onClick={() => { onRemoveGroup(); setDeleteStep(false); }}
-              title="Remove Group"
-              className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm font-medium text-zinc-700 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-200 dark:hover:bg-zinc-700 sm:px-3"
+              title="Remove group"
+              className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-200 dark:hover:bg-neutral-800 sm:px-3"
             >
               <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M3.28 2.22a.75.75 0 0 0-1.06 1.06l14.5 14.5a.75.75 0 1 0 1.06-1.06l-1.745-1.745a10.029 10.029 0 0 0 3.3-4.38 1.651 1.651 0 0 0 0-1.185A10.004 10.004 0 0 0 9.999 3a9.956 9.956 0 0 0-4.744 1.194L3.28 2.22ZM7.752 6.69l1.092 1.092a2.5 2.5 0 0 1 3.374 3.373l1.091 1.091a4 4 0 0 0-5.557-5.556Z" clipRule="evenodd" />
                 <path d="M10.748 13.93l2.523 2.523a9.987 9.987 0 0 1-3.27.547c-4.258 0-7.894-2.66-9.337-6.41a1.651 1.651 0 0 1 0-1.185A10.007 10.007 0 0 1 2.839 6.02L6.07 9.252a4 4 0 0 0 4.678 4.678Z" />
               </svg>
-              <span className="hidden sm:inline">Remove Group</span>
+              <span className="hidden sm:inline">Remove group</span>
             </button>
 
             {/* Delete — two-step */}
@@ -942,7 +933,7 @@ function BulkActionBar({
               <button
                 onClick={() => setDeleteStep(true)}
                 title="Delete"
-                className="flex items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-2 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-red-400 dark:hover:bg-red-950/30 sm:px-3"
+                className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-2 py-1.5 text-sm font-medium text-red-600 transition-colors hover:bg-red-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-red-400 dark:hover:bg-red-950/30 sm:px-3"
               >
                 <TrashIcon className="h-3.5 w-3.5" />
                 <span className="hidden sm:inline">Delete</span>
@@ -1329,14 +1320,14 @@ export function PhotoGrid({
         >
           <button
             onClick={() => handleFilterChange("all")}
-            className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition-all duration-200 whitespace-nowrap"
+            className="inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition duration-200 whitespace-nowrap"
             style={activeGroupFilter === "all"
               ? { backgroundColor: "#18181b", borderColor: "#18181b", color: "#fff" }
               : { borderColor: "#e4e4e7", backgroundColor: "#fff", color: "#52525b" }
             }
           >
-            All Photos
-            <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${activeGroupFilter === "all" ? "bg-white/20 text-white" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"}`}>
+            All photos
+            <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${activeGroupFilter === "all" ? "bg-white/20 text-white" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"}`}>
               {effectiveTotalPhotoCount.toLocaleString()}
             </span>
           </button>
@@ -1348,8 +1339,8 @@ export function PhotoGrid({
                 key={group.id}
                 onClick={() => handleFilterChange(group.id)}
                 style={isActive ? { backgroundColor: color, borderColor: color } : undefined}
-                className={`inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition-all duration-200 whitespace-nowrap ${
-                  isActive ? "text-white" : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                className={`inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition duration-200 whitespace-nowrap ${
+                  isActive ? "text-white" : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
                 } ${!group.isVisible ? "opacity-60" : ""}`}
               >
                 <span className="h-2 w-2 shrink-0 rounded-full border border-black/10" style={{ backgroundColor: isActive ? "rgba(255,255,255,0.5)" : color }} />
@@ -1360,7 +1351,7 @@ export function PhotoGrid({
                     <path d="M10.748 13.93l2.523 2.523a9.987 9.987 0 0 1-3.27.547c-4.258 0-7.894-2.66-9.337-6.41a1.651 1.651 0 0 1 0-1.185A10.007 10.007 0 0 1 2.839 6.02L6.07 9.252a4 4 0 0 0 4.678 4.678Z" />
                   </svg>
                 )}
-                <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${isActive ? "bg-white/20 text-white dark:bg-black/20" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"}`}>
+                <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${isActive ? "bg-white/20 text-white dark:bg-black/20" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"}`}>
                   {group.photoCount.toLocaleString()}
                 </span>
               </button>
@@ -1368,14 +1359,14 @@ export function PhotoGrid({
           })}
           <button
             onClick={() => handleFilterChange("ungrouped")}
-            className={`inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition-all duration-200 whitespace-nowrap ${
+            className={`inline-flex shrink-0 items-center gap-1.5 h-9 rounded-full border px-4 text-sm font-medium transition duration-200 whitespace-nowrap ${
               activeGroupFilter === "ungrouped"
-                ? "border-zinc-900 bg-zinc-900 text-white dark:border-zinc-100 dark:bg-zinc-100 dark:text-zinc-900"
-                : "border-zinc-200 bg-white text-zinc-600 hover:border-zinc-300 dark:border-zinc-700 dark:bg-zinc-800 dark:text-zinc-400"
+                ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
+                : "border-neutral-200 bg-white text-neutral-600 hover:border-neutral-300 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400"
             }`}
           >
             Ungrouped
-            <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${activeGroupFilter === "ungrouped" ? "bg-white/20 text-white dark:bg-black/20" : "bg-zinc-100 text-zinc-500 dark:bg-zinc-700 dark:text-zinc-400"}`}>
+            <span className={`rounded-full px-1.5 py-0.5 text-xs tabular-nums ${activeGroupFilter === "ungrouped" ? "bg-white/20 text-white dark:bg-black/20" : "bg-neutral-100 text-neutral-500 dark:bg-neutral-800 dark:text-neutral-400"}`}>
               {ungroupedCount.toLocaleString()}
             </span>
           </button>
@@ -1386,7 +1377,7 @@ export function PhotoGrid({
           {!selectionMode ? (
             <button
               onClick={enterSelectionMode}
-              className="hidden sm:flex h-9 items-center gap-2 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              className="hidden sm:flex h-9 items-center gap-2 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800"
             >
               <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
@@ -1396,7 +1387,7 @@ export function PhotoGrid({
           ) : (
             <button
               onClick={exitSelectionMode}
-              className="hidden sm:flex h-9 items-center gap-1.5 rounded-lg border border-zinc-300 bg-white px-3 text-sm font-medium text-zinc-600 transition-colors hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-800 dark:text-zinc-400 dark:hover:bg-zinc-700"
+              className="hidden sm:flex h-9 items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 text-sm font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800"
             >
               <XIcon className="h-4 w-4" />
               Exit
@@ -1408,21 +1399,21 @@ export function PhotoGrid({
       {/* Selection mode secondary controls */}
       {selectionMode && (
         <div className="mb-3 flex flex-wrap items-center gap-2">
-          <span className="text-sm font-medium text-zinc-700 dark:text-zinc-300">
+          <span className="text-sm font-medium text-neutral-700 dark:text-neutral-300">
             {selectedCount} selected
           </span>
           <button
             onClick={selectAll}
-            className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-600"
+            className="rounded-md border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-50 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
           >
-            Select All
+            Select all
           </button>
           <button
             onClick={deselectAll}
             disabled={selectedCount === 0}
-            className="rounded-md border border-zinc-300 bg-white px-2.5 py-1 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40 dark:border-zinc-600 dark:bg-zinc-700 dark:text-zinc-400 dark:hover:bg-zinc-600"
+            className="rounded-md border border-neutral-300 bg-white px-2.5 py-1 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40 dark:border-neutral-700 dark:bg-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-700"
           >
-            Deselect All
+            Deselect all
           </button>
         </div>
       )}
@@ -1471,12 +1462,12 @@ export function PhotoGrid({
 
           {/* ── Progressive-load footer ── */}
           {hasMore ? (
-            <div ref={sentinelRef} className="mt-6 flex items-center justify-center gap-2 py-4 text-sm text-zinc-400 dark:text-zinc-500">
+            <div ref={sentinelRef} className="mt-6 flex items-center justify-center gap-2 py-4 text-sm text-neutral-400 dark:text-neutral-500">
               <SpinnerIcon className="h-4 w-4" />
               {t.photoGrid.loadingMore}
             </div>
           ) : allPhotos.length > BATCH_SIZE ? (
-            <p className="mt-6 py-4 text-center text-sm text-zinc-400 dark:text-zinc-500">
+            <p className="mt-6 py-4 text-center text-sm text-neutral-400 dark:text-neutral-500">
               {t.photoGrid.allPhotosLoaded(allPhotos.length)}
             </p>
           ) : null}

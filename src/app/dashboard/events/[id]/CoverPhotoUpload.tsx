@@ -43,7 +43,6 @@ export function CoverPhotoUpload({
   const router = useRouter();
 
   const displayUrl = previewUrl ?? currentCoverUrl;
-  const hasCover = Boolean(displayUrl);
 
   async function handleFile(file: File) {
     if (!file.type.startsWith("image/")) {
@@ -89,57 +88,65 @@ export function CoverPhotoUpload({
     }
   }
 
-  return (
-    <div className="group relative w-full overflow-hidden bg-zinc-100 dark:bg-zinc-800/60"
-      style={{ height: 220 }}
-    >
-      {/* ── Cover image or placeholder ── */}
-      {displayUrl ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img
-          src={displayUrl}
-          alt={t.coverPhoto.altText}
-          className="h-full w-full object-cover"
-        />
-      ) : (
-        <div className="flex h-full flex-col items-center justify-center gap-3 border-b border-dashed border-zinc-300 dark:border-zinc-700">
-          <svg className="h-10 w-10 text-zinc-300 dark:text-zinc-600" fill="currentColor" viewBox="0 0 24 24">
-            <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
-            <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
-          </svg>
-          <p className="text-sm text-zinc-400">{t.coverPhoto.noCover}</p>
+  // No cover yet: a slim row instead of an empty band
+  if (!displayUrl) {
+    return (
+      <div className="border-b border-neutral-200 dark:border-white/[0.08]">
+        <div className="mx-auto flex h-14 max-w-6xl items-center justify-between gap-4 px-4 sm:px-10">
+          <p className="text-sm text-neutral-500 dark:text-neutral-400">{t.coverPhoto.noCover}</p>
+          <button
+            onClick={() => inputRef.current?.click()}
+            disabled={uploading}
+            className="inline-flex h-8 items-center gap-2 rounded-lg border border-neutral-200 px-3 text-sm text-neutral-700 transition-colors hover:bg-neutral-100 disabled:opacity-50 dark:border-white/[0.10] dark:text-neutral-200 dark:hover:bg-white/[0.06]"
+          >
+            {uploading ? <SpinnerIcon /> : <CameraIcon />}
+            {uploading ? t.coverPhoto.uploading : t.coverPhoto.addButton}
+          </button>
+          {error && <p className="text-sm text-status-error">{error}</p>}
+          <input
+            ref={inputRef}
+            type="file"
+            accept="image/*"
+            className="hidden"
+            onChange={(e) => {
+              const file = e.target.files?.[0];
+              if (file) handleFile(file);
+            }}
+          />
         </div>
-      )}
+      </div>
+    );
+  }
+
+  return (
+    <div className="group relative h-56 w-full overflow-hidden bg-neutral-100 dark:bg-neutral-950 sm:h-72">
+      {/* eslint-disable-next-line @next/next/no-img-element */}
+      <img src={displayUrl} alt={t.coverPhoto.altText} className="h-full w-full object-cover" />
 
       {/* Uploading progress overlay */}
       {uploading && (
-        <div className="absolute inset-0 flex items-center justify-center bg-black/40 backdrop-blur-sm">
-          {/* Intentional light button over photo */}
-          <div className="flex items-center gap-2 rounded-xl bg-white/90 px-4 py-2.5 text-sm font-medium text-zinc-900 dark:bg-white/90 dark:text-zinc-900">
+        <div className="absolute inset-0 flex items-center justify-center bg-black/40">
+          <div className="flex items-center gap-2 rounded-lg bg-white/90 px-4 py-2.5 text-sm font-medium text-neutral-900">
             <SpinnerIcon />
             {t.coverPhoto.uploading}
           </div>
         </div>
       )}
 
-      {/* ── Change / Add button — visible on hover ── */}
+      {/* Change — visible on hover or keyboard focus */}
       {!uploading && (
         <button
           onClick={() => inputRef.current?.click()}
-          className={`absolute flex items-center gap-2 rounded-lg px-3 py-2 text-xs font-medium shadow-sm backdrop-blur-sm transition-all
-            ${hasCover
-              ? "bottom-3 right-3 bg-black/50 text-white opacity-0 hover:bg-black/70 group-hover:opacity-100"
-              : "bottom-1/2 left-1/2 -translate-x-1/2 translate-y-1/2 bg-white text-zinc-800 ring-1 ring-zinc-200 hover:bg-zinc-50 dark:bg-zinc-700 dark:text-zinc-200 dark:ring-zinc-600"
-            }`}
+          className="absolute bottom-3 right-3 flex items-center gap-2 rounded-lg bg-black/60 px-3 py-2 text-sm text-white opacity-0 transition-opacity hover:bg-black/75 focus-visible:opacity-100 group-hover:opacity-100"
         >
           <CameraIcon />
-          {hasCover ? t.coverPhoto.changeButton : t.coverPhoto.addButton}
+          {t.coverPhoto.changeButton}
         </button>
       )}
 
       {/* Error */}
       {error && (
-        <p className="absolute bottom-3 left-3 rounded-lg bg-red-500/90 px-3 py-1.5 text-xs font-medium text-white">
+        <p className="absolute bottom-3 left-3 rounded-lg bg-black/70 px-3 py-1.5 text-sm text-white">
           {error}
         </p>
       )}

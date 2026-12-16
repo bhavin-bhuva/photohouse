@@ -22,14 +22,14 @@ type SectionDef = {
 };
 
 const SECTIONS: SectionDef[] = [
-  { id: "event-details",  title: "Event Details",         subtitle: "Edit event name, date, and description." },
-  { id: "shared-links",   title: "Shared Links",           subtitle: "Manage links and access settings for client galleries." },
-  { id: "gallery",        title: "Gallery Customisation",  subtitle: "Choose themes, welcome screens, and display options." },
-  { id: "photo-groups",   title: "Photo Groups",           subtitle: "Organise photos into labelled groups for clients." },
-  { id: "face-detection", title: "Face Detection",         subtitle: "Enable automatic face indexing for client face search." },
-  { id: "ai-culling",     title: "AI Culling",             subtitle: "Review and apply AI photo selection suggestions." },
-  { id: "watermark",      title: "Watermark",              subtitle: "Apply your studio watermark to client downloads." },
-  { id: "danger-zone",    title: "Danger Zone",            subtitle: "Irreversible actions — proceed with caution.", destructive: true },
+  { id: "event-details",  title: "Event details",         subtitle: "Name, date and description" },
+  { id: "shared-links",   title: "Shared links",           subtitle: "Links your clients open, and who can open them" },
+  { id: "gallery",        title: "Gallery customisation",  subtitle: "Theme, welcome screen and what the gallery shows" },
+  { id: "photo-groups",   title: "Photo groups",           subtitle: "Group photos so clients can filter them" },
+  { id: "face-detection", title: "Face detection",         subtitle: "Lets clients find their photos with a selfie" },
+  { id: "ai-culling",     title: "AI culling",             subtitle: "Flags blurred, blinking and duplicate shots for review" },
+  { id: "watermark",      title: "Watermark",              subtitle: "Your mark on the photos clients download" },
+  { id: "danger-zone",    title: "Danger zone",            subtitle: "Archive, revoke or delete. Deleting cannot be undone", destructive: true },
 ];
 
 export default async function EventSettingsPage({
@@ -134,7 +134,7 @@ export default async function EventSettingsPage({
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ev = event as any;
   const plan = (subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
-  const brandColor = studioProfile?.brandColor ?? "#6366f1";
+  const brandColor = studioProfile?.brandColor ?? "#1a1a1a";
 
   const studioLogoUrl = studioProfile?.logoS3Key
     ? (getCloudfrontSignedUrl(studioProfile.logoS3Key) ?? null)
@@ -167,12 +167,12 @@ export default async function EventSettingsPage({
     : null;
 
   const navItems: NavItem[] = [
-    { id: "event-details",  label: "Event Details",  icon: "event-details" },
-    { id: "shared-links",   label: "Shared Links",   icon: "shared-links", badge: activeLinksCount > 0 ? String(activeLinksCount) : null },
+    { id: "event-details",  label: "Event details",  icon: "event-details" },
+    { id: "shared-links",   label: "Shared links",   icon: "shared-links", badge: activeLinksCount > 0 ? String(activeLinksCount) : null },
     { id: "gallery",        label: "Customisation",  icon: "gallery" },
-    { id: "photo-groups",   label: "Photo Groups",   icon: "photo-groups", badge: groups.length > 0 ? String(groups.length) : null },
-    { id: "face-detection", label: "Face Detection", icon: "face-detection", badge: ev.faceIndexingEnabled ? "On" : "Off", badgeVariant: ev.faceIndexingEnabled ? "success" : "muted" },
-    { id: "ai-culling",     label: "AI Culling",     icon: "ai-culling",
+    { id: "photo-groups",   label: "Photo groups",   icon: "photo-groups", badge: groups.length > 0 ? String(groups.length) : null },
+    { id: "face-detection", label: "Face detection", icon: "face-detection", badge: ev.faceIndexingEnabled ? "On" : "Off", badgeVariant: ev.faceIndexingEnabled ? "success" : "muted" },
+    { id: "ai-culling",     label: "AI culling",     icon: "ai-culling",
       badge: cullReview > 0 ? String(cullReview) : null,
       badgeVariant: cullReview > 0 ? "default" : undefined },
     { id: "watermark",      label: "Watermark",      icon: "watermark",
@@ -193,21 +193,21 @@ export default async function EventSettingsPage({
             {/* Section heading — hidden on mobile (redundant with sticky pill tabs) */}
             <div className="hidden items-center gap-3 md:flex">
               <h2
-                className={`text-[22px] font-bold leading-tight ${
+                className={`text-xl font-medium leading-tight ${
                   section.destructive
-                    ? "text-red-600 dark:text-red-400"
-                    : "text-zinc-900 dark:text-zinc-50"
+                    ? "text-neutral-900 dark:text-neutral-50"
+                    : "text-neutral-900 dark:text-neutral-50"
                 }`}
               >
                 {section.title}
               </h2>
               {section.id === "watermark" && plan === "FREE" && (
-                    <span className="rounded-full bg-amber-100 px-2.5 py-1 text-xs font-semibold text-amber-700 dark:bg-amber-950 dark:text-amber-300">
-                      PRO
+                    <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">
+                      Pro
                     </span>
                   )}
                 </div>
-            <p className="mt-1 hidden text-sm text-zinc-500 md:block dark:text-zinc-400">{section.subtitle}</p>
+            <p className="mt-1 hidden text-sm text-neutral-500 md:block dark:text-neutral-400">{section.subtitle}</p>
 
             <div className="mt-6 md:mt-6">
                   {section.id === "event-details" && (
@@ -330,7 +330,7 @@ export default async function EventSettingsPage({
             </div>
 
             {i < SECTIONS.length - 1 && (
-              <hr className="my-10 border-zinc-200 dark:border-zinc-800" />
+              <hr className="my-10 border-neutral-200 dark:border-neutral-900" />
             )}
           </section>
         ))}

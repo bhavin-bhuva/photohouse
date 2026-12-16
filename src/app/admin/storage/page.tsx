@@ -20,9 +20,9 @@ function pct(used: bigint, limit: bigint): number {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-zinc-100  text-zinc-600" },
-  PRO:    { label: "Pro",    cls: "bg-blue-100  text-blue-700" },
-  STUDIO: { label: "Studio", cls: "bg-violet-100 text-violet-700" },
+  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
+  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
+  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -112,33 +112,39 @@ export default async function StoragePage() {
       {/* ── Header row with Recalculate All ── */}
       <div className="flex items-center justify-between">
         <div>
-          <h1 className="text-lg font-semibold text-zinc-900">Storage Overview</h1>
-          <p className="text-xs text-zinc-400 mt-0.5">{allUsers.length} photographers · {fmtBytes(totalUsedBytes)} used platform-wide</p>
+          <h1 className="text-lg font-semibold text-neutral-900">Storage overview</h1>
+          <p className="text-xs text-neutral-400 mt-0.5">{allUsers.length} photographers · {fmtBytes(totalUsedBytes)} used platform-wide</p>
         </div>
         <RecalculateAllButton />
       </div>
 
       {/* ── Overall stats ── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-        <div className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <p className="text-xs font-medium text-zinc-500">Total Used</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{fmtBytes(totalUsedBytes)}</p>
-          <p className="mt-0.5 text-xs text-zinc-400">of {fmtBytes(totalLimitBytes)} provisioned</p>
+        <div className="rounded-xl border border-border bg-surface-card p-5">
+          <p className="text-xs font-medium text-neutral-500">Total used</p>
+          <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight text-neutral-900">{fmtBytes(totalUsedBytes)}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">of {fmtBytes(totalLimitBytes)} provisioned</p>
         </div>
-        <div className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <p className="text-xs font-medium text-zinc-500">Photographers</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-zinc-900">{allUsers.length.toLocaleString()}</p>
-          <p className="mt-0.5 text-xs text-zinc-400">total accounts</p>
+        <div className="rounded-xl border border-border bg-surface-card p-5">
+          <p className="text-xs font-medium text-neutral-500">Photographers</p>
+          <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight text-neutral-900">{allUsers.length.toLocaleString()}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">total accounts</p>
         </div>
-        <div className="rounded-xl border border-amber-200 bg-amber-50 p-5 shadow-sm">
-          <p className="text-xs font-medium text-amber-600">≥ 90% Full</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-amber-700">{usersOver90}</p>
-          <p className="mt-0.5 text-xs text-amber-500">users near limit</p>
+        <div className="rounded-xl border border-border bg-surface-card p-5">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-500">
+            {usersOver90 > 0 && <span className="h-1.5 w-1.5 rounded-full bg-status-warning" />}
+            Over 90% full
+          </p>
+          <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight text-neutral-900">{usersOver90}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">near their limit</p>
         </div>
-        <div className="rounded-xl border border-red-200 bg-red-50 p-5 shadow-sm">
-          <p className="text-xs font-medium text-red-600">Over Limit</p>
-          <p className="mt-1 text-2xl font-bold tracking-tight text-red-700">{usersOver100}</p>
-          <p className="mt-0.5 text-xs text-red-400">users exceeded</p>
+        <div className="rounded-xl border border-border bg-surface-card p-5">
+          <p className="flex items-center gap-1.5 text-xs font-medium text-neutral-500">
+            {usersOver100 > 0 && <span className="h-1.5 w-1.5 rounded-full bg-status-error" />}
+            Over limit
+          </p>
+          <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight text-neutral-900">{usersOver100}</p>
+          <p className="mt-0.5 text-xs text-neutral-400">above their limit</p>
         </div>
       </div>
 
@@ -146,21 +152,21 @@ export default async function StoragePage() {
       <div className="grid gap-4 lg:grid-cols-2">
 
         {/* Storage by plan chart */}
-        <section className="rounded-xl border border-border bg-surface-card p-5 shadow-sm">
-          <h2 className="mb-4 text-sm font-semibold text-zinc-900">Storage by Plan Tier</h2>
+        <section className="rounded-xl border border-border bg-surface-card p-5">
+          <h2 className="mb-4 text-sm font-semibold text-neutral-900">Storage by plan tier</h2>
           <StorageChart data={planBreakdown} />
           <div className="mt-4 grid grid-cols-3 gap-3">
             {planBreakdown.map((p) => {
               const badge = PLAN_BADGE[p.plan];
               return (
-                <div key={p.plan} className="rounded-lg border border-zinc-100 p-3">
+                <div key={p.plan} className="rounded-lg border border-neutral-100 p-3">
                   <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>
                     {badge.label}
                   </span>
-                  <p className="mt-1.5 text-sm font-semibold text-zinc-800">
+                  <p className="mt-1.5 text-sm font-semibold text-neutral-800">
                     {fmtBytes(BigInt(p.totalBytes))}
                   </p>
-                  <p className="text-xs text-zinc-400">{p.userCount} user{p.userCount !== 1 ? "s" : ""}</p>
+                  <p className="text-xs text-neutral-400">{p.userCount} user{p.userCount !== 1 ? "s" : ""}</p>
                 </div>
               );
             })}
@@ -169,35 +175,35 @@ export default async function StoragePage() {
 
         {/* Top 10 table */}
         <section className="rounded-xl border border-border bg-surface-card shadow-sm">
-          <div className="border-b border-zinc-100 px-5 py-4">
-            <h2 className="text-sm font-semibold text-zinc-900">Top 10 by Storage Used</h2>
+          <div className="border-b border-neutral-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-neutral-900">Top 10 by storage used</h2>
           </div>
           <table className="min-w-full text-sm">
             <thead>
-              <tr className="border-b border-zinc-100 bg-zinc-50">
+              <tr className="border-b border-neutral-100 bg-neutral-50">
                 {["#", "Photographer", "Plan", "Used", "Photos"].map((h) => (
-                  <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold uppercase tracking-wide text-zinc-400">
+                  <th key={h} className="px-4 py-2.5 text-left text-xs font-semibold text-neutral-400">
                     {h}
                   </th>
                 ))}
               </tr>
             </thead>
-            <tbody className="divide-y divide-zinc-50">
+            <tbody className="divide-y divide-neutral-50">
               {top10.map((u, i) => {
                 const tier  = (u.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
                 const badge = PLAN_BADGE[tier];
                 const p     = pct(u.storageUsedBytes, u.storageLimit);
                 return (
-                  <tr key={u.id} className="hover:bg-zinc-50">
-                    <td className="px-4 py-2.5 text-xs font-semibold text-zinc-300">{i + 1}</td>
+                  <tr key={u.id} className="hover:bg-neutral-50">
+                    <td className="px-4 py-2.5 text-xs font-semibold text-neutral-300">{i + 1}</td>
                     <td className="px-4 py-2.5">
                       <Link
                         href={`/admin/photographers/${u.id}`}
-                        className="font-medium text-zinc-800 hover:text-blue-600 hover:underline"
+                        className="font-medium text-neutral-800 hover:text-brand-700 hover:underline"
                       >
-                        {u.name ?? <span className="italic text-zinc-400">No name</span>}
+                        {u.name ?? <span className="italic text-neutral-400">No name</span>}
                       </Link>
-                      <p className="text-xs text-zinc-400 truncate max-w-[140px]">{u.email}</p>
+                      <p className="text-xs text-neutral-400 truncate max-w-[140px]">{u.email}</p>
                     </td>
                     <td className="px-4 py-2.5">
                       <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>
@@ -205,11 +211,11 @@ export default async function StoragePage() {
                       </span>
                     </td>
                     <td className="px-4 py-2.5">
-                      <span className={`font-mono text-xs tabular-nums ${p >= 90 ? "text-red-600 font-semibold" : "text-zinc-700"}`}>
+                      <span className={`font-mono text-xs tabular-nums ${p >= 90 ? "text-red-600 font-semibold" : "text-neutral-700"}`}>
                         {fmtBytes(u.storageUsedBytes)}
                       </span>
                     </td>
-                    <td className="px-4 py-2.5 tabular-nums text-xs text-zinc-500">
+                    <td className="px-4 py-2.5 tabular-nums text-xs text-neutral-500">
                       {(photoCountByUser.get(u.id) ?? 0).toLocaleString()}
                     </td>
                   </tr>
@@ -223,8 +229,8 @@ export default async function StoragePage() {
       {/* ── Full per-photographer table ── */}
       <section className="space-y-2">
         <div className="flex items-center gap-2">
-          <h2 className="text-sm font-semibold text-zinc-900">All Photographers</h2>
-          <div className="flex items-center gap-3 ml-4 text-xs text-zinc-400">
+          <h2 className="text-sm font-semibold text-neutral-900">All photographers</h2>
+          <div className="flex items-center gap-3 ml-4 text-xs text-neutral-400">
             <span className="flex items-center gap-1.5">
               <span className="inline-block h-2.5 w-2.5 rounded-sm bg-amber-200 border border-amber-300" />
               ≥ 90% full

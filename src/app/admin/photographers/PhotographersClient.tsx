@@ -59,9 +59,9 @@ function timeAgo(iso: string | null): string {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-zinc-100 text-zinc-600" },
-  PRO:    { label: "Pro",    cls: "bg-blue-100 text-blue-700" },
-  STUDIO: { label: "Studio", cls: "bg-violet-100 text-violet-700" },
+  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
+  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
+  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
 };
 
 // ─── Sort icon ────────────────────────────────────────────────────────────────
@@ -69,7 +69,7 @@ const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
 function SortIcon({ active, dir }: { active: boolean; dir: "asc" | "desc" }) {
   return (
     <svg
-      className={`ml-1 inline h-3 w-3 shrink-0 ${active ? "text-blue-600" : "text-zinc-300"}`}
+      className={`ml-1 inline h-3 w-3 shrink-0 ${active ? "text-brand-700" : "text-neutral-300"}`}
       viewBox="0 0 12 12"
       fill="currentColor"
       aria-hidden="true"
@@ -99,9 +99,9 @@ function ModalShell({ title, onClose, children }: { title: string; onClose: () =
     <div className="fixed inset-0 z-60 flex items-center justify-center p-4" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
       <div className="relative z-10 w-full max-w-md overflow-hidden rounded-2xl border border-border bg-surface-elevated shadow-2xl shadow-black/10">
-        <div className="flex items-center justify-between border-b border-zinc-100 px-6 py-4">
-          <h2 className="text-sm font-semibold text-zinc-900">{title}</h2>
-          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-lg text-zinc-400 hover:bg-zinc-100 hover:text-zinc-600">
+        <div className="flex items-center justify-between border-b border-neutral-100 px-6 py-4">
+          <h2 className="text-sm font-semibold text-neutral-900">{title}</h2>
+          <button onClick={onClose} className="flex h-9 w-9 items-center justify-center rounded-lg text-neutral-400 hover:bg-neutral-100 hover:text-neutral-600">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path d="M6.28 5.22a.75.75 0 0 0-1.06 1.06L8.94 10l-3.72 3.72a.75.75 0 1 0 1.06 1.06L10 11.06l3.72 3.72a.75.75 0 1 0 1.06-1.06L11.06 10l3.72-3.72a.75.75 0 0 0-1.06-1.06L10 8.94 6.28 5.22Z" /></svg>
           </button>
         </div>
@@ -129,7 +129,7 @@ function ModalActions({ onCancel, onConfirm, confirmLabel, confirmCls, pending }
         type="button"
         onClick={onCancel}
         disabled={pending}
-        className="rounded-lg border border-zinc-300 px-4 py-2 text-sm font-medium text-zinc-700 hover:bg-zinc-50 disabled:opacity-50"
+        className="rounded-lg border border-neutral-300 px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 disabled:opacity-50"
       >
         Cancel
       </button>
@@ -172,15 +172,15 @@ function ChangePlanModal({ userId, userName, currentPlan, planOptions, onClose, 
   return (
     <ModalShell title={`Change Plan — ${userName}`} onClose={onClose}>
       {error && <ErrorMsg msg={error} />}
-      <p className="mb-4 text-sm text-zinc-500">Select the new plan for this account.</p>
+      <p className="mb-4 text-sm text-neutral-500">Select the new plan for this account.</p>
       <div className="space-y-2">
         {plans.map((p) => (
           <label
             key={p.value}
             className={`flex cursor-pointer items-center gap-3 rounded-xl border px-4 py-3 transition-colors ${
               selected === p.value
-                ? "border-blue-500 bg-blue-50"
-                : "border-zinc-200 hover:border-zinc-300 hover:bg-zinc-50"
+                ? "border-brand-500 bg-brand-50"
+                : "border-neutral-200 hover:border-neutral-300 hover:bg-neutral-50"
             }`}
           >
             <input
@@ -189,11 +189,11 @@ function ChangePlanModal({ userId, userName, currentPlan, planOptions, onClose, 
               value={p.value}
               checked={selected === p.value}
               onChange={() => setSelected(p.value)}
-              className="accent-blue-600"
+              className="accent-brand-600"
             />
             <div>
-              <p className="text-sm font-medium text-zinc-900">{p.label}</p>
-              <p className="text-xs text-zinc-400">{p.desc}</p>
+              <p className="text-sm font-medium text-neutral-900">{p.label}</p>
+              <p className="text-xs text-neutral-400">{p.desc}</p>
             </div>
           </label>
         ))}
@@ -201,8 +201,8 @@ function ChangePlanModal({ userId, userName, currentPlan, planOptions, onClose, 
       <ModalActions
         onCancel={onClose}
         onConfirm={submit}
-        confirmLabel="Save Plan"
-        confirmCls="bg-blue-600 hover:bg-blue-700"
+        confirmLabel="Save plan"
+        confirmCls="bg-neutral-900 hover:bg-neutral-700"
         pending={pending}
       />
     </ModalShell>
@@ -231,23 +231,23 @@ function SuspendModal({ userId, userName, onClose, onDone }: {
   return (
     <ModalShell title={`Suspend Account — ${userName}`} onClose={onClose}>
       {error && <ErrorMsg msg={error} />}
-      <p className="mb-4 text-sm text-zinc-500">
+      <p className="mb-4 text-sm text-neutral-500">
         This will immediately prevent the user from logging in. You can unsuspend at any time.
       </p>
       <div className="mb-4">
-        <label className="block text-sm font-medium text-zinc-700">Reason <span className="text-zinc-400">(optional)</span></label>
+        <label className="block text-sm font-medium text-neutral-700">Reason <span className="text-neutral-400">(optional)</span></label>
         <textarea
           value={reason}
           onChange={(e) => setReason(e.target.value)}
           rows={3}
           placeholder="Policy violation, spam, etc."
-          className="mt-1.5 block w-full resize-none rounded-lg border border-zinc-300 px-3 py-2 text-base placeholder-zinc-400 focus:border-zinc-500 focus:outline-none focus:ring-1 focus:ring-zinc-500 sm:text-sm"
+          className="mt-1.5 block w-full resize-none rounded-lg border border-neutral-300 px-3 py-2 text-base placeholder-neutral-400 focus:border-neutral-500 focus:outline-none focus:ring-1 focus:ring-neutral-500 sm:text-sm"
         />
       </div>
       <ModalActions
         onCancel={onClose}
         onConfirm={submit}
-        confirmLabel="Suspend Account"
+        confirmLabel="Suspend account"
         confirmCls="bg-red-600 hover:bg-red-700"
         pending={pending}
       />
@@ -276,13 +276,13 @@ function UnsuspendModal({ userId, userName, onClose, onDone }: {
   return (
     <ModalShell title={`Unsuspend Account — ${userName}`} onClose={onClose}>
       {error && <ErrorMsg msg={error} />}
-      <p className="mb-6 text-sm text-zinc-500">
-        This will restore full access to <strong className="text-zinc-800">{userName}</strong>&apos;s account immediately.
+      <p className="mb-6 text-sm text-neutral-500">
+        This will restore full access to <strong className="text-neutral-800">{userName}</strong>&apos;s account immediately.
       </p>
       <ModalActions
         onCancel={onClose}
         onConfirm={submit}
-        confirmLabel="Unsuspend Account"
+        confirmLabel="Unsuspend account"
         confirmCls="bg-emerald-600 hover:bg-emerald-700"
         pending={pending}
       />
@@ -313,13 +313,13 @@ function DeleteModal({ userId, userName, onClose, onDone }: {
   return (
     <ModalShell title={`Delete Account — ${userName}`} onClose={onClose}>
       {error && <ErrorMsg msg={error} />}
-      <p className="mb-3 text-sm text-zinc-500">
-        This permanently deletes <strong className="text-zinc-800">{userName}</strong>&apos;s account,
+      <p className="mb-3 text-sm text-neutral-500">
+        This permanently deletes <strong className="text-neutral-800">{userName}</strong>&apos;s account,
         all their events, photos, and gallery links. <strong className="text-red-600">This cannot be undone.</strong>
       </p>
       <div className="mb-4">
-        <label className="block text-sm font-medium text-zinc-700">
-          Type <code className="rounded bg-zinc-100 px-1 font-mono text-red-600">DELETE</code> to confirm
+        <label className="block text-sm font-medium text-neutral-700">
+          Type <code className="rounded bg-neutral-100 px-1 font-mono text-red-600">DELETE</code> to confirm
         </label>
         <input
           type="text"
@@ -327,13 +327,13 @@ function DeleteModal({ userId, userName, onClose, onDone }: {
           onChange={(e) => setConfirm(e.target.value)}
           placeholder="DELETE"
           autoComplete="off"
-          className="mt-1.5 block w-full rounded-lg border border-zinc-300 px-3 py-2 text-base font-mono placeholder-zinc-300 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:text-sm"
+          className="mt-1.5 block w-full rounded-lg border border-neutral-300 px-3 py-2 text-base font-mono placeholder-neutral-300 focus:border-red-500 focus:outline-none focus:ring-1 focus:ring-red-500 sm:text-sm"
         />
       </div>
       <ModalActions
         onCancel={onClose}
         onConfirm={submit}
-        confirmLabel="Delete Account"
+        confirmLabel="Delete account"
         confirmCls={confirm === "DELETE" ? "bg-red-600 hover:bg-red-700" : "bg-red-300 cursor-not-allowed"}
         pending={pending}
       />
@@ -391,7 +391,7 @@ function ActionsDropdown({ row, onAction }: {
       <button
         ref={btnRef}
         onClick={openMenu}
-        className="rounded-md px-2 py-1 text-xs font-medium text-zinc-500 hover:bg-zinc-100 hover:text-zinc-800"
+        className="rounded-md px-2 py-1 text-xs font-medium text-neutral-500 hover:bg-neutral-100 hover:text-neutral-800"
         aria-label="Open actions"
       >
         Actions ▾
@@ -404,21 +404,21 @@ function ActionsDropdown({ row, onAction }: {
           className="overflow-hidden rounded-xl border border-border bg-surface-elevated py-1 shadow-xl shadow-black/10"
         >
           {item("View Details", () => window.open(`/admin/photographers/${row.id}`, "_self"))}
-          <div className="my-1 border-t border-zinc-100" />
-          {item("Change Plan", () => onAction({ type: "changePlan", userId: row.id, userName: displayName, currentPlan: row.planTier }))}
-          <div className="my-1 border-t border-zinc-100" />
+          <div className="my-1 border-t border-neutral-100" />
+          {item("Change plan", () => onAction({ type: "changePlan", userId: row.id, userName: displayName, currentPlan: row.planTier }))}
+          <div className="my-1 border-t border-neutral-100" />
           {row.isSuspended
-            ? item("Unsuspend Account", () => onAction({ type: "unsuspend", userId: row.id, userName: displayName }), "text-emerald-700 hover:bg-emerald-50")
-            : item("Suspend Account",   () => onAction({ type: "suspend",   userId: row.id, userName: displayName }), "text-amber-700 hover:bg-amber-50")
+            ? item("Unsuspend account", () => onAction({ type: "unsuspend", userId: row.id, userName: displayName }), "text-neutral-700 hover:bg-neutral-50")
+            : item("Suspend account",   () => onAction({ type: "suspend",   userId: row.id, userName: displayName }), "text-neutral-700 hover:bg-neutral-50")
           }
-          <div className="my-1 border-t border-zinc-100" />
+          <div className="my-1 border-t border-neutral-100" />
           {item(
             impersonating ? "Switching…" : "Login as User",
             () => startImpersonation(async () => { await impersonateUser(row.id); }),
-            impersonating ? "text-zinc-400 cursor-wait" : "text-amber-700 hover:bg-amber-50"
+            impersonating ? "text-neutral-400 cursor-wait" : "text-neutral-700 hover:bg-neutral-50"
           )}
-          <div className="my-1 border-t border-zinc-100" />
-          {item("Delete Account",  () => onAction({ type: "delete", userId: row.id, userName: displayName }), "text-status-error hover:bg-status-error-bg")}
+          <div className="my-1 border-t border-neutral-100" />
+          {item("Delete account",  () => onAction({ type: "delete", userId: row.id, userName: displayName }), "text-status-error hover:bg-status-error-bg")}
         </div>,
         document.body
       )}
@@ -514,7 +514,7 @@ export function PhotographersClient({
     { key: "events",      label: "Events",      sortable: true  },
     { key: "photos",      label: "Photos",      sortable: false },
     { key: "createdAt",   label: "Joined",      sortable: true  },
-    { key: "lastLoginAt", label: "Last Login",  sortable: true  },
+    { key: "lastLoginAt", label: "Last login",  sortable: true  },
     { key: "status",      label: "Status",      sortable: false },
     { key: "actions",     label: "",            sortable: false },
   ];
@@ -527,7 +527,7 @@ export function PhotographersClient({
 
         {/* Search */}
         <div className="relative w-full flex-1 sm:min-w-[240px]">
-          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-zinc-400">
+          <span className="pointer-events-none absolute inset-y-0 left-3 flex items-center text-neutral-400">
             <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor"><path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clipRule="evenodd" /></svg>
           </span>
           <input
@@ -570,7 +570,7 @@ export function PhotographersClient({
             onChange={(e) => updateParams({ from: e.target.value || null, page: null })}
             className="rounded-lg border border-border bg-surface-input px-3 py-2 text-base text-content-primary focus:border-brand focus:outline-none sm:text-sm"
           />
-          <span className="text-xs text-zinc-400">to</span>
+          <span className="text-xs text-neutral-400">to</span>
           <input
             type="date"
             value={dateTo}
@@ -580,7 +580,7 @@ export function PhotographersClient({
         </div>
 
         {/* Result count */}
-        <span className="ml-auto text-xs text-zinc-400">
+        <span className="ml-auto text-xs text-neutral-400">
           {total.toLocaleString()} result{total !== 1 ? "s" : ""}
         </span>
       </div>
@@ -588,7 +588,7 @@ export function PhotographersClient({
       {/* ── Mobile card list — shows on small screens ── */}
       <div className="space-y-2 sm:hidden">
         {rows.length === 0 ? (
-          <p className="rounded-xl border border-border bg-surface-card px-4 py-10 text-center text-sm text-zinc-400">
+          <p className="rounded-xl border border-border bg-surface-card px-4 py-10 text-center text-sm text-neutral-400">
             No photographers match your filters.
           </p>
         ) : rows.map((row) => {
@@ -600,15 +600,15 @@ export function PhotographersClient({
               className={`flex cursor-pointer items-center gap-3 rounded-xl border border-border bg-surface-card px-4 py-3.5 transition-colors active:bg-surface-subtle ${row.isSuspended ? "border-red-200 bg-red-50/30" : ""}`}
             >
               {/* Avatar */}
-              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-sm font-semibold text-zinc-600">
+              <div className="flex h-9 w-9 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-sm font-semibold text-neutral-600">
                 {(row.name ?? row.email)[0].toUpperCase()}
               </div>
               {/* Name + email */}
               <div className="min-w-0 flex-1">
-                <p className="truncate text-sm font-medium text-zinc-900">
-                  {row.name ?? <span className="italic text-zinc-400">No name</span>}
+                <p className="truncate text-sm font-medium text-neutral-900">
+                  {row.name ?? <span className="italic text-neutral-400">No name</span>}
                 </p>
-                <p className="truncate text-xs text-zinc-400">{row.email}</p>
+                <p className="truncate text-xs text-neutral-400">{row.email}</p>
               </div>
               {/* Plan badge */}
               <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>
@@ -617,7 +617,7 @@ export function PhotographersClient({
               {/* Status dot */}
               <div className={`h-2 w-2 shrink-0 rounded-full ${row.isSuspended ? "bg-red-500" : "bg-emerald-500"}`} />
               {/* Chevron */}
-              <svg className="h-4 w-4 shrink-0 text-zinc-300" viewBox="0 0 20 20" fill="currentColor">
+              <svg className="h-4 w-4 shrink-0 text-neutral-300" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M8.22 5.22a.75.75 0 0 1 1.06 0l4.25 4.25a.75.75 0 0 1 0 1.06l-4.25 4.25a.75.75 0 0 1-1.06-1.06L11.94 10 8.22 6.28a.75.75 0 0 1 0-1.06Z" clipRule="evenodd" />
               </svg>
             </div>
@@ -629,11 +629,11 @@ export function PhotographersClient({
       <div className="hidden overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm sm:block">
         <table className="min-w-full text-sm">
           <thead>
-            <tr className="border-b border-zinc-100 bg-zinc-50">
+            <tr className="border-b border-neutral-100 bg-neutral-50">
               {cols.map((col) => (
                 <th
                   key={col.key}
-                  className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold uppercase tracking-wide text-zinc-500 ${col.sortable ? "cursor-pointer select-none hover:text-zinc-800" : ""}`}
+                  className={`whitespace-nowrap px-4 py-3 text-left text-xs font-semibold text-neutral-500 ${col.sortable ? "cursor-pointer select-none hover:text-neutral-800" : ""}`}
                   onClick={col.sortable ? () => handleSort(col.key) : undefined}
                 >
                   {col.label}
@@ -644,10 +644,10 @@ export function PhotographersClient({
               ))}
             </tr>
           </thead>
-          <tbody className="divide-y divide-zinc-50">
+          <tbody className="divide-y divide-neutral-50">
             {rows.length === 0 ? (
               <tr>
-                <td colSpan={cols.length} className="px-4 py-12 text-center text-sm text-zinc-400">
+                <td colSpan={cols.length} className="px-4 py-12 text-center text-sm text-neutral-400">
                   No photographers match your filters.
                 </td>
               </tr>
@@ -657,39 +657,39 @@ export function PhotographersClient({
                 <tr
                   key={row.id}
                   onClick={() => router.push(`/admin/photographers/${row.id}`)}
-                  className={`cursor-pointer transition-colors hover:bg-blue-50/40 ${row.isSuspended ? "bg-red-50/40" : ""}`}
+                  className={`cursor-pointer transition-colors hover:bg-brand-50/40 ${row.isSuspended ? "bg-red-50/40" : ""}`}
                 >
                   {/* Name */}
                   <td className="px-4 py-3">
                     <div className="flex items-center gap-2.5">
-                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-600">
+                      <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600">
                         {(row.name ?? row.email)[0].toUpperCase()}
                       </div>
                       <Link
                         href={`/admin/photographers/${row.id}`}
                         onClick={(e) => e.stopPropagation()}
-                        className="font-medium text-zinc-900 hover:text-blue-600 hover:underline"
+                        className="font-medium text-neutral-900 hover:text-brand-700 hover:underline"
                       >
-                        {row.name ?? <span className="italic text-zinc-400">No name</span>}
+                        {row.name ?? <span className="italic text-neutral-400">No name</span>}
                       </Link>
                     </div>
                   </td>
                   {/* Email */}
-                  <td className="px-4 py-3 text-zinc-500">{row.email}</td>
+                  <td className="px-4 py-3 text-neutral-500">{row.email}</td>
                   {/* Plan */}
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.cls}`}>{badge.label}</span>
                   </td>
                   {/* Storage */}
-                  <td className="px-4 py-3 tabular-nums text-zinc-600">{formatStorage(row.storageUsedBytes)}</td>
+                  <td className="px-4 py-3 tabular-nums text-neutral-600">{formatStorage(row.storageUsedBytes)}</td>
                   {/* Events */}
-                  <td className="px-4 py-3 tabular-nums text-zinc-600">{row.eventCount.toLocaleString()}</td>
+                  <td className="px-4 py-3 tabular-nums text-neutral-600">{row.eventCount.toLocaleString()}</td>
                   {/* Photos */}
-                  <td className="px-4 py-3 tabular-nums text-zinc-600">{row.photoCount.toLocaleString()}</td>
+                  <td className="px-4 py-3 tabular-nums text-neutral-600">{row.photoCount.toLocaleString()}</td>
                   {/* Joined */}
-                  <td className="px-4 py-3 whitespace-nowrap text-zinc-500">{formatDate(row.createdAt)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-neutral-500">{formatDate(row.createdAt)}</td>
                   {/* Last Login */}
-                  <td className="px-4 py-3 whitespace-nowrap text-zinc-500">{timeAgo(row.lastLoginAt)}</td>
+                  <td className="px-4 py-3 whitespace-nowrap text-neutral-500">{timeAgo(row.lastLoginAt)}</td>
                   {/* Status */}
                   <td className="px-4 py-3">
                     {row.isSuspended ? (
@@ -712,14 +712,14 @@ export function PhotographersClient({
       {/* ── Pagination ── */}
       {totalPages > 1 && (
         <div className="flex items-center justify-between">
-          <p className="text-xs text-zinc-400">
+          <p className="text-xs text-neutral-400">
             Page {currentPage} of {totalPages} &middot; {total.toLocaleString()} total
           </p>
           <div className="flex items-center gap-1">
             <button
               onClick={() => handlePage(currentPage - 1)}
               disabled={currentPage <= 1}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
             >
               ← Prev
             </button>
@@ -741,8 +741,8 @@ export function PhotographersClient({
                   onClick={() => handlePage(p)}
                   className={`rounded-lg px-3 py-1.5 text-xs font-medium ${
                     p === currentPage
-                      ? "bg-blue-600 text-white"
-                      : "border border-zinc-300 text-zinc-600 hover:bg-zinc-50"
+                      ? "bg-neutral-900 text-white dark:bg-neutral-100 dark:text-neutral-900"
+                      : "border border-neutral-300 text-neutral-600 hover:bg-neutral-50"
                   }`}
                 >
                   {p}
@@ -752,7 +752,7 @@ export function PhotographersClient({
             <button
               onClick={() => handlePage(currentPage + 1)}
               disabled={currentPage >= totalPages}
-              className="rounded-lg border border-zinc-300 px-3 py-1.5 text-xs font-medium text-zinc-600 hover:bg-zinc-50 disabled:opacity-40"
+              className="rounded-lg border border-neutral-300 px-3 py-1.5 text-xs font-medium text-neutral-600 hover:bg-neutral-50 disabled:opacity-40"
             >
               Next →
             </button>

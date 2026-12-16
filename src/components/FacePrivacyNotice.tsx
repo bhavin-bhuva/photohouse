@@ -19,22 +19,22 @@ export function FacePrivacyNotice({ checked, onChange }: Props) {
   return (
     <div className="space-y-3">
       {/* ── Disclosure box ── */}
-      <div className="rounded-xl bg-zinc-50 p-4 dark:bg-zinc-800/60">
-        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-zinc-700 dark:text-zinc-300">
+      <div className="rounded-xl bg-neutral-50 p-4 dark:bg-neutral-900/60">
+        <p className="mb-2 flex items-center gap-1.5 text-xs font-semibold text-neutral-700 dark:text-neutral-300">
           <IconShield size={ICON_SM} className={`${ICON_COLOR.primary} shrink-0`} aria-hidden="true" />
           {fs.privacyTitle}
         </p>
-        <ul className="space-y-1.5 text-xs leading-relaxed text-zinc-500 dark:text-zinc-400">
+        <ul className="space-y-1.5 text-xs leading-relaxed text-neutral-500 dark:text-neutral-400">
           <li className="flex items-start gap-1.5">
-            <span className="mt-px shrink-0 text-zinc-400">•</span>
+            <span className="mt-px shrink-0 text-neutral-400">•</span>
             {fs.privacyStoredItem}
           </li>
           <li className="flex items-start gap-1.5">
-            <span className="mt-px shrink-0 text-zinc-400">•</span>
+            <span className="mt-px shrink-0 text-neutral-400">•</span>
             {fs.privacyDurationItem}
           </li>
           <li className="flex items-start gap-1.5">
-            <span className="mt-px shrink-0 text-zinc-400">•</span>
+            <span className="mt-px shrink-0 text-neutral-400">•</span>
             {fs.privacyVisibilityItem}
           </li>
         </ul>
@@ -44,11 +44,11 @@ export function FacePrivacyNotice({ checked, onChange }: Props) {
       <label className="flex min-h-[44px] cursor-pointer items-center gap-2.5">
         <input
           type="checkbox"
-          className="h-5 w-5 shrink-0 cursor-pointer accent-blue-600"
+          className="h-5 w-5 shrink-0 cursor-pointer accent-brand-600"
           checked={checked}
           onChange={(e) => onChange(e.target.checked)}
         />
-        <span className="select-none text-sm leading-snug text-zinc-600 dark:text-zinc-400">
+        <span className="select-none text-sm leading-snug text-neutral-600 dark:text-neutral-400">
           {fs.privacyCheckbox}
         </span>
       </label>

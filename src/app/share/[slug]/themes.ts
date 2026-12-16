@@ -80,8 +80,8 @@ export function buildCssVars(
     "--theme-text-muted": theme.textMuted,
     "--theme-border": theme.border,
     "--theme-gap": theme.gridGap,
-    "--theme-accent": brandColor ?? theme.accentColor ?? "#4f46e5",
-    "--theme-accent-text": getContrastText(brandColor ?? theme.accentColor ?? "#4f46e5"),
+    "--theme-accent": brandColor ?? theme.accentColor ?? "#1a1a1a",
+    "--theme-accent-text": getContrastText(brandColor ?? theme.accentColor ?? "#1a1a1a"),
     // References CSS vars set by next/font on <body> — avoids inline <link> tags
     "--theme-font-heading": theme.fontHeading === "Playfair Display"
       ? "var(--font-playfair, 'Playfair Display', Georgia, serif)"

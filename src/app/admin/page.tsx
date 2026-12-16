@@ -25,38 +25,22 @@ function formatDate(date: Date): string {
 
 // ─── Stat card ────────────────────────────────────────────────────────────────
 
-const COLOR_MAP = {
-  blue:   { bg: "bg-blue-50",   icon: "text-blue-600"   },
-  violet: { bg: "bg-violet-50", icon: "text-violet-600" },
-  amber:  { bg: "bg-amber-50",  icon: "text-amber-600"  },
-  emerald:{ bg: "bg-emerald-50",icon: "text-emerald-600"},
-  rose:   { bg: "bg-rose-50",   icon: "text-rose-600"   },
-  sky:    { bg: "bg-sky-50",    icon: "text-sky-600"    },
-} as const;
+type ColorKey = "blue" | "violet" | "amber" | "emerald" | "rose" | "sky";
 
-type ColorKey = keyof typeof COLOR_MAP;
-
+// Stat cards are figures: a label and a number, no icon tiles
 function StatCard({
   label,
   value,
-  color,
-  icon,
 }: {
   label: string;
   value: string;
-  color: ColorKey;
-  icon: React.ReactNode;
+  color?: ColorKey;
+  icon?: React.ReactNode;
 }) {
-  const { bg, icon: iconColor } = COLOR_MAP[color];
   return (
-    <div className="flex flex-col items-center gap-2 rounded-xl border border-border bg-surface-card p-3 text-center shadow-sm sm:flex-row sm:items-center sm:gap-4 sm:p-5 sm:text-left">
-      <div className={`flex h-9 w-9 shrink-0 items-center justify-center rounded-xl sm:h-11 sm:w-11 ${bg} ${iconColor}`}>
-        {icon}
-      </div>
-      <div className="min-w-0">
-        <p className="truncate text-[11px] font-medium text-zinc-500 sm:text-xs">{label}</p>
-        <p className="mt-0.5 text-xl font-bold tracking-tight text-zinc-900 sm:text-2xl">{value}</p>
-      </div>
+    <div className="rounded-xl border border-border bg-surface-card px-5 py-4">
+      <p className="truncate text-xs text-neutral-500">{label}</p>
+      <p className="mt-1 text-2xl font-medium tabular-nums tracking-tight text-neutral-900">{value}</p>
     </div>
   );
 }
@@ -64,9 +48,9 @@ function StatCard({
 // ─── Plan badge ───────────────────────────────────────────────────────────────
 
 const PLAN_BADGE: Record<string, { label: string; className: string }> = {
-  FREE:   { label: "Free",   className: "bg-zinc-100 text-zinc-600" },
-  PRO:    { label: "Pro",    className: "bg-blue-100 text-blue-700" },
-  STUDIO: { label: "Studio", className: "bg-violet-100 text-violet-700" },
+  FREE:   { label: "Free",   className: "bg-neutral-100 text-neutral-600" },
+  PRO:    { label: "Pro",    className: "bg-neutral-900 text-white" },
+  STUDIO: { label: "Studio", className: "bg-neutral-900 text-white" },
 };
 
 // ─── Action badge colour ──────────────────────────────────────────────────────
@@ -75,7 +59,7 @@ function actionBadgeClass(action: string): string {
   if (action.startsWith("DELETED") || action.startsWith("SUSPENDED")) return "bg-red-100 text-red-700";
   if (action.startsWith("CHANGED"))                                    return "bg-amber-100 text-amber-700";
   if (action.startsWith("RESTORED") || action.startsWith("UNSUSPENDED")) return "bg-emerald-100 text-emerald-700";
-  return "bg-zinc-100 text-zinc-600";
+  return "bg-neutral-100 text-neutral-600";
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -131,7 +115,7 @@ export default async function AdminDashboardPage() {
 
   const stats: { label: string; value: string; color: ColorKey; icon: React.ReactNode }[] = [
     {
-      label: "Total Photographers",
+      label: "Total photographers",
       value: totalPhotographers.toLocaleString(),
       color: "blue",
       icon: (
@@ -141,7 +125,7 @@ export default async function AdminDashboardPage() {
       ),
     },
     {
-      label: "Active Subscriptions",
+      label: "Active subscriptions",
       value: activeSubscriptions.toLocaleString(),
       color: "violet",
       icon: (
@@ -151,7 +135,7 @@ export default async function AdminDashboardPage() {
       ),
     },
     {
-      label: "Total Storage Used",
+      label: "Total storage used",
       value: formatStorage(totalStorageBytes),
       color: "amber",
       icon: (
@@ -161,7 +145,7 @@ export default async function AdminDashboardPage() {
       ),
     },
     {
-      label: "Total Photos",
+      label: "Total photos",
       value: totalPhotos.toLocaleString(),
       color: "emerald",
       icon: (
@@ -171,7 +155,7 @@ export default async function AdminDashboardPage() {
       ),
     },
     {
-      label: "Total Events",
+      label: "Total events",
       value: totalEvents.toLocaleString(),
       color: "rose",
       icon: (
@@ -181,7 +165,7 @@ export default async function AdminDashboardPage() {
       ),
     },
     {
-      label: "New Signups This Month",
+      label: "New signups this month",
       value: newSignupsThisMonth.toLocaleString(),
       color: "sky",
       icon: (
@@ -197,8 +181,8 @@ export default async function AdminDashboardPage() {
 
       {/* ── Header row ── */}
       <div className="flex items-center justify-between">
-        <p className="text-xs text-zinc-400">
-          Last updated: <span className="text-zinc-600">{lastUpdated}</span>
+        <p className="text-xs text-neutral-400">
+          Last updated: <span className="text-neutral-600">{lastUpdated}</span>
         </p>
         <RefreshButton />
       </div>
@@ -215,44 +199,44 @@ export default async function AdminDashboardPage() {
 
         {/* Recent Signups */}
         <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-            <h2 className="text-sm font-semibold text-zinc-900">Recent Signups</h2>
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-neutral-900">Recent signups</h2>
+            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500">
               Last 10
             </span>
           </div>
 
           {recentSignups.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-zinc-400">No photographers yet.</p>
+            <p className="px-5 py-10 text-center text-sm text-neutral-400">No photographers yet.</p>
           ) : (
-            <ul className="divide-y divide-zinc-50">
+            <ul className="divide-y divide-neutral-50">
               {recentSignups.map((u) => {
                 const plan = u.subscription?.planTier ?? "FREE";
                 const badge = PLAN_BADGE[plan];
                 return (
                   <li key={u.id} className="flex items-center gap-3 px-5 py-3">
                     {/* Avatar */}
-                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-zinc-100 text-xs font-semibold text-zinc-600">
+                    <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-full bg-neutral-100 text-xs font-semibold text-neutral-600">
                       {(u.name ?? u.email)[0].toUpperCase()}
                     </div>
                     {/* Name + email */}
                     <div className="min-w-0 flex-1">
-                      <p className="flex items-center gap-1.5 truncate text-sm font-medium text-zinc-900">
-                        {u.name ?? <span className="text-zinc-400">No name</span>}
+                      <p className="flex items-center gap-1.5 truncate text-sm font-medium text-neutral-900">
+                        {u.name ?? <span className="text-neutral-400">No name</span>}
                         {u.isSuspended && (
-                          <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[10px] font-semibold uppercase tracking-wide text-red-600">
+                          <span className="rounded-full bg-red-100 px-1.5 py-0.5 text-[11px] font-semibold text-red-600">
                             Suspended
                           </span>
                         )}
                       </p>
-                      <p className="truncate text-xs text-zinc-400">{u.email}</p>
+                      <p className="truncate text-xs text-neutral-400">{u.email}</p>
                     </div>
                     {/* Plan */}
                     <span className={`shrink-0 rounded-full px-2 py-0.5 text-[11px] font-medium ${badge.className}`}>
                       {badge.label}
                     </span>
                     {/* Date */}
-                    <span className="shrink-0 text-xs text-zinc-400">{formatDate(u.createdAt)}</span>
+                    <span className="shrink-0 text-xs text-neutral-400">{formatDate(u.createdAt)}</span>
                   </li>
                 );
               })}
@@ -262,36 +246,36 @@ export default async function AdminDashboardPage() {
 
         {/* Recent Activity */}
         <section className="overflow-hidden rounded-xl border border-border bg-surface-card shadow-sm">
-          <div className="flex items-center justify-between border-b border-zinc-100 px-5 py-4">
-            <h2 className="text-sm font-semibold text-zinc-900">Recent Activity</h2>
-            <span className="rounded-full bg-zinc-100 px-2 py-0.5 text-[11px] font-medium text-zinc-500">
+          <div className="flex items-center justify-between border-b border-neutral-100 px-5 py-4">
+            <h2 className="text-sm font-semibold text-neutral-900">Recent activity</h2>
+            <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-medium text-neutral-500">
               Last 10
             </span>
           </div>
 
           {recentActivity.length === 0 ? (
-            <p className="px-5 py-10 text-center text-sm text-zinc-400">No admin actions recorded yet.</p>
+            <p className="px-5 py-10 text-center text-sm text-neutral-400">No admin actions recorded yet.</p>
           ) : (
-            <ul className="divide-y divide-zinc-50">
+            <ul className="divide-y divide-neutral-50">
               {recentActivity.map((log) => (
                 <li key={log.id} className="flex items-start gap-3 px-5 py-3">
                   {/* Action badge */}
-                  <span className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase tracking-wide ${actionBadgeClass(log.action)}`}>
-                    {log.action.replace(/_/g, " ")}
+                  <span className={`mt-0.5 shrink-0 rounded-md px-2 py-0.5 text-[11px] font-semibold ${actionBadgeClass(log.action)}`}>
+                    {log.action.replace(/_/g, "")}
                   </span>
                   {/* Target + admin */}
                   <div className="min-w-0 flex-1">
-                    <p className="truncate text-xs text-zinc-500">
-                      <span className="font-medium text-zinc-700">{log.targetType}</span>
-                      {" · "}
+                    <p className="truncate text-xs text-neutral-500">
+                      <span className="font-medium text-neutral-700">{log.targetType}</span>
+                      {"·"}
                       <span className="font-mono">{log.targetId.slice(0, 10)}…</span>
                     </p>
-                    <p className="truncate text-xs text-zinc-400">
+                    <p className="truncate text-xs text-neutral-400">
                       by {log.admin.name ?? log.admin.email}
                     </p>
                   </div>
                   {/* Time ago */}
-                  <span className="shrink-0 text-xs text-zinc-400">{timeAgo(log.createdAt)}</span>
+                  <span className="shrink-0 text-xs text-neutral-400">{timeAgo(log.createdAt)}</span>
                 </li>
               ))}
             </ul>

@@ -29,19 +29,19 @@ function StatCard({
 }) {
   const accentCls: Record<string, string> = {
     green:  "bg-emerald-50 text-emerald-600",
-    blue:   "bg-blue-50   text-blue-600",
-    violet: "bg-violet-50 text-violet-600",
-    red:    "bg-red-50    text-red-600",
-    amber:  "bg-amber-50  text-amber-600",
+    blue:   "bg-brand-50 text-brand-700",
+    violet: "bg-brand-50 text-brand-700",
+    red:    "bg-red-50 text-red-600",
+    amber:  "bg-amber-50 text-amber-600",
   };
-  const cls = accent ? accentCls[accent] : "bg-zinc-50 text-zinc-600";
+  const cls = accent ? accentCls[accent] : "bg-neutral-50 text-neutral-600";
   return (
-    <div className={`rounded-xl border border-zinc-200 bg-white p-5 shadow-sm`}>
-      <p className="text-xs font-medium text-zinc-500">{label}</p>
-      <p className={`mt-1 text-2xl font-bold tracking-tight ${accent ? accentCls[accent].split(" ")[1] : "text-zinc-900"}`}>
+    <div className={`rounded-xl border border-neutral-200 bg-white p-5 shadow-sm`}>
+      <p className="text-xs font-medium text-neutral-500">{label}</p>
+      <p className={`mt-1 text-2xl font-semibold tracking-tight ${accent ? accentCls[accent].split("")[1] : "text-neutral-900"}`}>
         {value}
       </p>
-      {sub && <p className="mt-0.5 text-xs text-zinc-400">{sub}</p>}
+      {sub && <p className="mt-0.5 text-xs text-neutral-400">{sub}</p>}
     </div>
   );
 }
@@ -181,31 +181,31 @@ export default async function SubscriptionsPage({
       {/* ── Stats ── */}
       <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
         <StatCard
-          label="Monthly Recurring Revenue"
+          label="Monthly recurring revenue"
           value={`$${mrr.toLocaleString()}`}
           sub="Active + trialing paid plans"
           accent="green"
         />
         <StatCard
-          label="PRO Subscribers"
+          label="PRO subscribers"
           value={activePro.toLocaleString()}
           sub={proLabel}
           accent="blue"
         />
         <StatCard
-          label="STUDIO Subscribers"
+          label="STUDIO subscribers"
           value={activeStudio.toLocaleString()}
           sub={studioLabel}
           accent="violet"
         />
         <StatCard
-          label="New This Month"
+          label="New this month"
           value={newThisMonth.toLocaleString()}
           sub="Paid plans started"
           accent="amber"
         />
         <StatCard
-          label="Churned This Month"
+          label="Churned this month"
           value={canceledThisMonth.toLocaleString()}
           sub="Canceled this month"
           accent="red"
@@ -214,8 +214,8 @@ export default async function SubscriptionsPage({
 
       {/* ── Table ── */}
       <section className="space-y-2">
-        <h2 className="text-sm font-semibold text-zinc-900">All Subscriptions</h2>
-        <Suspense fallback={<div className="rounded-xl border border-zinc-200 bg-white p-8 text-center text-sm text-zinc-400">Loading…</div>}>
+        <h2 className="text-sm font-semibold text-neutral-900">All subscriptions</h2>
+        <Suspense fallback={<div className="rounded-xl border border-neutral-200 bg-white p-8 text-center text-sm text-neutral-400">Loading…</div>}>
           <SubscriptionsClient
             rows={rows}
             total={total}

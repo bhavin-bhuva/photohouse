@@ -35,7 +35,7 @@ export default function GalleryError({
         <button
           onClick={reset}
           className="mt-6 rounded-lg px-5 py-2.5 text-sm font-medium hover:opacity-90"
-          style={{ background: 'var(--g-accent, #6366f1)', color: 'var(--g-accent-text, #ffffff)' }}
+          style={{ background: 'var(--g-accent, #1a1a1a)', color: 'var(--g-accent-text, #ffffff)' }}
         >
           Try again
         </button>
