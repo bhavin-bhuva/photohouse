@@ -155,9 +155,10 @@ export async function completeMultipartUpload(
   // Also fetch eventId, groupId, and faceIndexingEnabled so we can trigger
   // group count update and face indexing below.
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id }, status: "UPLOADING" },
+    where: { id: photoId, event: { userId: session.user.id } },
     select: {
       id: true,
+      status: true,
       s3Key: true,
       size: true,
       eventId: true,
@@ -166,25 +167,36 @@ export async function completeMultipartUpload(
     },
   });
   if (!photo) return { error: "Photo not found." };
+  // A retry after a lost response: the first call already finished this photo
+  if (photo.status === "READY") return { success: true, photoId };
+  if (photo.status !== "UPLOADING") return { error: "Photo not found." };
   // The key and size the browser sends are not trusted: the photo row's key is used, and the size is
   // read from storage once the object exists.
   void s3Key; void fileSize;
   const key = photo.s3Key;
 
-  // Tell S3 the upload is finished — it will assemble the parts into the final object
-  await s3.send(
-    new CompleteMultipartUploadCommand({
-      Bucket: BUCKET,
-      Key: key,
-      UploadId: uploadId,
-      MultipartUpload: {
-        Parts: parts.map((p) => ({ PartNumber: p.PartNumber, ETag: p.ETag })),
-      },
-    })
-  );
+  // Tell S3 the upload is finished — it will assemble the parts into the final object.
+  // On a retry the upload may already be assembled (the first call failed after this step): then the
+  // upload id is gone but the object exists, and completion carries on.
+  try {
+    await s3.send(
+      new CompleteMultipartUploadCommand({
+        Bucket: BUCKET,
+        Key: key,
+        UploadId: uploadId,
+        MultipartUpload: {
+          Parts: parts.map((p) => ({ PartNumber: p.PartNumber, ETag: p.ETag })),
+        },
+      })
+    );
+  } catch (err) {
+    if ((err as { name?: string }).name !== "NoSuchUpload") throw err;
+    await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => { throw err; });
+  }
 
-  // From here the object exists. If anything fails before the photo is READY and counted, the object
-  // and the row are removed, so nothing is ever stored without being counted.
+  // From here the object exists. Over the limit or invalid: the object and the row are removed. Any other
+  // error (a timeout, a lost connection) leaves the row UPLOADING for the client's retry; if nobody
+  // retries, the stale-upload cron deletes the row and its object after 24 h.
   const dimension = (v: unknown) =>
     Number.isSafeInteger(v) && (v as number) > 0 && (v as number) <= 100_000 ? (v as number) : undefined;
   let realSize = 0;
@@ -225,9 +237,11 @@ export async function completeMultipartUpload(
         data: { storageUsedBytes: { increment: BigInt(realSize) } },
       });
       return true;
-    });
-    if (!done) return { error: "Photo not found." };
+    }, { maxWait: 15_000, timeout: 30_000 });
+    // false: a parallel call finished it first
+    if (!done) return { success: true, photoId };
   } catch (err) {
+    if (!(err instanceof StorageLimitError)) throw err;
     // Only if the row is still unfinished: a parallel call may have completed this photo meanwhile.
     const { count } = await db.photo
       .deleteMany({ where: { id: photoId, status: "UPLOADING" } })
@@ -235,10 +249,7 @@ export async function completeMultipartUpload(
     if (count > 0) {
       await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => undefined);
     }
-    if (err instanceof StorageLimitError) {
-      return { error: "Storage limit reached. Upgrade your plan to upload more." };
-    }
-    throw err;
+    return { error: "Storage limit reached. Upgrade your plan to upload more." };
   }
 
   // Increment the group's photo count — fire-and-forget, best-effort

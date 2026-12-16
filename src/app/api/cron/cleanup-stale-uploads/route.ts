@@ -36,15 +36,27 @@ export async function POST(req: NextRequest) {
     select: { id: true, s3Key: true },
     take: 1000,
   });
-  if (stale.length > 0) {
-    await s3.send(new DeleteObjectsCommand({
-      Bucket: BUCKET,
-      Delete: { Objects: stale.map((p) => ({ Key: p.s3Key })), Quiet: true },
-    })).catch((err) => console.error("[cleanup-stale-uploads] object delete failed:", (err as Error).message));
-  }
+  // Rows first, then objects only for rows really removed: one finishing right now keeps its file.
   const { count: rowsDeleted } = await db.photo.deleteMany({
     where: { id: { in: stale.map((p) => p.id) }, status: "UPLOADING" },
   });
+  const kept = new Set(
+    (await db.photo.findMany({ where: { id: { in: stale.map((p) => p.id) } }, select: { id: true } })).map((p) => p.id)
+  );
+  const orphanKeys = stale.filter((p) => !kept.has(p.id)).map((p) => p.s3Key);
+  if (orphanKeys.length > 0) {
+    try {
+      const res = await s3.send(new DeleteObjectsCommand({
+        Bucket: BUCKET,
+        Delete: { Objects: orphanKeys.map((Key) => ({ Key })), Quiet: true },
+      }));
+      if (res.Errors?.length) {
+        console.error("[cleanup-stale-uploads] objects left (delete by hand):", res.Errors.map((e) => e.Key).join(", "));
+      }
+    } catch (err) {
+      console.error("[cleanup-stale-uploads] objects left (delete by hand):", orphanKeys.join(", "), (err as Error).message);
+    }
+  }
 
   // ── Incomplete multipart uploads in the bucket ──────────────────────────────
   let aborted = 0;
