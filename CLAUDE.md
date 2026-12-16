@@ -27,7 +27,8 @@ Maintenance scripts (`tsx`, run in the container): `storage:sync` (recalculate `
 Seed (`prisma/seed.ts`) creates `test@photo.com` (PHOTOGRAPHER, FREE) and `admin@photohouse.com`
 (SUPER_ADMIN). Passwords are in the seed file. No plans are seeded.
 
-No test runner is configured.
+No unit test runner is configured. End-to-end: `npm run e2e` (Playwright, runs on the host against the dev
+stack; see `scripts/e2e/README.md`).
 
 ## AI workflow (.claude/)
 
