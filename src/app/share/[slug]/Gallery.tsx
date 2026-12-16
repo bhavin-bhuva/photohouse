@@ -754,7 +754,10 @@ export function Gallery({
 
   // Hydrate state from storage + URL hash on mount (client-only)
   useEffect(() => {
-    setSelectedIds(loadSavedIds(slug));
+    // Keep only photos this gallery still shows: a saved pick may since have been deleted or moved to
+    // a hidden group, and the client could neither see nor untick it (every submit would fail).
+    const shown = new Set(photos.map((p) => p.id));
+    setSelectedIds(new Set([...loadSavedIds(slug)].filter((id) => shown.has(id))));
     if (wasSubmitted(slug)) setSubmitted(true);
     // Restore group filter from URL hash
     const hash = window.location.hash.slice(1);

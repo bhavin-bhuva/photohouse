@@ -8,6 +8,7 @@ import { db } from "@/lib/db";
 import { verifyShareToken } from "@/lib/share-token";
 import { applyWatermark } from "@/lib/watermark";
 import { createS3Client } from "@/lib/storage-client";
+import { hiddenGroupIdsForEvent, outsideGroups } from "@/lib/group-visibility";
 
 const s3 = createS3Client();
 
@@ -73,7 +74,12 @@ export async function GET(
   const bucket = process.env.S3_BUCKET!;
 
   // ── Resolve group name when filtering by group ───────────────────────────
+  // Groups hidden from this link are left out of the ZIP and cannot be asked for.
+  const hidden = await hiddenGroupIdsForEvent(event.id, link.groupVisibilityOverrides);
   let groupName: string | null = null;
+  if (groupId && hidden.includes(groupId)) {
+    return NextResponse.json({ error: "Group not found" }, { status: 404 });
+  }
   if (groupId) {
     const group = await db.photoGroup.findFirst({
       where: { id: groupId, eventId: event.id },
@@ -88,7 +94,7 @@ export async function GET(
     where: {
       eventId: event.id,
       status: "READY",
-      ...(groupId ? { groupId } : {}),
+      ...(groupId ? { groupId } : outsideGroups(hidden)),
     },
     orderBy: { createdAt: "desc" },
     select: { id: true, s3Key: true, filename: true, groupId: true },
@@ -102,7 +108,7 @@ export async function GET(
   let useSubfolders = false;
   if (!groupId) {
     const groups = await db.photoGroup.findMany({
-      where: { eventId: event.id },
+      where: { eventId: event.id, id: { notIn: hidden } },
       orderBy: { sortOrder: "asc" },
       select: { id: true, name: true },
     });
