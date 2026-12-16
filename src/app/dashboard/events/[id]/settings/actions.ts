@@ -5,6 +5,7 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { deleteS3Objects } from "@/lib/s3";
 import { previewKeyFor } from "@/lib/storage-keys";
+import { faceCropKeys } from "@/lib/photo-cleanup";
 import { revalidatePath } from "next/cache";
 import bcrypt from "bcryptjs";
 
@@ -346,7 +347,7 @@ export async function deleteEventAction(
   if (!event) return { error: "Event not found." };
 
   // Collect all S3 keys before deletion
-  const [photos, crops, clusters] = await Promise.all([
+  const [photos, crops, clusters, cropsByPath] = await Promise.all([
     db.photo.findMany({
       where: { eventId },
       select: { s3Key: true, thumbS3Key: true, size: true, status: true },
@@ -354,6 +355,7 @@ export async function deleteEventAction(
     // Face data cascades with the event: its crop images must be collected now or never
     db.faceRecord.findMany({ where: { eventId }, select: { cropS3Key: true } }),
     db.faceCluster.findMany({ where: { eventId }, select: { coverCropS3Key: true } }),
+    faceCropKeys(eventId), // also crops written by indexing still running
   ]);
 
   const s3Keys = [...new Set([
@@ -364,6 +366,7 @@ export async function deleteEventAction(
     ]),
     ...crops.map((c) => c.cropS3Key),
     ...clusters.map((c) => c.coverCropS3Key).filter((k): k is string => !!k),
+    ...cropsByPath,
   ])];
 
   // Best-effort S3 cleanup
@@ -380,17 +383,19 @@ export async function deleteEventAction(
     await deleteS3Objects([eventWithCover.coverPhotoKey]).catch(() => undefined);
   }
 
-  // Only finished photos were added to the storage counter (unfinished uploads never were)
-  const totalSize = photos.reduce((s, p) => s + (p.status === "READY" ? p.size : 0), 0);
-
-  // Delete event (cascades: photos, shared links, face data, culling jobs, etc.)
-  await db.$transaction([
-    db.event.delete({ where: { id: eventId } }),
-    db.user.update({
-      where: { id: session.user.id },
-      data: { storageUsedBytes: { decrement: BigInt(totalSize) } },
-    }),
-  ]);
+  // Delete event (cascades: photos, shared links, face data, culling jobs, etc.). Under the user's row
+  // lock, like upload completion, and subtracting only finished photos (unfinished uploads were never
+  // added to the counter), read inside the lock so an upload finishing now is counted correctly.
+  const userId = session.user.id;
+  await db.$transaction(async (tx) => {
+    await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
+    const agg = await tx.photo.aggregate({ where: { eventId, status: "READY" }, _sum: { size: true } });
+    await tx.event.delete({ where: { id: eventId } });
+    const bytes = agg._sum.size ?? 0;
+    if (bytes > 0) {
+      await tx.user.update({ where: { id: userId }, data: { storageUsedBytes: { decrement: BigInt(bytes) } } });
+    }
+  }, { maxWait: 15_000, timeout: 30_000 });
 
   revalidatePath("/dashboard");
   return { deleted: true };
