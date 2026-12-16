@@ -21,8 +21,11 @@ export const authOptions: NextAuthOptions = {
       async authorize(credentials, req) {
         if (!credentials?.email || !credentials?.password) return null;
 
+        const email = credentials.email.trim().toLowerCase();
+        if (!email) return null;
+
         const user = await db.user.findUnique({
-          where: { email: credentials.email },
+          where: { email },
           select: {
             id:              true,
             email:           true,
