@@ -12,7 +12,7 @@ import { getSignedUrl } from "@aws-sdk/s3-request-presigner";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { checkStorageLimit, incrementStorage } from "@/lib/storage";
+import { checkStorageLimit, STALE_UPLOAD_MS } from "@/lib/storage";
 import { createThumbnail } from "@/lib/thumbnail";
 import { parseExifBuffer } from "@/lib/exif";
 import { processSinglePhotoFaces } from "@/lib/faceIndexing";
@@ -32,6 +32,11 @@ export interface CompletedPart {
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
+
+class StorageLimitError extends Error {}
+
+/** Photo.size is a Postgres int4: one file can be at most 2 GiB - 1 byte. */
+const MAX_FILE_BYTES = 2_147_483_647;
 
 function sanitizeFilename(filename: string): string {
   return filename
@@ -63,7 +68,7 @@ export async function createMultipartUpload(
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
-  if (!Number.isSafeInteger(fileSize) || fileSize <= 0) return { error: "Invalid file size." };
+  if (!Number.isSafeInteger(fileSize) || fileSize <= 0 || fileSize > MAX_FILE_BYTES) return { error: "Invalid file size." };
 
   // Check storage capacity before allocating anything in S3 (the size is the browser's claim: it only
   // reserves space; completeMultipartUpload checks the real size of the stored object)
@@ -178,32 +183,63 @@ export async function completeMultipartUpload(
     })
   );
 
-  // Real size of what was stored, checked against the limit (this upload's own reservation is swapped
-  // for its real size). Over the limit: the object and the row are removed.
-  const head = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }));
-  const realSize = Number(head.ContentLength ?? 0);
-  const { allowed } = await checkStorageLimit(session.user.id, realSize - photo.size);
-  if (!allowed) {
-    await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key }));
-    await db.photo.delete({ where: { id: photoId } });
-    return { error: "Storage limit reached. Upgrade your plan to upload more." };
+  // From here the object exists. If anything fails before the photo is READY and counted, the object
+  // and the row are removed, so nothing is ever stored without being counted.
+  const dimension = (v: unknown) =>
+    Number.isSafeInteger(v) && (v as number) > 0 && (v as number) <= 100_000 ? (v as number) : undefined;
+  let realSize = 0;
+  try {
+    const head = await s3.send(new HeadObjectCommand({ Bucket: BUCKET, Key: key }));
+    realSize = Number(head.ContentLength ?? 0);
+    if (!(realSize > 0 && realSize <= MAX_FILE_BYTES)) throw new StorageLimitError();
+
+    // Check and count in one transaction holding a lock on the user's row: uploads finished at the same
+    // moment run one after another, and each sees the others' real sizes.
+    const done = await db.$transaction(async (tx) => {
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${session.user.id} FOR UPDATE`;
+      const [user, others] = await Promise.all([
+        tx.user.findUniqueOrThrow({ where: { id: session.user.id }, select: { storageLimit: true } }),
+        // Same total as checkStorageLimit, without this photo (its real size is added instead)
+        tx.photo.aggregate({
+          where: {
+            event: { userId: session.user.id },
+            id: { not: photoId },
+            OR: [
+              { status: "READY" },
+              { status: "UPLOADING", createdAt: { gte: new Date(Date.now() - STALE_UPLOAD_MS) } },
+            ],
+          },
+          _sum: { size: true },
+        }),
+      ]);
+      if (BigInt(others._sum.size ?? 0) + BigInt(realSize) > user.storageLimit) throw new StorageLimitError();
+
+      // Mark the photo as ready — only once, so a repeated call cannot count the storage twice
+      const { count } = await tx.photo.updateMany({
+        where: { id: photoId, status: "UPLOADING" },
+        data: { status: "READY", size: realSize, width: dimension(width), height: dimension(height) },
+      });
+      if (count === 0) return false; // a parallel call already finished it
+      await tx.user.update({
+        where: { id: session.user.id },
+        data: { storageUsedBytes: { increment: BigInt(realSize) } },
+      });
+      return true;
+    });
+    if (!done) return { error: "Photo not found." };
+  } catch (err) {
+    // Only if the row is still unfinished: a parallel call may have completed this photo meanwhile.
+    const { count } = await db.photo
+      .deleteMany({ where: { id: photoId, status: "UPLOADING" } })
+      .catch(() => ({ count: 0 }));
+    if (count > 0) {
+      await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => undefined);
+    }
+    if (err instanceof StorageLimitError) {
+      return { error: "Storage limit reached. Upgrade your plan to upload more." };
+    }
+    throw err;
   }
-
-  // Mark the photo as ready — only once, so a repeated call cannot count the storage twice
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const { count } = await (db.photo.updateMany as any)({
-    where: { id: photoId, status: "UPLOADING" },
-    data: {
-      status: "READY",
-      size: realSize,
-      width: width ?? undefined,
-      height: height ?? undefined,
-    },
-  });
-  if (count === 0) return { error: "Photo not found." };
-
-  // Increment the user's storage quota now that the file is permanently stored
-  await incrementStorage(session.user.id, realSize);
 
   // Increment the group's photo count — fire-and-forget, best-effort
   if (photo.groupId) {

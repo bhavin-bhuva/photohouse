@@ -1,6 +1,6 @@
 import { NextRequest, NextResponse } from "next/server";
 import { db } from "@/lib/db";
-import { AbortMultipartUploadCommand, ListMultipartUploadsCommand } from "@aws-sdk/client-s3";
+import { AbortMultipartUploadCommand, DeleteObjectsCommand, ListMultipartUploadsCommand } from "@aws-sdk/client-s3";
 import { createS3Client } from "@/lib/storage-client";
 import { STALE_UPLOAD_MS } from "@/lib/storage";
 
@@ -29,8 +29,21 @@ export async function POST(req: NextRequest) {
   // ── Stale rows ───────────────────────────────────────────────────────────────
   // Nothing was ever counted for them (storageUsedBytes and group counts are only
   // incremented on completion), so deleting the row is enough.
-  const { count: rowsDeleted } = await db.photo.deleteMany({
+  // Their objects are deleted too: an upload can be assembled and still be left UPLOADING (a crash
+  // between the two steps), and then it would sit in the bucket uncounted forever.
+  const stale = await db.photo.findMany({
     where: { status: "UPLOADING", createdAt: { lt: cutoff } },
+    select: { id: true, s3Key: true },
+    take: 1000,
+  });
+  if (stale.length > 0) {
+    await s3.send(new DeleteObjectsCommand({
+      Bucket: BUCKET,
+      Delete: { Objects: stale.map((p) => ({ Key: p.s3Key })), Quiet: true },
+    })).catch((err) => console.error("[cleanup-stale-uploads] object delete failed:", (err as Error).message));
+  }
+  const { count: rowsDeleted } = await db.photo.deleteMany({
+    where: { id: { in: stale.map((p) => p.id) }, status: "UPLOADING" },
   });
 
   // ── Incomplete multipart uploads in the bucket ──────────────────────────────
