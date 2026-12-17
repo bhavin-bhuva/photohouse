@@ -1,4 +1,4 @@
-# 4. PIN boxes do not move to the next box, and are invisible in the dashboard
+# 5. PIN boxes do not move to the next box, and are invisible in the dashboard
 
 - Branch: `fix/pin-input-autofocus`
 - Builder: Codex · Final review and merge: Claude
@@ -19,7 +19,7 @@ dashboard's share-link drawer. The client gallery PIN page keeps working and loo
   drawer feeds that back as a new `value`, which runs the sync effect (`:38-44`); the effect focuses
   `value.length - 1`, the box just typed in. So focus jumps forward and straight back. The effect is meant only
   for outside changes (the "Generate PIN" button, `SharedLinksSection.tsx:664`, and the reset in `PinForm.tsx:89`).
-- **Visibility bug:** box styles (`OtpInput.tsx:121-123`) use `var(--theme-surface)`, `var(--theme-border)`,
+- **Visibility bug:** box styles (`OtpInput.tsx:122-124`) use `var(--theme-surface)`, `var(--theme-border)`,
   `var(--theme-accent)`, `var(--theme-text)`. These are only defined inside the gallery (`.gallery-root` in
   `src/components/gallery/gallery.css:2-12`, and `src/app/share/[slug]/themes.ts:78-81`). The dashboard does not
   define them, so the `border` declaration is invalid and the boxes render with no border and no background.
@@ -32,7 +32,7 @@ dashboard's share-link drawer. The client gallery PIN page keeps working and loo
 1. In the sync effect (`:38-44`), return early when `value === digits.join("")` (the parent just echoed what the
    user typed; `digits` is already up to date). Keep the rest of the effect as is, so "Generate PIN", the
    wrong-PIN reset and the first focus on mount still work. Keep the `eslint-disable-line` comment.
-2. In the non-error style (`:123`) add fallbacks, used only where the gallery vars are missing:
+2. In the non-error style (`:124`) add fallbacks, used only where the gallery vars are missing:
    `var(--theme-surface, transparent)`, `var(--theme-border, #a3a3a3)` (neutral-400: visible on light and dark),
    `var(--theme-accent, currentColor)` for the focused box, `var(--theme-text, inherit)`.
 3. Nothing else: no new props, no changes to the callers.
