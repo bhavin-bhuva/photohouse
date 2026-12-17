@@ -1,13 +1,15 @@
-# 4. Event settings save on their own (no Save buttons)
+# 4. Settings save on their own (no Save buttons)
 
 - Branch: `feature/auto-save-settings`
 - Builder: Codex · Final review and merge: Claude
-- Source: issue PH-6 ("Auto Save Settings", Bhavin, screenshot of `/dashboard/events/<id>/settings#event-details`)
+- Source: issue PH-6 ("Auto Save Settings", Bhavin, screenshot of `/dashboard/events/<id>/settings#event-details`).
+  Plan review 2026-12-17: Bhavin wants `/dashboard/profile` done in this same card; the shared-link modal keeps "Save link".
 
 ## Goal
-On the event settings page, every change saves by itself; the photographer never presses a Save button. Destructive
-or sensitive actions keep their confirm dialogs. When this is done, the three "Save ..." buttons are gone and each
-of those sections shows a small "Saving… / Saved" status instead.
+On the event settings page and on `/dashboard/profile`, every change saves by itself; the photographer never presses
+a Save button. Destructive or sensitive actions (danger zone, resets, password change, shared-link create/edit) keep
+their confirm dialog or button. When this is done, the six "Save ..." buttons are gone and each of those sections
+shows a small "Saving… / Saved" status instead.
 
 ## Context
 - The page is `src/app/dashboard/events/[id]/settings/page.tsx`; sections live in `src/components/settings/`.
@@ -26,7 +28,8 @@ of those sections shows a small "Saving… / Saved" status instead.
   - Danger zone (archive, revoke all links, delete event) - `DangerZoneSection.tsx` confirm dialogs.
   - Culling reset (`CullingSection.tsx:95`) and face-data delete (`FaceDetectionSection.tsx:58`, type DELETE) dialogs.
   - The shared-link create/edit modal "Save link" (`SharedLinksSection.tsx:915`): it creates a link and sets who can
-    open the gallery (PIN/password/none). Creating something and changing access are actions, not settings.
+    open the gallery (PIN/password/none). Creating something and changing access are actions, not settings. Bhavin
+    confirmed at plan review: keep it.
 - Each section reports "dirty" to `SettingsShell` (`SettingsShell.tsx:101`), which warns on tab close
   (`:133-143`) and on in-page navigation (`requestNavigation`). Keep this: it now covers the short wait before a save
   and a change that failed to save.
@@ -35,16 +38,37 @@ of those sections shows a small "Saving… / Saved" status instead.
   `profile.saving` / `profile.saved` already exist in all three locales (`en.ts:288-289`, `ja.ts:285-286`,
   `gu.ts:285-286`); add the same two strings to `common`.
 
+- Profile page `src/app/dashboard/profile/page.tsx` renders three forms that still have Save buttons, all built on
+  `useActionState` with uncontrolled inputs (`defaultValue`):
+  - `PersonalInfoForm.tsx:122-166` - name only (email is read-only). Action `updatePersonalInfoAction`
+    (`profile/actions.ts:10`), rejects an empty name. **Keep** `ChangePasswordSection` (`:26-104`) and its submit
+    button exactly as is: a password change is sensitive.
+  - `StudioBrandingForm.tsx:447-522` (`StudioBrandingForm`) - studio name, tagline, website, phone, address, brand
+    colour (`color` state + hidden input). Action `updateStudioProfileAction` (`actions.ts:29`), rejects an empty
+    studio name. The logo upload (`LogoUpload`, `:108-144`) already saves at once; leave it.
+  - `StudioBrandingForm.tsx:315-432` (`WatermarkSettings`) - enabled, position, opacity (already in state + hidden
+    inputs). Action `updateWatermarkSettingsAction` (`actions.ts:64`).
+  - The Theme toggle in "Appearance" already applies at once.
+- **Existing bug (must fix, auto-save makes it constant):** `updateStudioProfileAction` (`actions.ts:41-52`) also
+  writes `watermarkEnabled`, `watermarkPosition`, `watermarkOpacity`, but the branding form never sends them, so
+  every branding save sets the default watermark to off / BOTTOM_RIGHT / 55. The watermark has its own action.
+- The profile page has no unsaved-changes warning today; this task does not add one.
+
 ## Files
-- `src/components/settings/useAutoSave.ts` (new) - the shared debounce hook below.
+- `src/hooks/useAutoSave.ts` (new) - the shared debounce hook below (used by settings and profile, so it lives in
+  `src/hooks/` next to `useUploadQueue`).
 - `src/components/settings/EventDetailsSection.tsx` - auto-save, remove the Save button.
 - `src/components/settings/GalleryCustomisationSection.tsx` - auto-save, remove the Save button (keep Preview).
 - `src/components/settings/WatermarkSection.tsx` - auto-save, origin setters, remove the Save button.
 - `src/components/settings/SettingsShell.tsx` - delete the Cmd/Ctrl+S block only.
-- `src/lib/i18n/locales/en.ts`, `ja.ts`, `gu.ts` - `common.saving`, `common.saved`.
+- `src/app/dashboard/profile/PersonalInfoForm.tsx` - name auto-saves; Save button gone; password section unchanged.
+- `src/app/dashboard/profile/StudioBrandingForm.tsx` - `StudioBrandingForm` and `WatermarkSettings` auto-save.
+- `src/app/dashboard/profile/actions.ts` - `updateStudioProfileAction` stops writing the watermark fields.
+- `src/lib/i18n/locales/en.ts`, `ja.ts`, `gu.ts` - add `common.saving`, `common.saved`; remove the three unused
+  `profile.*.saveButton` keys.
 
 ## Steps
-1. Create `useAutoSave.ts` (`"use client"` not needed; it is a hook used by client components):
+1. Create `src/hooks/useAutoSave.ts` (no `"use client"` needed; only client components import it):
    ```ts
    import { useEffect, useRef, useState } from "react";
 
@@ -95,13 +119,32 @@ of those sections shows a small "Saving… / Saved" status instead.
    `profile`). All three, or `tsc` fails.
 5. `SettingsShell.tsx`: delete the Cmd/Ctrl+S branch in `handleKey` (`:159-168`) and its comment; keep Alt+1-8.
    Leave `dirtyMap`, `beforeunload` and `requestNavigation` as they are.
+6. `profile/actions.ts`, `updateStudioProfileAction`: delete the `rawOpacity` line and the three `watermark*` fields
+   from `data`. On first create the schema defaults apply (`prisma/schema.prisma:123-125`: true / BOTTOM_RIGHT / 55).
+   Do not change the other actions or their signatures.
+7. Profile forms: drop `useActionState` in the three auto-saving forms; call the same actions directly.
+   - Give each `<form>` a `ref` and keep `onSubmit={(e) => e.preventDefault()}` (Enter must not reload the page).
+   - Make the text inputs controlled so changes re-render: `PersonalInfoForm` one `name` state; `StudioBrandingForm`
+     one `useState` object for studioName/tagline/website/phone/address (keep each input's `name` attribute) plus the
+     existing `color`. `WatermarkSettings` already has `enabled`/`position`/`opacity` state.
+   - Keep a `saved` state holding the last saved values (initialised from props); `isDirty` =
+     `JSON.stringify(values) !== JSON.stringify(saved)`.
+   - `save()`: snapshot `values`, `const r = await <action>(null, new FormData(formRef.current!))`; on `"error" in r`
+     set the error and return `false`; else `setSaved(snapshot)`, set "saved" status, return `true`. (The hidden
+     inputs are already rendered with the latest state when the debounced save runs.)
+   - `useAutoSave(values, isDirty, save)`; replace the sticky save bar with the same status line as step 3, using the
+     existing `t.profile.saving` / `t.profile.saved`. Keep the red error box.
+   - `PersonalInfoForm`: `ChangePasswordSection`, `AvatarSection` and the read-only email stay untouched.
+8. Remove `saveButton` from `profile.personalInfo`, `profile.studio`, `profile.watermark` in all three locales
+   (`en.ts:296,318,334`, `ja.ts`/`gu.ts:293,315,331`); nothing else uses them.
 
 ## Do not touch
-- `settings/actions.ts` and every server action: validation, ownership checks and plan checks stay as they are.
+- `settings/actions.ts` and every other server action: validation, ownership checks and plan checks stay as they are
+  (the only server change is step 6).
 - `DangerZoneSection.tsx`, `FaceDetectionSection.tsx`, `CullingSection.tsx`, `PhotoGroupsSection.tsx`,
   `SharedLinksSection.tsx` (incl. the link modal's "Save link"): already immediate or deliberately confirmed.
-- `/dashboard/profile` forms (personal info, password, studio branding, default watermark): not in this task (see
-  the issue comment; a separate issue if Bhavin wants them too).
+- `ChangePasswordSection` and `changePasswordAction`, `LogoUpload` / `saveLogoKeyAction`, `ThemeToggle`.
+- `updatePersonalInfoAction` and `updateWatermarkSettingsAction` (only `updateStudioProfileAction` changes, step 6).
 - Payments (`src/app/api/stripe/`, `src/lib/stripe.ts`, billing, checkout), production data, `.env*`, secrets.
 
 ## Checks
@@ -116,10 +159,17 @@ of those sections shows a small "Saving… / Saved" status instead.
     after it saves, closing the tab does **not** warn (watermark origin fix).
   - Type a title with a trailing space: it saves once, not repeatedly.
   - Danger zone, culling reset and face-data delete still ask for confirmation.
+- On `/dashboard/profile`:
+  - Change your name, the studio tagline and the brand colour: each saves after you stop; reload shows the values.
+  - Set the default watermark to on / BOTTOM_LEFT / 30, then edit the studio tagline; reload: the watermark is still
+    on / BOTTOM_LEFT / 30 (step 6 bug fix).
+  - Clear the studio name: "Studio name is required.", not saved, no repeated requests.
+  - Change password still needs its button; pressing Enter in a branding field does not reload the page.
 
 ## Done when
-- The event settings page has no Save buttons; event details, gallery customisation and watermark changes persist
-  about a second after the last edit, with a visible "Saving… / Saved" status.
+- The event settings page and `/dashboard/profile` have no Save buttons (except Change password and the shared-link
+  modal); changes persist about a second after the last edit, with a visible "Saving… / Saved" status.
+- Saving studio branding no longer changes the default watermark.
 - Invalid or rejected values show the error, are not saved, are not retried in a loop, and still trigger the
   unsaved-changes warning.
 - Destructive actions and the shared-link create/edit modal still need an explicit confirm/save.
@@ -127,4 +177,6 @@ of those sections shows a small "Saving… / Saved" status instead.
 ## Risks
 - Every pause in typing is one server action plus `router.refresh()` of a heavy page (~17 queries). The 800 ms
   debounce keeps this to a few calls per edit; if it feels slow, raise the delay, do not drop the refresh.
-- Leaving the page inside the 800 ms window loses that last edit; the existing unsaved-changes warning covers it.
+- Leaving the page inside the 800 ms window loses that last edit. On event settings the existing unsaved-changes
+  warning covers it; the profile page has no such warning (none today either).
+- Website is `type="url"` with no server validation: a half-typed URL is saved as typed, as it would be today on Save.
