@@ -8,6 +8,7 @@ export const en = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    loading: "Loading…",
     cancel: "Cancel",
     close: "Close",
     optional: "optional",

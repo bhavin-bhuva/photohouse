@@ -10,6 +10,7 @@ export const gu: Translations = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    loading: "લોડ થઈ રહ્યું છે…",
     cancel: "રદ કરો",
     close: "બંધ કરો",
     optional: "વૈકલ્પિક",
