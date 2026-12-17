@@ -10,6 +10,7 @@ export const ja: Translations = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    loading: "読み込み中…",
     cancel: "キャンセル",
     close: "閉じる",
     optional: "任意",
