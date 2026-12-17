@@ -1,8 +1,9 @@
 "use client";
 
-import { useActionState, useState } from "react";
+import { useState } from "react";
 import { updatePersonalInfoAction } from "./actions";
 import { changePasswordAction } from "@/app/dashboard/actions";
+import { useFormAutoSave } from "@/hooks/useAutoSave";
 import { useT } from "@/lib/i18n";
 
 // ─── Field wrapper ────────────────────────────────────────────────────────────
@@ -122,7 +123,11 @@ function AvatarSection({ name }: { name: string }) {
 export function PersonalInfoForm({ name, email }: { name: string; email: string }) {
   const t = useT();
   const p = t.profile.personalInfo;
-  const [state, formAction, pending] = useActionState(updatePersonalInfoAction, null);
+  const [displayName, setDisplayName] = useState(name);
+  const { formRef, error, saving, showSaved, failed } = useFormAutoSave(
+    { name: displayName },
+    updatePersonalInfoAction,
+  );
 
   return (
     <div className="space-y-6">
@@ -130,9 +135,9 @@ export function PersonalInfoForm({ name, email }: { name: string; email: string 
       <AvatarSection name={name} />
 
       {/* Name + Email */}
-      <form id="personal-info-form" action={formAction} className="space-y-4">
+      <form id="personal-info-form" ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-4">
         <Field label={p.nameLabel}>
-          <input type="text" name="name" defaultValue={name}
+          <input type="text" name="name" value={displayName} onChange={(e) => setDisplayName(e.target.value)}
             placeholder={p.namePlaceholder} required className={inputCls} />
         </Field>
 
@@ -142,25 +147,15 @@ export function PersonalInfoForm({ name, email }: { name: string; email: string 
           <p className="mt-1 text-xs text-neutral-400">{p.emailNote}</p>
         </Field>
 
-        {state && "error" in state && (
+        {(error || failed) && (
           <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
-            {state.error}
+            {failed ? t.common.saveFailed : error}
           </p>
         )}
 
-        {/* Save bar — sticky on mobile */}
-        <div className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}>
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            {state && "success" in state && (
-              <span className="text-sm text-emerald-600 dark:text-emerald-400">{t.profile.saved}</span>
-            )}
-            <button type="submit" disabled={pending}
-              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2">
-              {pending ? t.profile.saving : p.saveButton}
-            </button>
-          </div>
-        </div>
+        <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+          {saving ? t.profile.saving : showSaved ? t.profile.saved : null}
+        </p>
       </form>
 
       {/* Divider */}

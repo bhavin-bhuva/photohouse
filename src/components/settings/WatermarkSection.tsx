@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useT } from "@/lib/i18n";
+import { useAutoSave } from "@/hooks/useAutoSave";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 import { saveEventWatermark, type EventWatermarkData } from "@/app/dashboard/events/[id]/settings/actions";
@@ -89,15 +91,13 @@ export function WatermarkSection({
   const [position, setPosition] = useState(initialPosition);
   const [opacity, setOpacity] = useState(initialOpacity);
 
-  const [origOverride] = useState(initialOverride);
-  const [origEnabled] = useState(initialEnabled);
-  const [origSource] = useState(initialSource);
-  const [origPosition] = useState(initialPosition);
-  const [origOpacity] = useState(initialOpacity);
+  const [origOverride, setOrigOverride] = useState(initialOverride);
+  const [origEnabled, setOrigEnabled] = useState(initialEnabled);
+  const [origSource, setOrigSource] = useState(initialSource);
+  const [origPosition, setOrigPosition] = useState(initialPosition);
+  const [origOpacity, setOrigOpacity] = useState(initialOpacity);
 
-  const { setDirty, showToast } = useSettingsContext();
-  const [isPending, startTransition] = useTransition();
-  const [savedStatus, setSavedStatus] = useState<"idle" | "saved">("idle");
+  const { setDirty } = useSettingsContext();
   const [error, setError] = useState<string | null>(null);
 
   const isDirty =
@@ -112,18 +112,23 @@ export function WatermarkSection({
     return () => setDirty("watermark", false);
   }, [isDirty, setDirty]);
 
-  function handleSave() {
-    if (!isDirty || isPending) return;
+  const t = useT();
+  const { saving, showSaved, failed } = useAutoSave({
+    override, enabled, source, position, opacity,
+  }, isDirty, save);
+
+  async function save(): Promise<boolean> {
     setError(null);
     const data: EventWatermarkData = { watermarkOverride: override, watermarkEnabled: enabled, watermarkSource: source, watermarkPosition: position, watermarkOpacity: opacity };
-    startTransition(async () => {
-      const result = await saveEventWatermark(eventId, data);
-      if (result.error) { setError(result.error); return; }
-      setSavedStatus("saved");
-      router.refresh();
-      showToast("Watermark settings saved");
-      setTimeout(() => setSavedStatus("idle"), 2000);
-    });
+    const result = await saveEventWatermark(eventId, data);
+    if (result.error) { setError(result.error); return false; }
+    setOrigOverride(override);
+    setOrigEnabled(enabled);
+    setOrigSource(source);
+    setOrigPosition(position);
+    setOrigOpacity(opacity);
+    router.refresh();
+    return true;
   }
 
   // What to display in preview
@@ -341,38 +346,15 @@ export function WatermarkSection({
       </div>
 
       {/* Error */}
-      {error && (
+      {(failed || error) && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400">
-          {error}
+          {failed ? t.common.saveFailed : error}
         </div>
       )}
 
-      {/* Save button */}
-      <button
-        type="button"
-        onClick={handleSave}
-        disabled={!isDirty || isPending}
-        className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-      >
-        {isPending ? (
-          <>
-            <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-              <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-              <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
-            </svg>
-            Saving…
-          </>
-        ) : savedStatus === "saved" ? (
-          <>
-            <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-              <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
-            </svg>
-            Saved
-          </>
-        ) : (
-          "Save Watermark Settings"
-        )}
-      </button>
+      <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+        {saving ? t.common.saving : showSaved ? t.common.saved : null}
+      </p>
     </div>
   );
 }

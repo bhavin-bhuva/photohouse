@@ -36,8 +36,6 @@ export async function updateStudioProfileAction(
   const studioName = (formData.get("studioName") as string)?.trim();
   if (!studioName) return { error: "Studio name is required." };
 
-  const rawOpacity = parseInt(formData.get("watermarkOpacity") as string, 10);
-
   const data = {
     studioName,
     tagline:           (formData.get("tagline")    as string)?.trim() || null,
@@ -45,10 +43,6 @@ export async function updateStudioProfileAction(
     phone:             (formData.get("phone")      as string)?.trim() || null,
     address:           (formData.get("address")    as string)?.trim() || null,
     brandColor:        (formData.get("brandColor") as string)?.trim() || null,
-    watermarkEnabled:  formData.get("watermarkEnabled") === "true",
-    watermarkPosition: ((formData.get("watermarkPosition") as string) || "BOTTOM_RIGHT") as
-      "BOTTOM_RIGHT" | "BOTTOM_LEFT" | "BOTTOM_CENTER",
-    watermarkOpacity:  isNaN(rawOpacity) ? 55 : Math.min(80, Math.max(10, rawOpacity)),
   };
 
   await db.studioProfile.upsert({

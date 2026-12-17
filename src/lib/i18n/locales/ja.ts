@@ -10,6 +10,9 @@ export const ja: Translations = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    saved: "保存しました",
+    saving: "保存中…",
+    saveFailed: "変更を保存できませんでした。",
     loading: "読み込み中…",
     cancel: "キャンセル",
     close: "閉じる",
@@ -290,7 +293,6 @@ export const ja: Translations = {
       namePlaceholder: "お名前",
       emailLabel: "メールアドレス",
       emailNote: "メールアドレスは変更できません。",
-      saveButton: "変更を保存",
       passwordTitle: "パスワード変更",
     },
     studio: {
@@ -312,7 +314,6 @@ export const ja: Translations = {
       addressLabel: "住所",
       addressPlaceholder: "市区町村",
       brandColorLabel: "ブランドカラー",
-      saveButton: "ブランディングを保存",
     },
     watermark: {
       title: "透かし設定",
@@ -328,7 +329,6 @@ export const ja: Translations = {
       opacityValue: (v: number) => `${v}%`,
       previewLabel: "プレビュー",
       previewAlt: "透かしプレビュー",
-      saveButton: "透かし設定を保存",
     },
   },
 
