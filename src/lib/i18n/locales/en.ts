@@ -8,6 +8,9 @@ export const en = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    saved: "Saved",
+    saving: "Saving\u2026",
+    saveFailed: "Could not save changes.",
     loading: "Loading…",
     cancel: "Cancel",
     close: "Close",
@@ -293,7 +296,6 @@ export const en = {
       namePlaceholder: "Your name",
       emailLabel: "Email address",
       emailNote: "Email cannot be changed.",
-      saveButton: "Save changes",
       passwordTitle: "Change password",
     },
     studio: {
@@ -315,7 +317,6 @@ export const en = {
       addressLabel: "Address",
       addressPlaceholder: "City, State",
       brandColorLabel: "Brand color",
-      saveButton: "Save branding",
     },
     watermark: {
       title: "Watermark",
@@ -331,7 +332,6 @@ export const en = {
       opacityValue: (v: number) => `${v}%`,
       previewLabel: "Preview",
       previewAlt: "Watermark preview",
-      saveButton: "Save watermark settings",
     },
   },
 

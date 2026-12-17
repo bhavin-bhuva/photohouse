@@ -10,6 +10,9 @@ export const gu: Translations = {
 
   // ─── Shared across multiple components ─────────────────────────────────────
   common: {
+    saved: "સેવ થયું",
+    saving: "સેવ થઈ રહ્યું છે…",
+    saveFailed: "ફેરફારો સેવ થઈ શક્યા નથી.",
     loading: "લોડ થઈ રહ્યું છે…",
     cancel: "રદ કરો",
     close: "બંધ કરો",
@@ -290,7 +293,6 @@ export const gu: Translations = {
       namePlaceholder: "તમારું નામ",
       emailLabel: "ઇમેઇલ સરનામું",
       emailNote: "ઇમેઇલ બદલી શકાતો નથી.",
-      saveButton: "ફેરફારો સેવ કરો",
       passwordTitle: "પાસવર્ડ બદલો",
     },
     studio: {
@@ -312,7 +314,6 @@ export const gu: Translations = {
       addressLabel: "સરનામું",
       addressPlaceholder: "શહેર, રાજ્ય",
       brandColorLabel: "બ્રૅન્ડ રંગ",
-      saveButton: "બ્રૅન્ડિંગ સેવ કરો",
     },
     watermark: {
       title: "વૉટરમાર્ક સેટિંગ્સ",
@@ -328,7 +329,6 @@ export const gu: Translations = {
       opacityValue: (v: number) => `${v}%`,
       previewLabel: "પ્રીવ્યૂ",
       previewAlt: "વૉટરમાર્ક પ્રીવ્યૂ",
-      saveButton: "વૉટરમાર્ક સેટિંગ્સ સેવ કરો",
     },
   },
 
