@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useT } from "@/lib/i18n";
+import { useAutoSave } from "@/hooks/useAutoSave";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateEventGallery, type UpdateEventGalleryData, type CustomThemeInput } from "@/app/dashboard/events/[id]/settings/actions";
 import { previewGalleryExperience } from "@/app/dashboard/events/[id]/shared-links/customise/actions";
@@ -490,7 +492,7 @@ export function GalleryCustomisationSection({
     galleryTitle !== origGalleryTitle ||
     gallerySubtitle !== origGallerySubtitle;
 
-  const { setDirty, showToast } = useSettingsContext();
+  const { setDirty } = useSettingsContext();
 
   // Report dirty state to shell
   useEffect(() => {
@@ -498,52 +500,50 @@ export function GalleryCustomisationSection({
     return () => setDirty("gallery", false);
   }, [isDirty, setDirty]);
 
-  const [isPending, startTransition] = useTransition();
-  const [savedStatus, setSavedStatus] = useState<"idle" | "saved">("idle");
   const [error, setError] = useState<string | null>(null);
   const [upgradeNotice, setUpgradeNotice] = useState(false);
   const [previewing, setPreviewing] = useState(false);
 
   const heroPhoto = heroPhotoId ? eventPhotos.find((p) => p.id === heroPhotoId) : null;
 
-  function handleSave() {
-    if (!isDirty || isPending) return;
+  const t = useT();
+  const { saving, showSaved, failed } = useAutoSave({
+    theme, customTheme, welcomeEnabled, welcomeMessage, heroPhotoId,
+    introAnimation, showPhotoCount, showEventDate, galleryTitle, gallerySubtitle,
+  }, isDirty, save);
+
+  async function save(): Promise<boolean> {
     setError(null);
 
-    startTransition(async () => {
-      const data: UpdateEventGalleryData = {
-        theme,
-        customThemeData: theme === 'custom' ? customTheme : null,
-        welcomeEnabled,
-        welcomeMessage: welcomeMessage.trim() || null,
-        welcomeHeroPhotoId: heroPhotoId,
-        introAnimation,
-        showPhotoCount,
-        showEventDate,
-        galleryTitle: galleryTitle.trim() || null,
-        gallerySubtitle: gallerySubtitle.trim() || null,
-      };
+    const data: UpdateEventGalleryData = {
+      theme,
+      customThemeData: theme === 'custom' ? customTheme : null,
+      welcomeEnabled,
+      welcomeMessage: welcomeMessage.trim() || null,
+      welcomeHeroPhotoId: heroPhotoId,
+      introAnimation,
+      showPhotoCount,
+      showEventDate,
+      galleryTitle: galleryTitle.trim() || null,
+      gallerySubtitle: gallerySubtitle.trim() || null,
+    };
 
-      const result = await updateEventGallery(event.id, data);
-      if (result.error) { setError(result.error); return; }
+    const result = await updateEventGallery(event.id, data);
+    if (result.error) { setError(result.error); return false; }
 
-      // Update origins
-      setOrigTheme(theme);
-      if (theme === 'custom') setOrigCustomTheme(customTheme);
-      setOrigWelcomeEnabled(welcomeEnabled);
-      setOrigWelcomeMessage(welcomeMessage.trim());
-      setOrigHeroPhotoId(heroPhotoId);
-      setOrigIntroAnimation(introAnimation);
-      setOrigShowPhotoCount(showPhotoCount);
-      setOrigShowEventDate(showEventDate);
-      setOrigGalleryTitle(galleryTitle.trim());
-      setOrigGallerySubtitle(gallerySubtitle.trim());
-
-      setSavedStatus("saved");
-      router.refresh();
-      showToast("Gallery settings saved");
-      setTimeout(() => setSavedStatus("idle"), 2000);
-    });
+    // Update origins
+    setOrigTheme(theme);
+    if (theme === 'custom') setOrigCustomTheme(customTheme);
+    setOrigWelcomeEnabled(welcomeEnabled);
+    setOrigWelcomeMessage(welcomeMessage);
+    setOrigHeroPhotoId(heroPhotoId);
+    setOrigIntroAnimation(introAnimation);
+    setOrigShowPhotoCount(showPhotoCount);
+    setOrigShowEventDate(showEventDate);
+    setOrigGalleryTitle(galleryTitle);
+    setOrigGallerySubtitle(gallerySubtitle);
+    router.refresh();
+    return true;
   }
 
   async function handlePreview() {
@@ -822,39 +822,17 @@ export function GalleryCustomisationSection({
       </div>
 
       {/* ── Error ── */}
-      {error && (
+      {(failed || error) && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400">
-          {error}
+          {failed ? t.common.saveFailed : error}
         </div>
       )}
 
       {/* ── Actions ── */}
       <div className="flex flex-col gap-3 sm:flex-row">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!isDirty || isPending}
-          className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-        >
-          {isPending ? (
-            <>
-              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
-              </svg>
-              Saving…
-            </>
-          ) : savedStatus === "saved" ? (
-            <>
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
-              </svg>
-              Saved
-            </>
-          ) : (
-            "Save Gallery Settings"
-          )}
-        </button>
+        <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+          {saving ? t.common.saving : showSaved ? t.common.saved : null}
+        </p>
 
         {/* ── 5. Preview ── */}
         <button
