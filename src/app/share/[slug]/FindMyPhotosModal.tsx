@@ -115,7 +115,14 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
     setError(null);
     setStep("searching");
 
-    const result = await searchFaceInGallery(slug, selfieFile);
+    let result;
+    try {
+      result = await searchFaceInGallery(slug, selfieFile);
+    } catch {
+      setError(fs.errorSearch);
+      setStep("preview");
+      return;
+    }
 
     if (result.error === "NO_FACE_DETECTED") {
       setStep("no-face");
