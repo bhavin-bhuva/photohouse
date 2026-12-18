@@ -1,38 +1,42 @@
 # PH-12 review (Antigravity)
 
-- Branch: `feature/payg-billing` (`d92a80e`)
+- Branch: `feature/payg-billing` (`b0485ac`) · PR: #39
 - Brief: `.ai/tasks/10-payg-billing.md` (amended by Bhavin: separate `-item`/`-invoice` idempotency keys, INR only)
 - Assumed load: single PhotoHouse deployment with a small-to-medium pool of photographers running daily snapshot and monthly billing crons.
 
-What this change does: Adds INR-only Pay-as-you-go billing settings, card-setup Checkout with no browser-supplied price or plan, daily `READY`-byte storage snapshots, monthly usage invoicing above the Free allowance (with separate item and invoice idempotency keys), billing-page usage estimates, overdue upload blocking after a grace period, and fixes legacy webhook `current_period_end` reads to use `items.data[0]`.
+What this change does: Adds INR-only Pay-as-you-go billing settings, card-setup Checkout with no browser-supplied price or plan, daily `READY`-byte storage snapshots, monthly usage invoicing above the Free allowance (with draft-first recovery and separate item/invoice idempotency keys), billing-page usage estimates and open-invoice links, overdue upload blocking after a grace period, and fixes legacy webhook `current_period_end` reads to use `items.data[0]`.
 
-## Round 2 verification (`d92a80e`)
+## Round 3 verification (`b0485ac`, fixing final-review findings)
 
-All three round-1 findings are resolved cleanly:
+All six final-review findings are cleanly resolved with no regressions found:
 
-1. **Paid invoice clearing overdue state** (`src/app/api/stripe/webhook/route.ts:116-119`) — `invoice.paid` now checks `stripe.invoices.list({ customer, status: "open", limit: 1 })` and skips clearing `status`/`paymentFailedAt` while any invoice remains open.
-2. **Billing cron error logging and DB write isolation** (`src/app/api/cron/bill-storage/route.ts:74-87`) — Stripe errors are logged before marking `FAILED`; the `INVOICED` update is in its own `try/catch` that logs `userId`, `month`, and `invoice.id`, leaves the row `PENDING` to prevent re-billing, counts it as `failed`, and continues the batch.
-3. **Distinct overdue upload error** (`src/lib/storage.ts:61,92`, `src/lib/s3.ts:44-45,86-87`, `src/lib/multipart.ts:77-78`, `src/lib/i18n/locales/{en,ja,gu}.ts`) — `checkStorageLimit` returns `overdue: Boolean(overdue)` (leaving `used`, `limit`, `percentUsed` untouched). Photo, cover, and multipart upload actions return the localized `billing.paymentOverdue` message when overdue, and callers (`CoverPhotoUpload.tsx:62`, `uploadEngine.ts:88-91`) surface that error string directly.
+1. **Pending Pay-as-you-go users can add a card** (`src/app/dashboard/billing/page.tsx:81,225-228`) — Shows `startPaygCheckoutAction` on Billing when `PAY_AS_YOU_GO`, `stripeSubscriptionId` is null, `stripeCustomerId` starts with `cus_pending_`, and `pricePerGbMinor > 0`.
+2. **Draft-first invoice recovery & exact billing** (`src/app/api/cron/bill-storage/route.ts:111-154`) — Creates draft with `currency`, `auto_advance: false`, `pending_invoice_items_behavior: "exclude"`, and `metadata: { userId, month }`; persists `stripeInvoiceId` right away; recovers drafts by ID or metadata on retry; adds the item with `invoice: invoice.id` (no live Free allowance in description) only when the draft has zero lines; checks `total`, line count (`=== 1`), and `!has_more` before setting `auto_advance: true`.
+3. **Past failures & downgraded users billed** (`src/app/api/cron/bill-storage/route.ts:25-51`) — Selects users with snapshots in the billed month regardless of current `planTier` (still requiring a real customer and no `stripeSubscriptionId`), and queues `FAILED` rows from earlier months using each row's own `month` and quoted amount.
+4. **Visible failures & stuck rows** (`src/app/api/cron/bill-storage/route.ts:45-60,108`, `src/app/api/cron/snapshot-storage/route.ts:14-24`) — Logs and counts `PENDING` rows once as `stuck`; wraps each snapshot in `try/catch` and logs failures; both crons return HTTP 500 when `failed` or `stuck` is non-zero.
+5. **Overdue state accuracy** (`src/app/api/stripe/webhook/route.ts:26-29,80-87,120-142`) — `invoice.payment_failed` retrieves the invoice and marks overdue only when `invoice.status === "open"`; `invoice.voided` and `invoice.marked_uncollectible` clear like `invoice.paid`; clearing drops the `planTier` filter; `setup`-mode checkout checks `hasOpenInvoice(customer)` before clearing `status`/`paymentFailedAt`.
+6. **Open invoice amount & payment link** (`src/app/dashboard/billing/page.tsx:138-150`) — Shows `inv.total` for non-paid invoices and links `open` invoices to `hosted_invoice_url` on both desktop and mobile.
 
-## Checks run (round 2 on `d92a80e`)
+## Round 2 verification (`d92a80e`, earlier)
 
-- Diff scope: 23 files total vs `origin/main` (brief's files, plus `src/lib/s3.ts` and `src/lib/multipart.ts` for finding 3, and this review file). No existing migrations modified; no `Do not touch` files modified.
+All three round-1 findings remain resolved (`hasOpenInvoice` check on `invoice.paid`, error logging and isolated `INVOICED` DB write in `bill-storage`, and distinct localized `billing.paymentOverdue` upload error in `storage.ts`, `s3.ts`, `multipart.ts`, and `en`/`ja`/`gu` locales).
+
+## Checks run (round 3 on `b0485ac`)
+
+- Diff scope (`fecd659..b0485ac`): 4 files (`bill-storage/route.ts`, `snapshot-storage/route.ts`, `webhook/route.ts`, `billing/page.tsx`), no schema changes.
 - `npx tsc --noEmit`: passed (exit 0).
 - `npm run lint`: 43 problems (19 errors, 24 warnings) — below `main` baseline of 51 (19 errors, 32 warnings).
 - `npm run build`: passed (exit 0) and produced `Route (app)` including `/api/cron/bill-storage` and `/api/cron/snapshot-storage`.
-- `grep -rn "current_period_end" src | grep -v generated` (round 1, unchanged in `d92a80e`): only `items.data[0].current_period_end` (`src/app/api/stripe/webhook/route.ts:100`, `:145`).
-- Stripe key guard (round 1, unchanged in `d92a80e`): `sk_live_fake` throws `Stripe test key required`; `sk_test_fake` passes.
-- `computeCharge` / `graceEnd` (round 1, unchanged in `d92a80e`): all 30-day, 15-day, under-free, rounding, boundary, and 0d/7d grace cases passed.
-- Stripe SDK v20 types (round 1): `SubscriptionItems.d.ts:53`, `InvoicesResource.d.ts:139`, `Checkout/SessionsResource.d.ts:55` verified.
+- Earlier verified unchanged checks: `current_period_end` only on `items.data[0]`, `sk_live_` key guard, `computeCharge` / `graceEnd` edge cases.
 
 ## Verdict
 
 Looks good. Ship.
 
 Notes for Final review / DevOps / Bhavin:
-- `/security-review` is required at final review.
-- DevOps must schedule two authenticated `POST` timers (`x-cron-secret` = `CRON_SECRET`): daily `/api/cron/snapshot-storage` and `/api/cron/bill-storage` on the 2nd of each month.
-- Stripe stays in test mode (`sk_live_` refused unless `STRIPE_LIVE_OK=true`). Bhavin sets the INR rate in Admin Settings and runs the test-card flow after release.
-- Reconcile stranded `PENDING` rows and old failures with Stripe before manual retries.
+- Final reviewer can re-review `fecd659..b0485ac` and merge PR #39.
+- DevOps cron timers (`POST`, `x-cron-secret: $CRON_SECRET`): daily `/api/cron/snapshot-storage`, and `/api/cron/bill-storage` on the 2nd of each month.
+- Release webhook events: `checkout.session.completed`, `invoice.paid`, `invoice.payment_failed`, `invoice.voided`, and `invoice.marked_uncollectible`.
+- Stripe stays in test mode; Bhavin sets the INR rate in Admin Settings and runs the test-card flow after release.
 
-Not checked: Real Stripe test-mode API calls (no Stripe key on host) and disposable Postgres migration drift (not re-run in this review; Builder reported exit 0).
+Not checked: Real Stripe test-mode API calls (no Stripe key on host) and disposable Postgres migration drift (no schema change in `b0485ac`; Builder reported exit 0).
