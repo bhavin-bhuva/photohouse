@@ -4,7 +4,7 @@ import { startTransition, useEffect, useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { useSettingsContext } from "@/components/settings/SettingsContext";
 import {
-  IconEventDetails, IconSharedLink, IconGallery, IconGroups,
+  IconEventDetails, IconGallery, IconGroups,
   IconFaceDetection, IconCulling, IconWatermark, IconDanger,
   ICON_MD, ICON_COLOR,
 } from "@/components/ui/icons";
@@ -21,7 +21,6 @@ type IconComponent = React.ComponentType<{ size?: number; className?: string; st
 
 const ICON_MAP: Record<string, IconComponent> = {
   "event-details":  IconEventDetails,
-  "shared-links":   IconSharedLink,
   "gallery":        IconGallery,
   "photo-groups":   IconGroups,
   "face-detection": IconFaceDetection,

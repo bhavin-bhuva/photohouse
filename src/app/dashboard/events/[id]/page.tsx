@@ -1,3 +1,5 @@
+import ShareLinksPanel from "./ShareLinksPanel";
+import type { SharedLinkRow } from "@/components/settings/SharedLinksSection";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -40,7 +42,7 @@ export default async function EventPage({
   const [t, session] = await Promise.all([getServerT(), getServerSession(authOptions)]);
   if (!session) redirect("/login");
 
-  const [event, pendingSelectionsCount, photos, totalSizeAgg, groups, ungroupedCount, clusters, activeJob, photosAnalyzed, subscription] =
+  const [event, pendingSelectionsCount, photos, totalSizeAgg, groups, ungroupedCount, clusters, activeJob, photosAnalyzed, subscription, linksRaw, studioProfile] =
     await Promise.all([
       db.event.findUnique({
         where: { id },
@@ -90,6 +92,20 @@ export default async function EventPage({
       db.subscription.findFirst({
         where: { userId: session.user.id },
         select: { planTier: true },
+      }),
+      // eslint-disable-next-line @typescript-eslint/no-explicit-any
+      (db.sharedLink.findMany as any)({
+        where: { eventId: id },
+        orderBy: { createdAt: "desc" as const },
+        select: {
+          id: true, slug: true, expiresAt: true, createdAt: true,
+          accessType: true, faceSearchEnabled: true,
+          downloadsEnabled: true, zipDownloadEnabled: true, selectionEnabled: true,
+        },
+      }) as Promise<SharedLinkRow[]>,
+      db.studioProfile.findUnique({
+        where: { userId: session.user.id },
+        select: { brandColor: true, studioName: true },
       }),
     ]);
 
@@ -237,6 +253,18 @@ export default async function EventPage({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const faceIndexingEnabled = !!((event as any).faceIndexingEnabled as boolean | undefined);
+  const shareProps = {
+    eventId: id,
+    initialLinks: linksRaw,
+    groups,
+    plan,
+    faceIndexingEnabled,
+    faceIndexingDone: clusters.length > 0,
+    peopleIndexed: clusters.length,
+    eventTitle: event.name,
+    studioName: studioProfile?.studioName ?? "PhotoHouse",
+    brandColor: studioProfile?.brandColor ?? "#1a1a1a",
+  };
   const totalFacesFound = clusters.reduce((s, c) => s + c.faceCount, 0);
   const activeJobData: ActiveJobData = activeJob
     ? { ...activeJob, status: activeJob.status as string }
@@ -296,6 +324,10 @@ export default async function EventPage({
                 groups={groups as GroupOption[]}
                 triggerClassName="flex items-center gap-2 rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
               />
+              <ShareLinksPanel
+                {...shareProps}
+                triggerClassName="flex items-center gap-2 rounded-lg border border-neutral-300 bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800"
+              />
               <Link
                 href={`/dashboard/events/${id}/settings`}
                 title="Event settings"
@@ -354,6 +386,11 @@ export default async function EventPage({
               eventId={id}
               groups={groups as GroupOption[]}
               triggerClassName="flex flex-1 items-center justify-center gap-1.5 rounded-xl bg-neutral-900 py-2.5 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-white"
+            />
+            <ShareLinksPanel
+              {...shareProps}
+              iconOnly
+              triggerClassName="flex h-[46px] w-[46px] shrink-0 items-center justify-center rounded-xl border border-neutral-300 bg-white text-neutral-500 transition-colors hover:bg-neutral-50 hover:text-neutral-700 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-400 dark:hover:bg-neutral-800 dark:hover:text-neutral-200"
             />
             <Link
               href={`/dashboard/events/${id}/settings`}

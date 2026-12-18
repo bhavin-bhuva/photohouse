@@ -4,7 +4,7 @@
 
 1. Photographer signs in, creates an event, uploads two generated JPEGs (browser → storage, multipart).
 2. Both thumbnails load from storage.
-3. A public share link with downloads is created in event settings.
+3. A public share link with downloads is created from the event page.
 4. A logged-out visitor sees only `thumbs/` and `previews/` objects in the gallery and lightbox, never an original.
 5. The single-photo download is the uploaded original, byte for byte.
 6. An unknown photo id gets 404; a request without the share cookie gets 401.

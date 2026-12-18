@@ -71,7 +71,6 @@ function UnsavedDialog({
 
 const SECTION_IDS = [
   "event-details",
-  "shared-links",
   "gallery",
   "photo-groups",
   "face-detection",
@@ -146,10 +145,10 @@ export function SettingsShell({ navItems, eventName, backHref, brandColor, child
 
   useEffect(() => {
     function handleKey(e: KeyboardEvent) {
-      // Alt+1-8: jump to section
+      // Alt+1-7: jump to section
       if (e.altKey && !e.metaKey && !e.ctrlKey) {
         const digit = parseInt(e.key, 10);
-        if (digit >= 1 && digit <= 8) {
+        if (digit >= 1 && digit <= 7) {
           e.preventDefault();
           const sectionId = SECTION_IDS[digit - 1];
           const el = document.getElementById(sectionId);

@@ -431,9 +431,13 @@ function CreateEditDrawer({
 
   // Escape key
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
   function handleSave() {
@@ -955,7 +959,6 @@ export function SharedLinksSection({
   eventTitle: string;
   studioName: string;
   brandColor: string;
-  eventPhotos?: { id: string; thumbnailUrl: string }[];
 }) {
   const router = useRouter();
   const [links, setLinks] = useState(initialLinks);
