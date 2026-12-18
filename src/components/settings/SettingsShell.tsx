@@ -156,16 +156,6 @@ export function SettingsShell({ navItems, eventName, backHref, brandColor, child
           if (el) el.scrollIntoView({ behavior: "smooth", block: "start" });
         }
       }
-
-      // Cmd+S / Ctrl+S: click save button of first visible section
-      if ((e.metaKey || e.ctrlKey) && e.key === "s") {
-        e.preventDefault();
-        // Find the save button in the currently most-visible section
-        const saveBtn = document.querySelector<HTMLButtonElement>(
-          "button[data-save-trigger]:not([disabled])"
-        );
-        saveBtn?.click();
-      }
     }
     window.addEventListener("keydown", handleKey);
     return () => window.removeEventListener("keydown", handleKey);

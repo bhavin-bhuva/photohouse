@@ -1,6 +1,8 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useT } from "@/lib/i18n";
+import { useAutoSave } from "@/hooks/useAutoSave";
+import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateEventDetails } from "@/app/dashboard/events/[id]/settings/actions";
 import { useSettingsContext } from "@/components/settings/SettingsContext";
@@ -18,12 +20,11 @@ export type PhotoThumb = { id: string; thumbnailUrl: string };
 interface Props {
   event: EventForDetails;
   eventPhotos: PhotoThumb[];
-  onSaved?: () => void;
 }
 
-export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
+export function EventDetailsSection({ event, eventPhotos }: Props) {
   const router = useRouter();
-  const { setDirty, showToast } = useSettingsContext();
+  const { setDirty } = useSettingsContext();
 
   // Form state
   const [title, setTitle] = useState(event.name);
@@ -41,8 +42,6 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
   const [pickerTemp, setPickerTemp] = useState<string | null>(null);
 
   // Save state
-  const [isPending, startTransition] = useTransition();
-  const [savedStatus, setSavedStatus] = useState<"idle" | "saved">("idle");
   const [errorMessage, setErrorMessage] = useState<string | null>(null);
 
   const isDirty =
@@ -72,45 +71,42 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
     setPickerOpen(false);
   }
 
-  function handleSave() {
-    if (!isDirty || isPending) return;
+  const t = useT();
+  const { saving, showSaved, failed } = useAutoSave({
+    title, date, description, selectedCoverPhotoId,
+  }, isDirty, save);
 
+  async function save(): Promise<boolean> {
     const trimmedTitle = title.trim();
     if (!trimmedTitle) {
       setErrorMessage("Event title is required.");
-      return;
+      return false;
     }
     if (!date) {
       setErrorMessage("Event date is required.");
-      return;
+      return false;
     }
 
     setErrorMessage(null);
-    startTransition(async () => {
-      const result = await updateEventDetails(event.id, {
-        name: trimmedTitle,
-        date,
-        description: description.trim() || null,
-        coverPhotoId: selectedCoverPhotoId,
-      });
-
-      if (result.error) {
-        setErrorMessage(result.error);
-        return;
-      }
-
-      // Update origins so form is no longer dirty
-      setOrigName(trimmedTitle);
-      setOrigDate(date);
-      setOrigDesc(description.trim());
-      setSelectedCoverPhotoId(null);
-
-      setSavedStatus("saved");
-      router.refresh();
-      showToast("Event Details saved");
-      onSaved?.();
-      setTimeout(() => setSavedStatus("idle"), 2000);
+    const result = await updateEventDetails(event.id, {
+      name: trimmedTitle,
+      date,
+      description: description.trim() || null,
+      coverPhotoId: selectedCoverPhotoId,
     });
+
+    if (result.error) {
+      setErrorMessage(result.error);
+      return false;
+    }
+
+    // Update origins so form is no longer dirty
+    setOrigName(title);
+    setOrigDate(date);
+    setOrigDesc(description);
+    setSelectedCoverPhotoId((current) => current === selectedCoverPhotoId ? null : current);
+    router.refresh();
+    return true;
   }
 
   return (
@@ -236,56 +232,15 @@ export function EventDetailsSection({ event, eventPhotos, onSaved }: Props) {
       </div>
 
       {/* ── Error ── */}
-      {errorMessage && (
+      {(failed || (isDirty && errorMessage)) && (
         <div className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-700 dark:bg-red-950/40 dark:text-red-400">
-          {errorMessage}
+          {failed ? t.common.saveFailed : errorMessage}
         </div>
       )}
 
-      {/* ── Save button ── */}
-      <div className="pt-1">
-        <button
-          type="button"
-          onClick={handleSave}
-          disabled={!isDirty || isPending}
-          data-save-trigger="event-details"
-          className="flex items-center gap-2 rounded-lg px-5 py-2.5 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-        >
-          {isPending ? (
-            <>
-              <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
-                <circle
-                  className="opacity-25"
-                  cx="12"
-                  cy="12"
-                  r="10"
-                  stroke="currentColor"
-                  strokeWidth="4"
-                />
-                <path
-                  className="opacity-75"
-                  fill="currentColor"
-                  d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z"
-                />
-              </svg>
-              Saving…
-            </>
-          ) : savedStatus === "saved" ? (
-            <>
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                <path
-                  fillRule="evenodd"
-                  d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z"
-                  clipRule="evenodd"
-                />
-              </svg>
-              Saved
-            </>
-          ) : (
-            "Save Event Details"
-          )}
-        </button>
-      </div>
+      <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+        {saving ? t.common.saving : showSaved ? t.common.saved : null}
+      </p>
 
       {/* ── Photo Picker Modal ── */}
       {pickerOpen && (

@@ -1,9 +1,10 @@
 "use client";
 
-import { useActionState, useRef, useState } from "react";
+import { useRef, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateStudioProfileAction, updateWatermarkSettingsAction, saveLogoKeyAction } from "./actions";
 import { getPresignedLogoUploadUrl } from "@/lib/s3";
+import { useFormAutoSave } from "@/hooks/useAutoSave";
 import { useT } from "@/lib/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -319,10 +320,13 @@ export function WatermarkSettings({
 }) {
   const t = useT();
   const wm = t.profile.watermark;
-  const [state, formAction, pending] = useActionState(updateWatermarkSettingsAction, null);
   const [enabled,  setEnabled]  = useState(profile.watermarkEnabled);
   const [position, setPosition] = useState<WatermarkPosition>(profile.watermarkPosition);
   const [opacity,  setOpacity]  = useState(profile.watermarkOpacity);
+  const { formRef, error, saving, showSaved, failed } = useFormAutoSave(
+    { enabled, position, opacity },
+    updateWatermarkSettingsAction,
+  );
 
   const POSITIONS: WatermarkPosition[] = ["BOTTOM_LEFT", "BOTTOM_CENTER", "BOTTOM_RIGHT"];
 
@@ -337,7 +341,7 @@ export function WatermarkSettings({
         enabled={enabled}
       />
 
-      <form id="watermark-form" action={formAction} className="space-y-5">
+      <form id="watermark-form" ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-5">
         <input type="hidden" name="watermarkEnabled"  value={String(enabled)} />
         <input type="hidden" name="watermarkPosition" value={position} />
         <input type="hidden" name="watermarkOpacity"  value={String(opacity)} />
@@ -400,30 +404,15 @@ export function WatermarkSettings({
           </div>
         </Field>
 
-        {state && "error" in state && (
+        {(error || failed) && (
           <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
-            {state.error}
+            {failed ? t.common.saveFailed : error}
           </p>
         )}
 
-        {/* Sticky save bar on mobile */}
-        <div
-          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-        >
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            {state && "success" in state && (
-              <span className="text-sm text-emerald-600 dark:text-emerald-400">{t.profile.saved}</span>
-            )}
-            <button
-              type="submit"
-              disabled={pending}
-              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2"
-            >
-              {pending ? t.profile.saving : wm.saveButton}
-            </button>
-          </div>
-        </div>
+        <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+          {saving ? t.profile.saving : showSaved ? t.profile.saved : null}
+        </p>
       </form>
     </div>
   );
@@ -447,8 +436,18 @@ export interface StudioProfileData {
 export function StudioBrandingForm({ profile }: { profile: StudioProfileData }) {
   const t = useT();
   const s = t.profile.studio;
-  const [state, formAction, pending] = useActionState(updateStudioProfileAction, null);
+  const [fields, setFields] = useState({
+    studioName: profile.studioName,
+    tagline: profile.tagline ?? "",
+    website: profile.website ?? "",
+    phone: profile.phone ?? "",
+    address: profile.address ?? "",
+  });
   const [color, setColor] = useState(profile.brandColor ?? "#18181b");
+  const { formRef, error, saving, showSaved, failed } = useFormAutoSave(
+    { ...fields, color },
+    updateStudioProfileAction,
+  );
 
   return (
     <div className="space-y-6">
@@ -459,64 +458,52 @@ export function StudioBrandingForm({ profile }: { profile: StudioProfileData }) 
 
       <div className="border-t border-neutral-100 dark:border-neutral-800" />
 
-      <form id="studio-branding-form" action={formAction} className="space-y-5">
+      <form id="studio-branding-form" ref={formRef} onSubmit={(e) => e.preventDefault()} className="space-y-5">
         <input type="hidden" name="brandColor" value={color} />
 
         {/* Studio name — full width */}
         <Field label={s.studioNameLabel}>
-          <input type="text" name="studioName" defaultValue={profile.studioName}
+          <input type="text" name="studioName" value={fields.studioName} onChange={(e) => setFields({ ...fields, studioName: e.target.value })}
             placeholder={s.studioNamePlaceholder} required className={inputCls} />
         </Field>
 
         {/* Tagline — full width */}
         <Field label={s.taglineLabel}>
-          <input type="text" name="tagline" defaultValue={profile.tagline ?? ""}
+          <input type="text" name="tagline" value={fields.tagline} onChange={(e) => setFields({ ...fields, tagline: e.target.value })}
             placeholder={s.taglinePlaceholder} className={inputCls} />
         </Field>
 
         {/* Website + Phone — 2-col on desktop */}
         <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
           <Field label={s.websiteLabel}>
-            <input type="url" name="website" defaultValue={profile.website ?? ""}
+            <input type="url" name="website" value={fields.website} onChange={(e) => setFields({ ...fields, website: e.target.value })}
               placeholder={s.websitePlaceholder} className={inputCls} />
           </Field>
 
           <Field label={s.phoneLabel}>
-            <input type="tel" name="phone" defaultValue={profile.phone ?? ""}
+            <input type="tel" name="phone" value={fields.phone} onChange={(e) => setFields({ ...fields, phone: e.target.value })}
               placeholder={s.phonePlaceholder} className={inputCls} />
           </Field>
         </div>
 
         {/* Address — full width */}
         <Field label={s.addressLabel}>
-          <input type="text" name="address" defaultValue={profile.address ?? ""}
+          <input type="text" name="address" value={fields.address} onChange={(e) => setFields({ ...fields, address: e.target.value })}
             placeholder={s.addressPlaceholder} className={inputCls} />
         </Field>
 
         {/* Brand color with swatches */}
         <BrandColorPicker color={color} onChange={setColor} />
 
-        {state && "error" in state && (
+        {(error || failed) && (
           <p className="rounded-lg bg-red-50 px-4 py-3 text-sm text-red-600 dark:bg-red-950 dark:text-red-400">
-            {state.error}
+            {failed ? t.common.saveFailed : error}
           </p>
         )}
 
-        {/* Sticky save bar on mobile */}
-        <div
-          className="sticky bottom-0 -mx-6 -mb-6 mt-4 border-t border-neutral-100 bg-white/95 px-6 py-3 backdrop-blur dark:border-neutral-800 dark:bg-neutral-900/95 sm:static sm:mx-0 sm:mb-0 sm:border-0 sm:bg-transparent sm:p-0 sm:backdrop-blur-none sm:dark:bg-transparent"
-          style={{ paddingBottom: "max(0.75rem, env(safe-area-inset-bottom))" }}
-        >
-          <div className="flex items-center justify-between gap-3 sm:justify-end">
-            {state && "success" in state && (
-              <span className="text-sm text-emerald-600 dark:text-emerald-400">{t.profile.saved}</span>
-            )}
-            <button type="submit" disabled={pending}
-              className="flex-1 rounded-lg bg-neutral-900 px-4 py-3 text-sm font-medium text-white hover:bg-neutral-700 disabled:opacity-60 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:flex-none sm:py-2">
-              {pending ? t.profile.saving : s.saveButton}
-            </button>
-          </div>
-        </div>
+        <p role="status" aria-live="polite" className="text-xs text-neutral-500 dark:text-neutral-400">
+          {saving ? t.profile.saving : showSaved ? t.profile.saved : null}
+        </p>
       </form>
     </div>
   );
