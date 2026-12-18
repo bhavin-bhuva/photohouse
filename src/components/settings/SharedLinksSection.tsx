@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import {
   createSharedLinkAction,
@@ -820,13 +821,12 @@ function CreateEditDrawer({
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
               <p className="text-sm text-neutral-600 dark:text-neutral-400">
                 Gallery theme, welcome screen, and animation are configured in the{" "}
-                <a
-                  href="#gallery"
-                  onClick={(e) => { e.preventDefault(); onClose(); setTimeout(() => document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" }), 50); }}
+                <Link
+                  href={`/dashboard/events/${eventId}/settings#gallery`}
                   className="font-medium text-brand-700 hover:underline dark:text-brand-400"
                 >
                   Gallery customisation
-                </a>{" "}
+                </Link>{" "}
                 section and apply to all links for this event.
               </p>
             </div>
