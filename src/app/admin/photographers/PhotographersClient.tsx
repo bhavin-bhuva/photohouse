@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -23,14 +24,14 @@ export type PhotographerRow = {
   createdAt: string;
   lastLoginAt: string | null;
   storageUsedBytes: string;
-  planTier: "FREE" | "PRO" | "STUDIO";
+  planTier: PlanTier;
   eventCount: number;
   photoCount: number;
 };
 
 type ModalState =
   | { type: null }
-  | { type: "changePlan"; userId: string; userName: string; currentPlan: "FREE" | "PRO" | "STUDIO" }
+  | { type: "changePlan"; userId: string; userName: string; currentPlan: PlanTier }
   | { type: "suspend";    userId: string; userName: string }
   | { type: "unsuspend";  userId: string; userName: string }
   | { type: "delete";     userId: string; userName: string };
@@ -59,9 +60,8 @@ function timeAgo(iso: string | null): string {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
-  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
-  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
+  FREE:   { label: PLAN_LABEL.FREE,   cls: "bg-neutral-100 text-neutral-600" },
+  PAY_AS_YOU_GO:    { label: PLAN_LABEL.PAY_AS_YOU_GO,    cls: "bg-brand-100 text-brand-700" },
 };
 
 // ─── Sort icon ────────────────────────────────────────────────────────────────
@@ -149,12 +149,12 @@ function ModalActions({ onCancel, onConfirm, confirmLabel, confirmCls, pending }
 function ChangePlanModal({ userId, userName, currentPlan, planOptions, onClose, onDone }: {
   userId: string;
   userName: string;
-  currentPlan: "FREE" | "PRO" | "STUDIO";
-  planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[];
+  currentPlan: PlanTier;
+  planOptions: { value: PlanTier; label: string; desc: string }[];
   onClose: () => void;
   onDone: () => void;
 }) {
-  const [selected, setSelected] = useState<"FREE" | "PRO" | "STUDIO">(currentPlan);
+  const [selected, setSelected] = useState<PlanTier>(currentPlan);
   const [error, setError] = useState("");
   const [pending, startTransition] = useTransition();
 
@@ -453,7 +453,7 @@ export function PhotographersClient({
   statusFilter: string;
   dateFrom: string;
   dateTo: string;
-  planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[];
+  planOptions: { value: PlanTier; label: string; desc: string }[];
 }) {
   const router = useRouter();
   const [inputValue, setInputValue] = useState(search);
@@ -547,8 +547,7 @@ export function PhotographersClient({
         >
           <option value="">All plans</option>
           <option value="FREE">Free</option>
-          <option value="PRO">Pro</option>
-          <option value="STUDIO">Studio</option>
+          <option value="PAY_AS_YOU_GO">{PLAN_LABEL.PAY_AS_YOU_GO}</option>
         </select>
 
         {/* Status filter */}

@@ -1,3 +1,4 @@
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import Link from "next/link";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
@@ -20,9 +21,8 @@ function pct(used: bigint, limit: bigint): number {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
-  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
-  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
+  FREE:   { label: PLAN_LABEL.FREE,   cls: "bg-neutral-100 text-neutral-600" },
+  PAY_AS_YOU_GO:    { label: PLAN_LABEL.PAY_AS_YOU_GO,    cls: "bg-brand-100 text-brand-700" },
 };
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
@@ -73,8 +73,8 @@ export default async function StoragePage() {
   }
 
   // ── Plan breakdown ──────────────────────────────────────────────────────
-  const planTotals: Record<string, bigint> = { FREE: BigInt(0), PRO: BigInt(0), STUDIO: BigInt(0) };
-  const planCounts: Record<string, number> = { FREE: 0, PRO: 0, STUDIO: 0 };
+  const planTotals: Record<string, bigint> = { FREE: BigInt(0), PAY_AS_YOU_GO: BigInt(0) };
+  const planCounts: Record<string, number> = { FREE: 0, PAY_AS_YOU_GO: 0 };
 
   for (const u of allUsers) {
     const tier = u.subscription?.planTier ?? "FREE";
@@ -82,7 +82,7 @@ export default async function StoragePage() {
     planCounts[tier] = (planCounts[tier] ?? 0) + 1;
   }
 
-  const planBreakdown: PlanBreakdown[] = (["FREE", "PRO", "STUDIO"] as const).map((plan) => ({
+  const planBreakdown: PlanBreakdown[] = (["FREE", "PAY_AS_YOU_GO"] as const).map((plan) => ({
     plan,
     totalBytes: planTotals[plan].toString(),
     userCount:  planCounts[plan],
@@ -102,7 +102,7 @@ export default async function StoragePage() {
     userId:          u.id,
     name:            u.name,
     email:           u.email,
-    planTier:        (u.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO",
+    planTier:        (u.subscription?.planTier ?? "FREE") as PlanTier,
     storageUsedBytes: u.storageUsedBytes.toString(),
     storageLimit:    u.storageLimit.toString(),
     storageLimitOverride: u.storageLimitOverride?.toString() ?? null,
@@ -159,7 +159,7 @@ export default async function StoragePage() {
         <section className="rounded-xl border border-border bg-surface-card p-5">
           <h2 className="mb-4 text-sm font-semibold text-neutral-900">Storage by plan tier</h2>
           <StorageChart data={planBreakdown} />
-          <div className="mt-4 grid grid-cols-3 gap-3">
+          <div className="mt-4 grid grid-cols-2 gap-3">
             {planBreakdown.map((p) => {
               const badge = PLAN_BADGE[p.plan];
               return (
@@ -194,7 +194,7 @@ export default async function StoragePage() {
             </thead>
             <tbody className="divide-y divide-neutral-50">
               {top10.map((u, i) => {
-                const tier  = (u.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
+                const tier  = (u.subscription?.planTier ?? "FREE") as PlanTier;
                 const badge = PLAN_BADGE[tier];
                 const p     = pct(u.storageUsedBytes, u.storageLimitOverride ?? u.storageLimit);
                 return (

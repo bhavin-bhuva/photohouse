@@ -1,3 +1,4 @@
+import { PLAN_LABEL } from "@/lib/plans";
 import { db } from "@/lib/db";
 import { RefreshButton } from "./RefreshButton";
 
@@ -48,9 +49,8 @@ function StatCard({
 // ─── Plan badge ───────────────────────────────────────────────────────────────
 
 const PLAN_BADGE: Record<string, { label: string; className: string }> = {
-  FREE:   { label: "Free",   className: "bg-neutral-100 text-neutral-600" },
-  PRO:    { label: "Pro",    className: "bg-neutral-900 text-white" },
-  STUDIO: { label: "Studio", className: "bg-neutral-900 text-white" },
+  FREE:   { label: PLAN_LABEL.FREE,   className: "bg-neutral-100 text-neutral-600" },
+  PAY_AS_YOU_GO:    { label: PLAN_LABEL.PAY_AS_YOU_GO,    className: "bg-neutral-900 text-white" },
 };
 
 // ─── Action badge colour ──────────────────────────────────────────────────────
@@ -79,7 +79,7 @@ export default async function AdminDashboardPage() {
     recentActivity,
   ] = await Promise.all([
     db.user.count({ where: { role: "PHOTOGRAPHER" } }),
-    db.subscription.count({ where: { planTier: { in: ["PRO", "STUDIO"] }, status: "active" } }),
+    db.subscription.count({ where: { planTier: "PAY_AS_YOU_GO", status: "active" } }),
     db.user.aggregate({ _sum: { storageUsedBytes: true } }),
     db.photo.count(),
     db.event.count(),

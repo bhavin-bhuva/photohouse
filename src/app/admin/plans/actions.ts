@@ -19,8 +19,6 @@ export type UpdatePlanInput = {
   stripePriceId: string;
   price: number;
   interval: BillingInterval;
-  storageGb: number;
-  maxEvents: number | null;
   features: string[];
   isPopular: boolean;
   isActive: boolean;
@@ -48,8 +46,6 @@ export async function updateStripePlanAction(
           stripePriceId: input.stripePriceId,
           price: input.price,
           interval: input.interval,
-          storageBytes: BigInt(Math.round(input.storageGb * 1073741824)),
-          maxEvents: input.maxEvents,
           features: input.features,
           isPopular: input.isPopular,
           isActive: input.isActive,
@@ -84,8 +80,6 @@ export type CreatePlanInput = {
   tier: PlanTier;
   price: number;         // dollars, e.g. 0, 19, 49
   interval: BillingInterval;
-  storageGb: number;
-  maxEvents: number | null;
   features: string[];
   isPopular: boolean;
   isActive: boolean;
@@ -128,8 +122,6 @@ export async function createStripePlanAction(
         price: input.price,
         currency: "usd",
         interval: input.interval,
-        storageBytes: BigInt(Math.round(input.storageGb * 1073741824)),
-        maxEvents: input.maxEvents,
         features: input.features,
         isPopular: input.isPopular,
         isActive: input.isActive,

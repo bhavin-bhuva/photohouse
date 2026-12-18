@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import {
   BarChart,
   Bar,
@@ -13,7 +14,7 @@ import {
 import { useTheme } from "@/hooks/useTheme";
 
 export type PlanBreakdown = {
-  plan:       "FREE" | "PRO" | "STUDIO";
+  plan:       PlanTier;
   totalBytes: string; // serialized bigint
   userCount:  number;
 };
@@ -27,28 +28,22 @@ function fmtBytes(bytes: number): string {
 
 const PLAN_COLORS: Record<string, string> = {
   FREE:   "#71717a",  // neutral-500
-  PRO:    "#3b82f6",  // brand-500
-  STUDIO: "#8b5cf6",  // brand-500
+  PAY_AS_YOU_GO:    "#3b82f6",  // brand-500
 };
 
-const PLAN_LABELS: Record<string, string> = {
-  FREE:   "Free",
-  PRO:    "Pro",
-  STUDIO: "Studio",
-};
 
 function CustomTooltip({
   active,
   payload,
 }: {
   active?: boolean;
-  payload?: { payload: { plan: string; bytes: number; userCount: number } }[];
+  payload?: { payload: { plan: PlanTier; bytes: number; userCount: number } }[];
 }) {
   if (!active || !payload?.length) return null;
   const d = payload[0].payload;
   return (
     <div className="rounded-lg border border-border bg-surface-elevated px-3 py-2 shadow-lg text-xs text-content-primary">
-      <p className="font-semibold text-content-primary">{PLAN_LABELS[d.plan]} Plan</p>
+      <p className="font-semibold text-content-primary">{PLAN_LABEL[d.plan]} Plan</p>
       <p className="text-content-secondary">{fmtBytes(d.bytes)} total</p>
       <p className="text-content-secondary">{d.userCount} user{d.userCount !== 1 ? "s" : ""}</p>
     </div>
@@ -67,7 +62,7 @@ export function StorageChart({ data }: { data: PlanBreakdown[] }) {
 
   const chartData = data.map((d) => ({
     plan:      d.plan,
-    label:     PLAN_LABELS[d.plan],
+    label:     PLAN_LABEL[d.plan],
     bytes:     Number(BigInt(d.totalBytes)),
     userCount: d.userCount,
     // Convert to GB for display

@@ -33,10 +33,9 @@ export default async function SettingsPage() {
       <PlanLimitsSection
         initial={{
           storageFreeGb:   bytesToGb(SETTING_KEYS.PLAN_STORAGE_FREE),
-          storageProGb:    bytesToGb(SETTING_KEYS.PLAN_STORAGE_PRO),
-          storageStudioGb: bytesToGb(SETTING_KEYS.PLAN_STORAGE_STUDIO),
+          storagePaygGb:    bytesToGb(SETTING_KEYS.PLAN_STORAGE_PAYG),
           maxEventsFree:   parseInt(settings[SETTING_KEYS.MAX_EVENTS_FREE],  10),
-          maxEventsPro:    parseInt(settings[SETTING_KEYS.MAX_EVENTS_PRO],   10),
+          maxEventsPayg:    parseInt(settings[SETTING_KEYS.MAX_EVENTS_PAYG],   10),
         }}
       />
 
@@ -57,15 +56,6 @@ export default async function SettingsPage() {
           defaultIndexing:     settings[SETTING_KEYS.FACE_DEFAULT_INDEXING]      === "true",
           similarityThreshold: parseFloat(settings[SETTING_KEYS.FACE_SIMILARITY_THRESHOLD]),
           maxPerEvent:         parseInt(settings[SETTING_KEYS.FACE_MAX_PER_EVENT], 10),
-          indexingFree:        settings[SETTING_KEYS.FACE_INDEXING_FREE]         === "true",
-          indexingPro:         settings[SETTING_KEYS.FACE_INDEXING_PRO]          !== "false",
-          indexingStudio:      settings[SETTING_KEYS.FACE_INDEXING_STUDIO]       !== "false",
-          searchFree:          settings[SETTING_KEYS.FACE_SEARCH_FREE]           === "true",
-          searchPro:           settings[SETTING_KEYS.FACE_SEARCH_PRO]            !== "false",
-          searchStudio:        settings[SETTING_KEYS.FACE_SEARCH_STUDIO]         !== "false",
-          maxSearchesFree:     parseInt(settings[SETTING_KEYS.FACE_MAX_SEARCHES_FREE],   10),
-          maxSearchesPro:      parseInt(settings[SETTING_KEYS.FACE_MAX_SEARCHES_PRO],    10),
-          maxSearchesStudio:   parseInt(settings[SETTING_KEYS.FACE_MAX_SEARCHES_STUDIO], 10),
         }}
       />
 

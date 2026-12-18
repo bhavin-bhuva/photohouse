@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useState, useTransition } from "react";
 import {
   searchPhotographerByEmailAction,
@@ -9,19 +10,18 @@ import {
 
 const PLAN_BADGE: Record<string, string> = {
   FREE:   "bg-neutral-100 text-neutral-700",
-  PRO:    "bg-brand-100 text-brand-700",
-  STUDIO: "bg-brand-100 text-brand-700",
+  PAY_AS_YOU_GO:    "bg-brand-100 text-brand-700",
 };
 
 export function ManualOverridePanel({
   planOptions,
 }: {
-  planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[];
+  planOptions: { value: PlanTier; label: string; desc: string }[];
 }) {
   const [email,        setEmail]       = useState("");
   const [searchErr,    setSearchErr]   = useState("");
   const [found,        setFound]       = useState<PhotographerSearchResult | null>(null);
-  const [newPlan,      setNewPlan]     = useState<"FREE" | "PRO" | "STUDIO">("FREE");
+  const [newPlan,      setNewPlan]     = useState<PlanTier>("FREE");
   const [note,         setNote]        = useState("");
   const [overrideErr,  setOverrideErr] = useState("");
   const [success,      setSuccess]     = useState(false);
@@ -113,7 +113,7 @@ export function ManualOverridePanel({
                 <p className="truncate text-xs text-neutral-400">{found.email}</p>
               </div>
               <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${PLAN_BADGE[found.planTier]}`}>
-                {found.planTier}
+                {PLAN_LABEL[found.planTier]}
               </span>
             </div>
 
@@ -169,15 +169,15 @@ export function ManualOverridePanel({
 
             {success && (
               <p className="rounded-lg bg-emerald-50 px-4 py-2.5 text-sm text-emerald-700">
-                Plan updated to <strong>{newPlan}</strong> successfully. Change logged to activity log.
+                Plan updated to <strong>{PLAN_LABEL[newPlan]}</strong> successfully. Change logged to activity log.
               </p>
             )}
 
             <div className="flex items-center justify-between">
               <p className="text-xs text-neutral-400">
-                Current plan: <strong className="text-neutral-600">{found.planTier}</strong>
+                Current plan: <strong className="text-neutral-600">{PLAN_LABEL[found.planTier]}</strong>
                 {newPlan !== found.planTier && (
-                  <> → <strong className="text-brand-700">{newPlan}</strong></>
+                  <> → <strong className="text-brand-700">{PLAN_LABEL[newPlan]}</strong></>
                 )}
               </p>
               <button

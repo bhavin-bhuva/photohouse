@@ -5,8 +5,6 @@ import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
 import {
   setSettings,
-  setSetting,
-  getSettings,
   getSesConfig,
   SETTING_KEYS,
   type SettingKey,
@@ -59,32 +57,30 @@ export async function savePlatformSettingsAction(updates: {
 
 export async function savePlanLimitsAction(updates: {
   storageFreeGb:   number;
-  storageProGb:    number;
-  storageStudioGb: number;
+  storagePaygGb:    number;
   maxEventsFree:   number;
-  maxEventsPro:    number;
+  maxEventsPayg:    number;
 }): Promise<{ error?: string }> {
   try {
     await requireSuperAdmin();
 
-    const storageBytes = [updates.storageFreeGb, updates.storageProGb, updates.storageStudioGb]
+    const storageBytes = [updates.storageFreeGb, updates.storagePaygGb]
       .map((v) => Number.isFinite(v) ? Math.round(v * 1024 ** 3) : NaN);
     if (
       !storageBytes.every((v) => Number.isSafeInteger(v) && v > 0) ||
-      ![updates.maxEventsFree, updates.maxEventsPro].every((v) => Number.isInteger(v) && v >= 0)
+      ![updates.maxEventsFree, updates.maxEventsPayg].every((v) => Number.isInteger(v) && v >= 0)
     ) {
       return { error: "Storage must round to a positive, safe number of bytes and events must be whole numbers of 0 or more." };
     }
 
-    const [freeBytes, proBytes, studioBytes] = storageBytes.map((bytes) => BigInt(bytes));
+    const [freeBytes, paygBytes] = storageBytes.map((bytes) => BigInt(bytes));
 
     // 1. Save to PlatformSettings
     await setSettings({
       [SETTING_KEYS.PLAN_STORAGE_FREE]:   freeBytes.toString(),
-      [SETTING_KEYS.PLAN_STORAGE_PRO]:    proBytes.toString(),
-      [SETTING_KEYS.PLAN_STORAGE_STUDIO]: studioBytes.toString(),
+      [SETTING_KEYS.PLAN_STORAGE_PAYG]:    paygBytes.toString(),
       [SETTING_KEYS.MAX_EVENTS_FREE]:     String(updates.maxEventsFree),
-      [SETTING_KEYS.MAX_EVENTS_PRO]:      String(updates.maxEventsPro),
+      [SETTING_KEYS.MAX_EVENTS_PAYG]:      String(updates.maxEventsPayg),
     } as Partial<Record<SettingKey, string>>);
 
     // 2. Bulk-update existing users' storageLimit based on their current plan tier
@@ -94,12 +90,8 @@ export async function savePlanLimitsAction(updates: {
         data:  { storageLimit: freeBytes },
       }),
       db.user.updateMany({
-        where: { subscription: { planTier: "PRO" } },
-        data:  { storageLimit: proBytes },
-      }),
-      db.user.updateMany({
-        where: { subscription: { planTier: "STUDIO" } },
-        data:  { storageLimit: studioBytes },
+        where: { subscription: { planTier: "PAY_AS_YOU_GO" } },
+        data:  { storageLimit: paygBytes },
       }),
     ]);
 
@@ -256,40 +248,6 @@ export async function saveFaceGlobalSettingsAction(updates: {
     const msg = e instanceof Error ? e.message : "";
     if (msg === "UNAUTHORIZED" || msg === "FORBIDDEN") return { error: "Access denied." };
     return { error: "Failed to save face settings." };
-  }
-}
-
-// ─── Save face AI plan controls ───────────────────────────────────────────────
-
-export async function saveFacePlanControlsAction(updates: {
-  indexingFree:       boolean;
-  indexingPro:        boolean;
-  indexingStudio:     boolean;
-  searchFree:         boolean;
-  searchPro:          boolean;
-  searchStudio:       boolean;
-  maxSearchesFree:    number;
-  maxSearchesPro:     number;
-  maxSearchesStudio:  number;
-}): Promise<{ error?: string }> {
-  try {
-    await requireSuperAdmin();
-    await setSettings({
-      [SETTING_KEYS.FACE_INDEXING_FREE]:       updates.indexingFree   ? "true" : "false",
-      [SETTING_KEYS.FACE_INDEXING_PRO]:        updates.indexingPro    ? "true" : "false",
-      [SETTING_KEYS.FACE_INDEXING_STUDIO]:     updates.indexingStudio ? "true" : "false",
-      [SETTING_KEYS.FACE_SEARCH_FREE]:         updates.searchFree     ? "true" : "false",
-      [SETTING_KEYS.FACE_SEARCH_PRO]:          updates.searchPro      ? "true" : "false",
-      [SETTING_KEYS.FACE_SEARCH_STUDIO]:       updates.searchStudio   ? "true" : "false",
-      [SETTING_KEYS.FACE_MAX_SEARCHES_FREE]:   String(updates.maxSearchesFree),
-      [SETTING_KEYS.FACE_MAX_SEARCHES_PRO]:    String(updates.maxSearchesPro),
-      [SETTING_KEYS.FACE_MAX_SEARCHES_STUDIO]: String(updates.maxSearchesStudio),
-    } as Partial<Record<SettingKey, string>>);
-    return {};
-  } catch (e) {
-    const msg = e instanceof Error ? e.message : "";
-    if (msg === "UNAUTHORIZED" || msg === "FORBIDDEN") return { error: "Access denied." };
-    return { error: "Failed to save face plan controls." };
   }
 }
 

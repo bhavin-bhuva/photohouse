@@ -1,9 +1,8 @@
-import { eventLimitLabel } from "@/lib/plans";
+import { PLAN_LABEL } from "@/lib/plans";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
-import { getEventLimits } from "@/lib/platform-settings";
-import { formatStorageSize } from "@/lib/storage";
+import { getPlanOptions } from "@/lib/storage";
 import { EventsSection, type EventRow } from "./EventsSection";
 import { DangerZone } from "./DangerZone";
 import { ImpersonateButton } from "./ImpersonateButton";
@@ -44,9 +43,8 @@ function storageCls(pct: number) {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-700" },
-  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
-  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
+  FREE:   { label: PLAN_LABEL.FREE,   cls: "bg-neutral-100 text-neutral-700" },
+  PAY_AS_YOU_GO:    { label: PLAN_LABEL.PAY_AS_YOU_GO,    cls: "bg-brand-100 text-brand-700" },
 };
 
 function getInitials(name: string | null, email: string) {
@@ -66,7 +64,7 @@ export default async function PhotographerDetailPage({
 }) {
   const { userId } = await params;
 
-  const [user, dbPlans, eventLimits, freePlans] = await Promise.all([
+  const [user, planOptions] = await Promise.all([
     db.user.findUnique({
       where: { id: userId, role: "PHOTOGRAPHER" },
       include: {
@@ -91,31 +89,11 @@ export default async function PhotographerDetailPage({
         },
       },
     }),
-    db.stripePlan.findMany({ where: { isActive: true, tier: { not: "FREE" } }, select: { tier: true, price: true, storageBytes: true, maxEvents: true }, orderBy: { sortOrder: "asc" } }),
-    getEventLimits(),
-    db.stripePlan.findMany({ where: { tier: "FREE", isActive: true }, select: { storageBytes: true }, take: 1 }),
+    getPlanOptions(),
   ]);
 
   if (!user) notFound();
 
-  const freeStorageLabel = freePlans[0]
-    ? formatStorageSize(freePlans[0].storageBytes)
-    : formatStorageSize(BigInt(1073741824));
-  const seenTiers = new Set<string>();
-  const planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[] = [
-    { value: "FREE", label: "Free", desc: `${eventLimitLabel(eventLimits.FREE)} · ${freeStorageLabel}` },
-    ...dbPlans
-      .filter((p) => { if (seenTiers.has(p.tier)) return false; seenTiers.add(p.tier); return true; })
-      .map((p) => ({
-        value: p.tier as "FREE" | "PRO" | "STUDIO",
-        label: p.tier === "PRO" ? "Pro" : "Studio",
-        desc: [
-          p.price && Number(p.price) > 0 ? `$${Number(p.price).toFixed(0)}/mo` : null,
-          p.maxEvents != null ? `${p.maxEvents} events` : "Unlimited",
-          formatStorageSize(p.storageBytes),
-        ].filter(Boolean).join(" · "),
-      })),
-  ];
 
   // ── Aggregate stats ──────────────────────────────────────────────────────
   const totalEvents     = user.events.length;
