@@ -129,14 +129,9 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
 
       {/* ── Logo + label ── */}
       <div className="flex items-center gap-2.5 border-b border-neutral-700/60 px-5 py-5">
-        {/* Camera icon as logo mark */}
-        <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-neutral-50">
-          <svg className="h-4 w-4 text-neutral-900" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
-            <path fillRule="evenodd" d="M1 8a2 2 0 0 1 2-2h.93a2 2 0 0 0 1.664-.89l.812-1.22A2 2 0 0 1 8.07 3h3.86a2 2 0 0 1 1.664.89l.812 1.22A2 2 0 0 0 16.07 6H17a2 2 0 0 1 2 2v7a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2V8Zm13.5 3a4.5 4.5 0 1 1-9 0 4.5 4.5 0 0 1 9 0ZM10 14a3 3 0 1 0 0-6 3 3 0 0 0 0 6Z" clipRule="evenodd" />
-          </svg>
-        </div>
         <div className="min-w-0 flex-1">
-          <p className="truncate text-sm font-semibold text-white">{t.app.name}</p>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/logo-dark.svg" alt={t.app.name} width={621} height={112} className="h-6 w-auto" />
           <p className="truncate text-[11px] font-medium text-neutral-400">
             {t.admin.panelLabel}
           </p>

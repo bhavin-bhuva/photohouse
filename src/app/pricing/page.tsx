@@ -1,3 +1,4 @@
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -87,7 +88,7 @@ export default async function PricingPage() {
       <header className="border-b border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-8">
           <Link href="/" className="flex items-center">
-            <span className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-50">{t.app.name}</span>
+            <Logo />
           </Link>
           <div className="flex items-center gap-3">
             {session ? (
