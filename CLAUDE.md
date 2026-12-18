@@ -56,7 +56,7 @@ name; commit, push and open PRs only when asked; no force-push or history rewrit
 - **PostgreSQL** via **Prisma 7** with `@prisma/adapter-pg` (AWS RDS in prod, `postgres:16` in docker-compose). Generated client lives at `src/generated/prisma` (import from `@/generated/prisma/client`); config in `prisma.config.ts` (loads `.env.local`)
 - **NextAuth v4** — credentials provider, JWT sessions, roles `PHOTOGRAPHER` | `SUPER_ADMIN`. Config in `src/lib/auth.ts`, types extended in `src/types/next-auth.d.ts`
 - **S3-compatible object storage** (private bucket, `S3_*` env: Cloudflare R2 in production, or AWS S3; every client comes from `createS3Client()` in `src/lib/storage-client.ts`) + optional **CloudFront CDN** (not used now: photos are served by presigned bucket links); **SES** for email (`src/lib/ses.ts`, templates in `src/emails/` via react-email; skipped when not configured)
-- **Stripe** — checkout + billing portal. Webhook handler at `src/app/api/stripe/webhook/route.ts`
+- **Stripe** — billing portal for existing subscriptions. Webhook handler at `src/app/api/stripe/webhook/route.ts`
 - **sharp** — thumbnails (`src/lib/thumbnail.ts`), EXIF (`src/lib/exif.ts`), watermarking (`src/lib/watermark.ts`), QR cards
 - **Python face service** (`services/face-service`, FastAPI + InsightFace + ONNX Runtime; torch/open-clip only at image build time, to export CLIP to ONNX) — face indexing/search/clustering and photo culling. Auth via `X-API-Key: FACE_SERVICE_API_KEY`
 
@@ -88,10 +88,10 @@ src/
     share/[slug]/        # Public customer gallery (PASSWORD | PIN | NONE access, no NextAuth)
     share/[slug]/preview/  # Photographer preview of a gallery
     maintenance/         # Shown when maintenance mode is on (dashboard + share layouts check it)
-    pricing/             # Public pricing page with Stripe checkout
+    pricing/             # Plan comparison and support contact
     api/auth/                       # NextAuth handler + force-signout (clears stale JWT cookies)
-    api/download/[slug]/            # Streaming ZIP for customers (PRO/STUDIO only)
-    api/download/photo/[photoId]/   # Single photo download, watermarked on paid plans
+    api/download/[slug]/            # Streaming ZIP for customers
+    api/download/photo/[photoId]/   # Single photo download, optional profile watermark
     api/download/selection/[selectionId]/  # Photographer ZIP of a customer selection
     api/share-grant/[slug]/         # Sets share cookie for NONE-access links, then redirects
     api/preview/[linkId]/           # Photographer-authenticated: sets share cookie, redirects to gallery
@@ -119,7 +119,7 @@ src/
     pin.ts               # Secure PIN generation for PIN-access links
     encryption.ts        # encrypt/decrypt (ENCRYPTION_KEY) for secrets stored in DB
     platform-settings.ts # PlatformSettings key/value store: maintenance, signups, limits, SES, support email
-    plans.ts             # Theme/animation access per tier
+    plans.ts             # Plan labels, event limits and gallery options
     storage.ts           # Storage limits/usage, culling limits per tier
     stripe.ts, ses.ts    # Clients
     faceService.ts, faceIndexing.ts, embedding.ts   # Face recognition client + orchestration
@@ -152,7 +152,7 @@ src/
 - CloudFront (optional) private key: `CLOUDFRONT_PRIVATE_KEY_PATH` (file) or `CLOUDFRONT_PRIVATE_KEY` (escaped PEM or base64)
 - All downloads route through server endpoints (never direct S3/CloudFront URLs):
   - Single photo: `GET /api/download/photo/[photoId]?slug={slug}`
-  - Full ZIP: `GET /api/download/[slug]` (PRO/STUDIO only, and the link must have `downloadsEnabled` + `zipDownloadEnabled`)
+  - Full ZIP: `GET /api/download/[slug]` (the link must have `downloadsEnabled` + `zipDownloadEnabled`)
   - Selection ZIP (photographer): `GET /api/download/selection/[selectionId]`
 - Customer download endpoints verify the `share_{slug}` cookie before serving anything
 
@@ -175,7 +175,7 @@ src/
 
 **Watermarking**
 - Logic lives in `src/lib/watermark.ts` using `sharp`
-- Only applied on PRO and STUDIO plans — FREE plan downloads are never watermarked
+- Available on both plans. StudioProfile.watermarkEnabled defaults to false.
 - Profile defaults on `StudioProfile`: `watermarkEnabled`, `watermarkPosition` (`BOTTOM_RIGHT` | `BOTTOM_LEFT` | `BOTTOM_CENTER`), `watermarkOpacity` (10–80)
 - Per-event override on `Event` when `watermarkOverride = true`: `watermarkEnabled`, `watermarkSource` (`logo` | `name` | `none`), `watermarkPosition`, `watermarkOpacity`
 - If a logo is used, it is fetched from S3, resized to 8% of image width, and composited; falls back to SVG text watermark if logo fetch fails
@@ -209,17 +209,13 @@ src/
 
 **Plan gating**
 - Admin > Storage sets User.storageLimitOverride and User.maxEventsOverride. Effective limit = override ?? plan. Plan changes update storageLimit only. For events, 0 means unlimited and resolveEventLimit returns null.
-- `Subscription.planTier`: `FREE` | `PRO` | `STUDIO`
-- **DB-driven** (never hardcode): plan prices, storage limits, and event limits
-  - Storage: `getStorageLimitForTier(tier)` reads the active `StripePlan` row (code fallback only if none exists); `formatStorageSize(bytes)` in `src/lib/storage.ts`
-  - Event limits: `getEventLimits()` in `src/lib/platform-settings.ts`
-  - Plans are admin-managed at `/admin/plans`; none are seeded — create them before testing Stripe flows
-- **Code constants** (use the helpers, don't duplicate inline): culling access per tier (`getCullingLimits()` in `storage.ts` — FREE none, PRO 500 photos sharpness+blink, STUDIO unlimited + aesthetic+burst); gallery theme/animation access (`canUseTheme()` / `canUseAnimation()` in `plans.ts`)
+- `Subscription.planTier` is FREE or PAY_AS_YOU_GO. Admin > Settings owns storage and event limits via `getPlanStorageLimits()` and `getEventLimits()`. Stripe plans do not set limits.
+- Only AI culling requires Pay-as-you-go. Check `getCullingLimits()` for both manual runs and uploads. Both plans have all gallery themes, animations and face search.
 - BigInt storage values cannot be passed to client components — serialize with `.toString()` or use `formatStorageSize()` server-side
 - Client modals that display plan options (`ChangePlanModal`, `ManualOverridePanel`) receive `planOptions` as a serializable prop from their parent server page
 - Check `atEventLimit` before showing the create-event button; storage bar shown on dashboard
-- ZIP download and watermarking are PRO/STUDIO only; FREE users see an upgrade prompt
-- Stripe checkout at `/pricing`; Billing Portal button on `/dashboard/billing`
+- Both plans allow ZIP downloads when enabled on the link and optional watermarking.
+- Admin assigns plans manually. Pricing directs users to support. Existing customers can manage subscriptions through the billing portal.
 
 ### Component patterns
 
@@ -272,7 +268,7 @@ Uses `@tailwindcss/postcss`. Configuration is CSS-first (no `tailwind.config.js`
 Culling uses the same Python face service as face indexing. All culling endpoints are prefixed `/cull/` (`analyze`, `embed`, `analyze-batch`, `cluster-bursts`).
 
 **Flow (per photo after upload):**
-1. `savePhotoRecord` fires `analyzePhotoForCulling` (fire-and-forget) if `event.cullingEnabled && event.autoCullOnUpload`
+1. `savePhotoRecord` fires `analyzePhotoForCulling` (fire-and-forget) for Pay-as-you-go owners if `event.cullingEnabled && event.autoCullOnUpload`
 2. `analyzePhotoForCulling` in `src/lib/cullingService.ts` calls `POST /cull/analyze` + `POST /cull/embed` in parallel, computes `autoSuggestion`, upserts `PhotoCullScore`
 3. CLIP embedding stored as `Bytes` in `PhotoCullScore.clipEmbedding` via `embeddingToBuffer()`
 

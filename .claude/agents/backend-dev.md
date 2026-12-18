@@ -25,9 +25,8 @@ You are the backend developer for PhotoHouse (Next.js 16 App Router, TypeScript 
 - **Photos**: never return `s3Key` or a direct S3 URL to the client. Use the CloudFront helpers
   in `src/lib/cloudfront.ts`. Downloads go through `/api/download/*`.
 - **Plan gating**: storage and event limits are DB-driven, via `getStorageLimitForTier()` and
-  `getEventLimits()`. Culling, theme and animation access come from `getCullingLimits()`,
-  `canUseTheme()` and `canUseAnimation()`. Always go through these helpers. Never inline a tier
-  check or limit. Watermark and ZIP are PRO/STUDIO only.
+  `getEventLimits()`. Only AI culling requires PAY_AS_YOU_GO. Use `getCullingLimits()` for both triggers.
+  Both plans allow ZIP, watermarking and every theme and animation in `GALLERY_THEMES` and `INTRO_ANIMATIONS`.
 - **Params**: `const { id } = await params` — params is a Promise in Next 16.
 - **BigInt**: convert to string or a formatted value before it reaches a client component.
 - **Admin routes/actions**: call `requireSuperAdmin()` from `src/lib/admin.ts`.

@@ -19,7 +19,7 @@ never edit source files.
    the stated root cause, or only mask the symptom (a swallowed error, a widened condition, a
    removed check)?
 3. **Probe variations** of the original bug:
-   - other plan tiers (FREE / PRO / STUDIO)
+   - other plan tiers (FREE / PAY_AS_YOU_GO)
    - other roles (PHOTOGRAPHER / SUPER_ADMIN)
    - share page vs dashboard
    - empty and large inputs
