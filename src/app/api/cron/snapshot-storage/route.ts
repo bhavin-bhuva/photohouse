@@ -11,15 +11,22 @@ export async function POST(req: NextRequest) {
   const users = await db.subscription.findMany({
     where: { planTier: "PAY_AS_YOU_GO" }, select: { userId: true },
   });
+  const counts = { snapshots: 0, failed: 0 };
   for (const { userId } of users) {
-    const aggregate = await db.photo.aggregate({
-      where: { event: { userId }, status: "READY" }, _sum: { size: true },
-    });
-    const bytes = BigInt(aggregate._sum.size ?? 0);
-    await db.storageSnapshot.upsert({
-      where: { userId_day: { userId, day } },
-      create: { userId, day, bytes }, update: { bytes },
-    });
+    try {
+      const aggregate = await db.photo.aggregate({
+        where: { event: { userId }, status: "READY" }, _sum: { size: true },
+      });
+      const bytes = BigInt(aggregate._sum.size ?? 0);
+      await db.storageSnapshot.upsert({
+        where: { userId_day: { userId, day } },
+        create: { userId, day, bytes }, update: { bytes },
+      });
+      counts.snapshots++;
+    } catch (err) {
+      console.error("[snapshot-storage]", userId, err);
+      counts.failed++;
+    }
   }
-  return NextResponse.json({ snapshots: users.length });
+  return NextResponse.json(counts, { status: counts.failed ? 500 : 200 });
 }

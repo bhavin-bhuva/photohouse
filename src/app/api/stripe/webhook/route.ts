@@ -23,6 +23,11 @@ async function resolveWebhookSecret(): Promise<string | null> {
   return process.env.STRIPE_WEBHOOK_SECRET ?? null;
 }
 
+async function hasOpenInvoice(customer: string) {
+  const open = await stripe.invoices.list({ customer, status: "open", limit: 1 });
+  return open.data.length > 0;
+}
+
 export async function POST(req: NextRequest) {
   const startTime = Date.now();
   const body = await req.text();
@@ -72,10 +77,14 @@ export async function POST(req: NextRequest) {
             invoice_settings: { default_payment_method: intent.payment_method },
           });
           const storageLimit = await getStorageLimitForTier("PAY_AS_YOU_GO");
+          const open = await hasOpenInvoice(customer);
           await db.$transaction([
             db.subscription.update({
               where: { userId, stripeCustomerId: existing.stripeCustomerId, AND: { stripeSubscriptionId: null } },
-              data: { stripeCustomerId: customer, planTier: "PAY_AS_YOU_GO", status: "active", paymentFailedAt: null },
+              data: {
+                stripeCustomerId: customer, planTier: "PAY_AS_YOU_GO",
+                ...(!open ? { status: "active", paymentFailedAt: null } : {}),
+              },
             }),
             db.user.update({ where: { id: userId }, data: { storageLimit } }),
           ]);
@@ -109,18 +118,22 @@ export async function POST(req: NextRequest) {
       }
 
       case "invoice.payment_failed":
+      case "invoice.voided":
+      case "invoice.marked_uncollectible":
       case "invoice.paid": {
         const customer = event.data.object.customer;
         if (typeof customer !== "string") break;
         const failed = event.type === "invoice.payment_failed";
-        if (!failed) {
-          const open = await stripe.invoices.list({ customer, status: "open", limit: 1 });
-          if (open.data.length) break;
+        if (failed) {
+          const invoice = await stripe.invoices.retrieve(event.data.object.id);
+          if (invoice.status !== "open") break;
+        } else if (await hasOpenInvoice(customer)) {
+          break;
         }
         await db.subscription.updateMany({
           where: {
-            stripeCustomerId: customer, stripeSubscriptionId: null, planTier: "PAY_AS_YOU_GO",
-            ...(failed ? { paymentFailedAt: null } : {}),
+            stripeCustomerId: customer, stripeSubscriptionId: null,
+            ...(failed ? { planTier: "PAY_AS_YOU_GO" as const, paymentFailedAt: null } : {}),
           },
           data: failed ? { status: "past_due", paymentFailedAt: new Date(event.created * 1000) }
             : { status: "active", paymentFailedAt: null },

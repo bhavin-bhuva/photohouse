@@ -1,3 +1,4 @@
+import { startPaygCheckoutAction } from "./actions";
 import { billingSettings, computeCharge, graceEnd } from "@/lib/billing";
 import { getPlanStorageLimits } from "@/lib/platform-settings";
 import { resolveEventLimit } from "@/lib/plans";
@@ -66,6 +67,7 @@ export default async function BillingPage() {
   // Usage
   const eventCount = user.events.length;
   const storageUsed = user.events.flatMap((e) => e.photos).reduce((s, p) => s + p.size, 0);
+  let canAddCard = false;
   let usage = null;
   if (isPaid && !sub?.stripeSubscriptionId) {
     const today = new Date();
@@ -76,6 +78,7 @@ export default async function BillingPage() {
       db.storageSnapshot.findMany({ where: { userId: user.id, day: { gte: start, lte: today } } }),
       getPlanStorageLimits(), billingSettings(),
     ]);
+    canAddCard = !!sub?.stripeCustomerId.startsWith("cus_pending_") && pricePerGbMinor > 0;
     const dailyBytes = snapshots.map(s => s.bytes);
     if (!snapshots.some(s => +s.day === +today)) dailyBytes.push(BigInt(storageUsed));
     const elapsed = today.getUTCDate();
@@ -120,7 +123,7 @@ export default async function BillingPage() {
     id: string;
     date: string;
     description: string;
-    amount: string;
+    amount: React.ReactNode;
     status: string;
     pdfUrl: string | null;
   };
@@ -131,16 +134,21 @@ export default async function BillingPage() {
         customer: sub.stripeCustomerId,
         limit: 10,
       });
-      invoices = list.data.map((inv) => ({
-        id: inv.id,
-        date: new Date((inv.created) * 1000).toLocaleDateString("en-US", {
-          year: "numeric", month: "short", day: "numeric",
-        }),
-        description: inv.description ?? (inv.lines.data[0]?.description ?? "Subscription"),
-        amount: formatAmount(inv.amount_paid, inv.currency),
-        status: inv.status ?? "paid",
-        pdfUrl: inv.invoice_pdf ?? null,
-      }));
+      invoices = list.data.map((inv) => {
+        const amount = formatAmount(inv.status === "paid" ? inv.amount_paid : inv.total, inv.currency);
+        return {
+          id: inv.id,
+          date: new Date((inv.created) * 1000).toLocaleDateString("en-US", {
+            year: "numeric", month: "short", day: "numeric",
+          }),
+          description: inv.description ?? (inv.lines.data[0]?.description ?? "Subscription"),
+          amount: inv.status === "open" && inv.hosted_invoice_url
+            ? <a className="underline" href={inv.hosted_invoice_url}>{amount}</a>
+            : amount,
+          status: inv.status ?? "paid",
+          pdfUrl: inv.invoice_pdf ?? null,
+        };
+      });
     } catch {
       // Silently fail — invoices are non-critical
     }
@@ -214,7 +222,11 @@ export default async function BillingPage() {
 
             {/* CTA */}
             <div className="sm:shrink-0 sm:self-start">
-              {canManage ? (
+              {canAddCard ? (
+                <form action={startPaygCheckoutAction}>
+                  <button className="w-full rounded-lg bg-brand-600 p-3 text-white">{t.billing.addCard}</button>
+                </form>
+              ) : canManage ? (
                 <ManageBillingButton fullWidthMobile />
               ) : !isPaid && (
                 <Link
