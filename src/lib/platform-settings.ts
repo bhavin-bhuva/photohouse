@@ -1,3 +1,4 @@
+import type { PlanTier } from "./plans";
 import { db } from "@/lib/db";
 
 // ─── Setting keys ─────────────────────────────────────────────────────────────
@@ -8,10 +9,9 @@ export const SETTING_KEYS = {
   MAINTENANCE_MODE:     "maintenance_mode",
   SIGNUPS_ENABLED:      "signups_enabled",
   PLAN_STORAGE_FREE:    "plan_storage_free_bytes",
-  PLAN_STORAGE_PRO:     "plan_storage_pro_bytes",
-  PLAN_STORAGE_STUDIO:  "plan_storage_studio_bytes",
+  PLAN_STORAGE_PAYG:     "plan_storage_payg_bytes",
   MAX_EVENTS_FREE:      "max_events_free",
-  MAX_EVENTS_PRO:       "max_events_pro",
+  MAX_EVENTS_PAYG:       "max_events_payg",
   // SES / email configuration
   SES_FROM_EMAIL:       "ses_from_email",
   SES_AWS_REGION:       "ses_aws_region",
@@ -22,17 +22,6 @@ export const SETTING_KEYS = {
   FACE_DEFAULT_INDEXING:      "face_default_indexing",
   FACE_SIMILARITY_THRESHOLD:  "face_similarity_threshold",
   FACE_MAX_PER_EVENT:         "face_max_per_event",
-  // Face AI plan controls — which plans can index / search
-  FACE_INDEXING_FREE:         "face_indexing_free",
-  FACE_INDEXING_PRO:          "face_indexing_pro",
-  FACE_INDEXING_STUDIO:       "face_indexing_studio",
-  FACE_SEARCH_FREE:           "face_search_free",
-  FACE_SEARCH_PRO:            "face_search_pro",
-  FACE_SEARCH_STUDIO:         "face_search_studio",
-  // Face AI monthly search limits per plan (0 = unlimited)
-  FACE_MAX_SEARCHES_FREE:     "face_max_searches_free",
-  FACE_MAX_SEARCHES_PRO:      "face_max_searches_pro",
-  FACE_MAX_SEARCHES_STUDIO:   "face_max_searches_studio",
 } as const;
 
 export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
@@ -44,11 +33,10 @@ export const SETTING_DEFAULTS: Record<SettingKey, string> = {
   maintenance_mode:            "false",
   signups_enabled:             "true",
   plan_storage_free_bytes:     String(1  * 1024 ** 3),  // 1 GB
-  plan_storage_pro_bytes:      String(50 * 1024 ** 3),  // 50 GB
-  plan_storage_studio_bytes:   String(500 * 1024 ** 3), // 500 GB
+  plan_storage_payg_bytes:      String(10 * 1024 ** 3),  // 10 GB
   // 0 = unlimited events
   max_events_free:             "0",
-  max_events_pro:              "0",
+  max_events_payg:              "0",
   // SES — fall back to env vars when empty
   ses_from_email:              "",
   ses_aws_region:              "",
@@ -59,15 +47,6 @@ export const SETTING_DEFAULTS: Record<SettingKey, string> = {
   face_default_indexing:       "false",
   face_similarity_threshold:   "0.6",
   face_max_per_event:          "10000",
-  face_indexing_free:          "false",
-  face_indexing_pro:           "true",
-  face_indexing_studio:        "true",
-  face_search_free:            "false",
-  face_search_pro:             "true",
-  face_search_studio:          "true",
-  face_max_searches_free:      "0",
-  face_max_searches_pro:       "500",
-  face_max_searches_studio:    "0",
 };
 
 // ─── Getters ──────────────────────────────────────────────────────────────────
@@ -121,24 +100,22 @@ export async function isSignupsEnabled(): Promise<boolean> {
   return (await getSetting(SETTING_KEYS.SIGNUPS_ENABLED)) !== "false";
 }
 
-export async function getPlanStorageLimits(): Promise<Record<"FREE" | "PRO" | "STUDIO", bigint>> {
+export async function getPlanStorageLimits(): Promise<Record<PlanTier, bigint>> {
   const settings = await getSettings([
     SETTING_KEYS.PLAN_STORAGE_FREE,
-    SETTING_KEYS.PLAN_STORAGE_PRO,
-    SETTING_KEYS.PLAN_STORAGE_STUDIO,
+    SETTING_KEYS.PLAN_STORAGE_PAYG,
   ]);
   return {
     FREE:   BigInt(settings[SETTING_KEYS.PLAN_STORAGE_FREE]),
-    PRO:    BigInt(settings[SETTING_KEYS.PLAN_STORAGE_PRO]),
-    STUDIO: BigInt(settings[SETTING_KEYS.PLAN_STORAGE_STUDIO]),
+    PAY_AS_YOU_GO:    BigInt(settings[SETTING_KEYS.PLAN_STORAGE_PAYG]),
   };
 }
 
-export async function getEventLimits(): Promise<Record<"FREE" | "PRO", number>> {
-  const settings = await getSettings([SETTING_KEYS.MAX_EVENTS_FREE, SETTING_KEYS.MAX_EVENTS_PRO]);
+export async function getEventLimits(): Promise<Record<PlanTier, number>> {
+  const settings = await getSettings([SETTING_KEYS.MAX_EVENTS_FREE, SETTING_KEYS.MAX_EVENTS_PAYG]);
   return {
     FREE: parseInt(settings[SETTING_KEYS.MAX_EVENTS_FREE], 10),
-    PRO:  parseInt(settings[SETTING_KEYS.MAX_EVENTS_PRO], 10),
+    PAY_AS_YOU_GO:  parseInt(settings[SETTING_KEYS.MAX_EVENTS_PAYG], 10),
   };
 }
 

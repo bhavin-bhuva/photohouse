@@ -1,5 +1,6 @@
+import { type PlanTier, PLAN_LABEL, eventLimitLabel } from "./plans";
+import { getEventLimits, getPlanStorageLimits } from "./platform-settings";
 import { db } from "@/lib/db";
-import type { PlanTier } from "@/generated/prisma/client";
 
 // ─── Culling plan limits ───────────────────────────────────────────────────────
 
@@ -13,28 +14,24 @@ export interface CullingLimits {
 
 export const PLAN_CULLING_LIMITS: Record<PlanTier, CullingLimits> = {
   FREE:   { enabled: false, maxPhotos: 0,        features: [] },
-  PRO:    { enabled: true,  maxPhotos: 500,       features: ["sharpness", "blink"] },
-  STUDIO: { enabled: true,  maxPhotos: Infinity,  features: ["sharpness", "blink", "aesthetic", "burst"] },
+  PAY_AS_YOU_GO: { enabled: true,  maxPhotos: Infinity,  features: ["sharpness", "blink", "aesthetic", "burst"] },
 };
 
 export function getCullingLimits(tier: PlanTier): CullingLimits {
   return PLAN_CULLING_LIMITS[tier];
 }
 
-// Fallback constants used when no matching StripePlan row exists
-const STORAGE_FALLBACK: Record<PlanTier, bigint> = {
-  FREE:   BigInt(1073741824),     // 1 GB
-  PRO:    BigInt(53687091200),    // 50 GB
-  STUDIO: BigInt(536870912000),   // 500 GB
-};
-
-/** Returns the storage limit for a plan tier, preferring the StripePlan DB row. */
 export async function getStorageLimitForTier(tier: PlanTier): Promise<bigint> {
-  const plan = await db.stripePlan.findFirst({
-    where: { tier, isActive: true },
-    select: { storageBytes: true },
-  });
-  return plan?.storageBytes ?? STORAGE_FALLBACK[tier];
+  return (await getPlanStorageLimits())[tier];
+}
+
+export async function getPlanOptions() {
+  const [events, storage] = await Promise.all([getEventLimits(), getPlanStorageLimits()]);
+  return (Object.keys(PLAN_LABEL) as PlanTier[]).map(value => ({
+    value,
+    label: PLAN_LABEL[value],
+    desc: `${eventLimitLabel(events[value])} · ${formatStorageSize(storage[value])}`,
+  }));
 }
 
 /** Format a byte count as a human-readable size string, e.g. "50 GB". */
@@ -64,7 +61,7 @@ export async function checkStorageLimit(
   const [user, sizeAgg] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { storageLimit: true, storageLimitOverride: true },
+      select: { storageLimit: true, storageLimitOverride: true, subscription: { select: { planTier: true } } },
     }),
     db.photo.aggregate({
       where: {
@@ -87,7 +84,8 @@ export async function checkStorageLimit(
   const allowed = used + incoming <= limit;
   const percentUsed = limit > 0n ? Number((used * 10000n) / limit) / 100 : 100;
 
-  return { allowed, used, limit, percentUsed, customStorageLimit: user.storageLimitOverride !== null };
+  // Changing plan will not help these users. Direct them to support.
+  return { allowed, used, limit, percentUsed, customStorageLimit: user.storageLimitOverride !== null || user.subscription?.planTier === "PAY_AS_YOU_GO" };
 }
 
 export async function incrementStorage(userId: string, bytes: number): Promise<void> {
