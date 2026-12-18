@@ -40,12 +40,12 @@ export async function getPhotoLightboxUrl(
 }
 
 export async function getStorageStatus(): Promise<
-  { percentUsed: number; availableBytes: number } | { error: string }
+  { percentUsed: number; customStorageLimit: boolean; availableBytes: number } | { error: string }
 > {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized" };
-  const { percentUsed, used, limit } = await checkStorageLimit(session.user.id, 0);
-  return { percentUsed, availableBytes: Number(limit - used) };
+  const { percentUsed, customStorageLimit, used, limit } = await checkStorageLimit(session.user.id, 0);
+  return { percentUsed, customStorageLimit, availableBytes: Number(limit - used) };
 }
 
 export async function savePhotoRecord(

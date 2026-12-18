@@ -67,19 +67,16 @@ export async function savePlanLimitsAction(updates: {
   try {
     await requireSuperAdmin();
 
+    const storageBytes = [updates.storageFreeGb, updates.storageProGb, updates.storageStudioGb]
+      .map((v) => Number.isFinite(v) ? Math.round(v * 1024 ** 3) : NaN);
     if (
-      updates.storageFreeGb   <= 0 ||
-      updates.storageProGb    <= 0 ||
-      updates.storageStudioGb <= 0 ||
-      updates.maxEventsFree   <= 0 ||
-      updates.maxEventsPro    <= 0
+      !storageBytes.every((v) => Number.isSafeInteger(v) && v > 0) ||
+      ![updates.maxEventsFree, updates.maxEventsPro].every((v) => Number.isInteger(v) && v >= 0)
     ) {
-      return { error: "All limits must be greater than 0." };
+      return { error: "Storage must round to a positive, safe number of bytes and events must be whole numbers of 0 or more." };
     }
 
-    const freeBytes   = BigInt(Math.round(updates.storageFreeGb   * 1024 ** 3));
-    const proBytes    = BigInt(Math.round(updates.storageProGb    * 1024 ** 3));
-    const studioBytes = BigInt(Math.round(updates.storageStudioGb * 1024 ** 3));
+    const [freeBytes, proBytes, studioBytes] = storageBytes.map((bytes) => BigInt(bytes));
 
     // 1. Save to PlatformSettings
     await setSettings({

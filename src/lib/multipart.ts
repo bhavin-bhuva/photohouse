@@ -74,7 +74,7 @@ export async function createMultipartUpload(
   // Check storage capacity before allocating anything in S3 (the size is the browser's claim: it only
   // reserves space; completeMultipartUpload checks the real size of the stored object)
   const { allowed } = await checkStorageLimit(userId, fileSize);
-  if (!allowed) return { error: "Storage limit reached. Upgrade your plan to upload more." };
+  if (!allowed) return { error: "Storage limit reached." };
 
   const safeName = sanitizeFilename(filename);
   const s3Key = `photographers/${userId}/events/${eventId}/${crypto.randomUUID()}-${safeName}`;
@@ -215,7 +215,7 @@ export async function completeMultipartUpload(
     const done = await db.$transaction(async (tx) => {
       await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${session.user.id} FOR UPDATE`;
       const [user, others] = await Promise.all([
-        tx.user.findUniqueOrThrow({ where: { id: session.user.id }, select: { storageLimit: true } }),
+        tx.user.findUniqueOrThrow({ where: { id: session.user.id }, select: { storageLimit: true, storageLimitOverride: true } }),
         // Same total as checkStorageLimit, without this photo (its real size is added instead)
         tx.photo.aggregate({
           where: {
@@ -229,7 +229,7 @@ export async function completeMultipartUpload(
           _sum: { size: true },
         }),
       ]);
-      if (BigInt(others._sum.size ?? 0) + BigInt(realSize) > user.storageLimit) throw new StorageLimitError();
+      if (BigInt(others._sum.size ?? 0) + BigInt(realSize) > (user.storageLimitOverride ?? user.storageLimit)) throw new StorageLimitError();
 
       // Mark the photo as ready — only once, so a repeated call cannot count the storage twice
       const { count } = await tx.photo.updateMany({
@@ -260,7 +260,7 @@ export async function completeMultipartUpload(
     if (count > 0) {
       await s3.send(new DeleteObjectCommand({ Bucket: BUCKET, Key: key })).catch(() => undefined);
     }
-    return { error: "Storage limit reached. Upgrade your plan to upload more." };
+    return { error: "Storage limit reached." };
   }
 
   // Increment the group's photo count — fire-and-forget, best-effort

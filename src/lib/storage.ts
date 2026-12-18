@@ -60,11 +60,11 @@ export const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
 export async function checkStorageLimit(
   userId: string,
   incomingFileBytes: number
-): Promise<{ allowed: boolean; used: bigint; limit: bigint; percentUsed: number }> {
+): Promise<{ allowed: boolean; used: bigint; limit: bigint; percentUsed: number; customStorageLimit: boolean }> {
   const [user, sizeAgg] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { storageLimit: true },
+      select: { storageLimit: true, storageLimitOverride: true },
     }),
     db.photo.aggregate({
       where: {
@@ -81,13 +81,13 @@ export async function checkStorageLimit(
     }),
   ]);
 
-  const limit = user.storageLimit;
+  const limit = user.storageLimitOverride ?? user.storageLimit;
   const used = BigInt(sizeAgg._sum.size ?? 0);
   const incoming = BigInt(incomingFileBytes);
   const allowed = used + incoming <= limit;
   const percentUsed = limit > 0n ? Number((used * 10000n) / limit) / 100 : 100;
 
-  return { allowed, used, limit, percentUsed };
+  return { allowed, used, limit, percentUsed, customStorageLimit: user.storageLimitOverride !== null };
 }
 
 export async function incrementStorage(userId: string, bytes: number): Promise<void> {

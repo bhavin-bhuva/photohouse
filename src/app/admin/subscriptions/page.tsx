@@ -1,3 +1,4 @@
+import { eventLimitLabel } from "@/lib/plans";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
@@ -238,8 +239,8 @@ export default async function SubscriptionsPage({
 
       {/* ── Manual Override ── */}
       <ManualOverridePanel planOptions={[
-        { value: "FREE",   label: "Free",   desc: `$0 · ${eventLimits.FREE} events · ${freeStorageLabel}` },
-        { value: "PRO",    label: "Pro",    desc: proPrice    > 0 ? `$${proPrice}/mo · ${eventLimits.PRO} events · ${proPlans[0] ? formatStorageSize(proPlans[0].storageBytes) : "—"}` : "Pro" },
+        { value: "FREE",   label: "Free",   desc: `$0 · ${eventLimitLabel(eventLimits.FREE)} · ${freeStorageLabel}` },
+        { value: "PRO",    label: "Pro",    desc: proPrice    > 0 ? `$${proPrice}/mo · ${eventLimitLabel(eventLimits.PRO)} · ${proPlans[0] ? formatStorageSize(proPlans[0].storageBytes) : "—"}` : "Pro" },
         { value: "STUDIO", label: "Studio", desc: studioPrice > 0 ? `$${studioPrice}/mo · Unlimited · ${studioPlans[0] ? formatStorageSize(studioPlans[0].storageBytes) : "—"}` : "Studio" },
       ]} />
 

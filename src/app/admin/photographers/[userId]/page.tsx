@@ -1,3 +1,4 @@
+import { eventLimitLabel } from "@/lib/plans";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { db } from "@/lib/db";
@@ -102,7 +103,7 @@ export default async function PhotographerDetailPage({
     : formatStorageSize(BigInt(1073741824));
   const seenTiers = new Set<string>();
   const planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[] = [
-    { value: "FREE", label: "Free", desc: `${eventLimits.FREE} events · ${freeStorageLabel}` },
+    { value: "FREE", label: "Free", desc: `${eventLimitLabel(eventLimits.FREE)} · ${freeStorageLabel}` },
     ...dbPlans
       .filter((p) => { if (seenTiers.has(p.tier)) return false; seenTiers.add(p.tier); return true; })
       .map((p) => ({
@@ -123,7 +124,7 @@ export default async function PhotographerDetailPage({
   const allLinks        = user.events.flatMap((e) => e.sharedLinks);
   const totalSelections = allLinks.reduce((s, l) => s + l._count.photoSelections, 0);
 
-  const pct   = storagePercent(user.storageUsedBytes, user.storageLimit);
+  const pct   = storagePercent(user.storageUsedBytes, user.storageLimitOverride ?? user.storageLimit);
   const plan  = user.subscription?.planTier ?? "FREE";
   const badge = PLAN_BADGE[plan];
 
@@ -221,7 +222,7 @@ export default async function PhotographerDetailPage({
               <div className={`h-full rounded-full transition ${storageCls(pct)}`} style={{ width: `${pct}%` }} />
             </div>
             <p className="mt-1.5 text-xs text-neutral-400">
-              {formatStorage(user.storageUsedBytes)} of {formatStorage(user.storageLimit)}
+              {formatStorage(user.storageUsedBytes)} of {formatStorage(user.storageLimitOverride ?? user.storageLimit)}
             </p>
           </div>
         </div>

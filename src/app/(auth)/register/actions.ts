@@ -1,5 +1,6 @@
 "use server";
 
+import { getPlanStorageLimits } from "@/lib/platform-settings";
 import { db } from "@/lib/db";
 import bcrypt from "bcryptjs";
 import { redirect } from "next/navigation";
@@ -35,6 +36,7 @@ export async function registerAction(
 
   await db.user.create({
     data: {
+      storageLimit: (await getPlanStorageLimits()).FREE,
       name,
       email,
       passwordHash,

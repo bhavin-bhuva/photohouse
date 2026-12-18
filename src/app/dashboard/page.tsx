@@ -1,3 +1,4 @@
+import { resolveEventLimit } from "@/lib/plans";
 import { Logo } from "@/components/ui/Logo";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -75,18 +76,14 @@ export default async function DashboardPage({
   }
 
   const plan = user.subscription?.planTier ?? "FREE";
-  const planEventLimit: Record<PlanTier, number | null> = {
-    FREE:   eventLimits.FREE,
-    PRO:    eventLimits.PRO,
-    STUDIO: null,
-  };
-  const eventLimit = planEventLimit[plan];
+  const eventLimit = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
 
-  const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent } =
+  const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent, customStorageLimit } =
     await checkStorageLimit(session.user.id, 0);
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
   const atEventLimit = eventLimit !== null && user.events.length >= eventLimit;
+  const customEventLimit = user.maxEventsOverride !== null;
   const events = user.events.filter((e) => !e.isArchived);
   const archivedEvents = user.events.filter((e) => e.isArchived);
   const listedEvents = showArchived ? archivedEvents : events;
@@ -158,7 +155,7 @@ export default async function DashboardPage({
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
 
         {/* ── Storage warning banner ── */}
-        {storagePercent > 90 && <StorageBanner />}
+        {storagePercent > 90 && <StorageBanner customStorageLimit={customStorageLimit} />}
 
         {/* ── New selections ── */}
         {events.some((e) => e.hasNewSelections) && (() => {
@@ -211,7 +208,7 @@ export default async function DashboardPage({
             )}
             {/* Desktop trigger — hidden on mobile (FAB used instead) */}
             <div className="hidden sm:block">
-              <CreateEventModal atEventLimit={atEventLimit} />
+              <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} />
             </div>
           </div>
         </div>
@@ -223,7 +220,7 @@ export default async function DashboardPage({
             {eventLimit !== null && <span className="text-neutral-400 dark:text-neutral-500"> {t.dashboard.stats.ofLimit(eventLimit)}</span>}
             {atEventLimit && (
               <span className="ml-2 align-middle text-xs font-normal text-brand-700 dark:text-brand-300">
-                {t.dashboard.stats.atEventLimit}
+                {customEventLimit ? t.dashboard.upgrade.eventLimitTitle : t.dashboard.stats.atEventLimit}
               </span>
             )}
           </Figure>
@@ -253,7 +250,7 @@ export default async function DashboardPage({
               {t.dashboard.events.emptySubtitle}
             </p>
             <div className="mt-6">
-              <CreateEventModal atEventLimit={atEventLimit} emptyState />
+              <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} emptyState />
             </div>
           </div>
         ) : (
@@ -352,7 +349,7 @@ export default async function DashboardPage({
 
       {/* ── FAB — mobile only, above bottom tab bar ── */}
       <div className="sm:hidden">
-        <CreateEventModal atEventLimit={atEventLimit} fab />
+        <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} fab />
       </div>
     </div>
   );

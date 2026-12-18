@@ -46,8 +46,9 @@ export const SETTING_DEFAULTS: Record<SettingKey, string> = {
   plan_storage_free_bytes:     String(1  * 1024 ** 3),  // 1 GB
   plan_storage_pro_bytes:      String(50 * 1024 ** 3),  // 50 GB
   plan_storage_studio_bytes:   String(500 * 1024 ** 3), // 500 GB
-  max_events_free:             "3",
-  max_events_pro:              "25",
+  // 0 = unlimited events
+  max_events_free:             "0",
+  max_events_pro:              "0",
   // SES — fall back to env vars when empty
   ses_from_email:              "",
   ses_aws_region:              "",

@@ -19,3 +19,16 @@ export function canUseTheme(plan: PlanTier, theme: string): boolean {
 export function canUseAnimation(plan: PlanTier, animation: string): boolean {
   return ANIMATION_ACCESS[plan].includes(animation);
 }
+
+export function resolveEventLimit(
+  tier: PlanTier,
+  planLimits: Record<"FREE" | "PRO", number>,
+  override: number | null
+): number | null {
+  const value = override ?? (tier === "STUDIO" ? 0 : planLimits[tier]);
+  return value === 0 ? null : value;
+}
+
+export function eventLimitLabel(n: number): string {
+  return n === 0 ? "Unlimited events" : `${n} events`;
+}

@@ -1,12 +1,12 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
   recalculateStorageAction,
   recalculateAllStorageAction,
-  increaseLimitAction,
+  setUserLimitsAction,
 } from "./actions";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -18,6 +18,8 @@ export type StorageRow = {
   planTier:        "FREE" | "PRO" | "STUDIO";
   storageUsedBytes: string; // serialized bigint
   storageLimit:    string; // serialized bigint
+  storageLimitOverride: string | null;
+  maxEventsOverride: number | null;
   photoCount:      number;
 };
 
@@ -44,20 +46,21 @@ const PLAN_BADGE: Record<string, string> = {
 
 const LIMIT_PRESETS_GB = [1, 5, 10, 20, 50, 100, 200, 500];
 
-// ─── Increase Limit Modal ─────────────────────────────────────────────────────
+// ─── User Limits Modal ─────────────────────────────────────────────────────
 
-function IncreaseLimitModal({
+function UserLimitsModal({
   row,
   onClose,
   onDone,
 }: {
   row: StorageRow;
   onClose: () => void;
-  onDone: (newLimit: string) => void;
+  onDone: (storage: string | null, events: number | null) => void;
 }) {
-  const currentLimitGb = Number(BigInt(row.storageLimit)) / 1_073_741_824;
-
-  const [gbInput, setGbInput] = useState("");
+  const storageRef = useRef<HTMLInputElement>(null);
+  const eventsRef = useRef<HTMLInputElement>(null);
+  const [gbInput, setGbInput] = useState(row.storageLimitOverride === null ? "" : String(Number(row.storageLimitOverride) / 1_073_741_824));
+  const [eventInput, setEventInput] = useState(row.maxEventsOverride?.toString() ?? "");
   const [reason, setReason]   = useState("");
   const [err, setErr]         = useState("");
   const [saving, startSave]   = useTransition();
@@ -65,16 +68,25 @@ function IncreaseLimitModal({
   const newBytes = Math.round(parseFloat(gbInput || "0") * 1_073_741_824);
 
   function handleSubmit() {
-    if (!gbInput || parseFloat(gbInput) <= 0) { setErr("Enter a valid size."); return; }
-    if (parseFloat(gbInput) * 1_073_741_824 <= Number(BigInt(row.storageLimit))) {
-      setErr("New limit must be greater than current limit.");
+    if (storageRef.current?.validity.badInput || eventsRef.current?.validity.badInput) {
+      setErr("Enter valid numbers or leave the fields empty to follow the plan.");
+      return;
+    }
+    const storageBytes = gbInput === "" ? null : String(newBytes);
+    const maxEvents = eventInput === "" ? null : Number(eventInput);
+    if (storageBytes !== null && (!Number.isSafeInteger(newBytes) || newBytes <= 0)) {
+      setErr("Enter a positive storage size.");
+      return;
+    }
+    if (maxEvents !== null && (!Number.isInteger(maxEvents) || maxEvents < 0 || maxEvents > 1_000_000)) {
+      setErr("Events must be a whole number from 0 to 1,000,000.");
       return;
     }
     setErr("");
     startSave(async () => {
-      const res = await increaseLimitAction(row.userId, String(newBytes), reason);
+      const res = await setUserLimitsAction(row.userId, { storageBytes, maxEvents }, reason);
       if (res.error) { setErr(res.error); return; }
-      onDone(String(newBytes));
+      onDone(storageBytes, maxEvents);
     });
   }
 
@@ -85,10 +97,11 @@ function IncreaseLimitModal({
         onClick={(e) => e.stopPropagation()}
       >
         <div className="border-b border-neutral-100 px-5 py-4">
-          <h2 className="text-sm font-semibold text-neutral-900">Increase storage limit</h2>
+          <h2 className="text-sm font-semibold text-neutral-900">Set limits for this user</h2>
           <p className="mt-0.5 text-xs text-neutral-400">
-            For <strong className="text-neutral-700">{row.name ?? row.email}</strong> — current limit:{" "}
+            For <strong className="text-neutral-700">{row.name ?? row.email}</strong> — plan storage:{" "}
             <strong className="text-neutral-700">{fmtBytes(BigInt(row.storageLimit))}</strong>
+            . Leave either field empty to follow the plan.
           </p>
         </div>
 
@@ -119,12 +132,13 @@ function IncreaseLimitModal({
           {/* Custom input */}
           <div>
             <label className="mb-1 block text-xs font-semibold text-neutral-400">
-              Custom (GB)
+              Storage (GB)
             </label>
             <input
+              ref={storageRef}
               type="number"
-              min="0.1"
-              step="0.1"
+              min="0"
+              step="any"
               value={gbInput}
               onChange={(e) => setGbInput(e.target.value)}
               className="w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 focus:border-brand-500 focus:outline-none focus:ring-1 focus:ring-brand-500 sm:text-sm"
@@ -135,6 +149,13 @@ function IncreaseLimitModal({
               </p>
             )}
           </div>
+
+          <label className="block text-xs font-semibold text-neutral-500">
+            Events (0 = unlimited)
+            <input ref={eventsRef} type="number" min="0" max="1000000" step="1" value={eventInput}
+              onChange={(e) => setEventInput(e.target.value)}
+              className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 sm:text-sm" />
+          </label>
 
           {/* Reason */}
           <div>
@@ -165,10 +186,10 @@ function IncreaseLimitModal({
           </button>
           <button
             onClick={handleSubmit}
-            disabled={saving || !gbInput || parseFloat(gbInput) <= 0}
+            disabled={saving}
             className="rounded-lg px-4 py-2 text-sm font-medium disabled:opacity-50 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
-            {saving ? "Saving…" : "Apply limit"}
+            {saving ? "Saving…" : "Save limits"}
           </button>
         </div>
       </div>
@@ -288,7 +309,7 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
               </tr>
             ) : rows.map((row) => {
               const used  = BigInt(row.storageUsedBytes);
-              const limit = BigInt(row.storageLimit);
+              const limit = BigInt(row.storageLimitOverride ?? row.storageLimit);
               const p     = pct(used, limit);
               const plan  = PLAN_BADGE[row.planTier] ?? PLAN_BADGE.FREE;
 
@@ -332,6 +353,9 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                   {/* Limit */}
                   <td className="px-4 py-3 font-mono text-sm tabular-nums text-neutral-500">
                     {fmtBytes(limit)}
+                    {(row.storageLimitOverride !== null || row.maxEventsOverride !== null) && (
+                      <span className="ml-1 text-xs text-brand-700">Custom</span>
+                    )}
                   </td>
                   {/* % Used */}
                   <td className="px-4 py-3">
@@ -374,7 +398,7 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                       </button>
                       <button
                         onClick={() => setLimitModal(row)}
-                        title="Manually increase storage limit"
+                        title="Set user limits"
                         className="flex items-center gap-1 rounded-md border border-neutral-200 px-2.5 py-1 text-xs font-medium text-neutral-600 transition-colors hover:border-brand-300 hover:bg-brand-50 hover:text-brand-700"
                       >
                         <svg className="h-3 w-3" viewBox="0 0 20 20" fill="currentColor">
@@ -397,12 +421,12 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
       </div>
 
       {limitModal && (
-        <IncreaseLimitModal
+        <UserLimitsModal
           row={limitModal}
           onClose={() => setLimitModal(null)}
-          onDone={(newLimit) => {
+          onDone={(storageLimitOverride, maxEventsOverride) => {
             setRows((prev) =>
-              prev.map((r) => r.userId === limitModal.userId ? { ...r, storageLimit: newLimit } : r)
+              prev.map((r) => r.userId === limitModal.userId ? { ...r, storageLimitOverride, maxEventsOverride } : r)
             );
             setLimitModal(null);
             router.refresh();

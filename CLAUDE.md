@@ -208,6 +208,7 @@ src/
 - To add a language: copy `en.ts` → `<code>.ts`, add it to `localeMap` in `provider.tsx`, `SUPPORTED`/`getServerT` in `server.ts`, and the switcher in `UserMenu.tsx`
 
 **Plan gating**
+- Admin > Storage sets User.storageLimitOverride and User.maxEventsOverride. Effective limit = override ?? plan. Plan changes update storageLimit only. For events, 0 means unlimited and resolveEventLimit returns null.
 - `Subscription.planTier`: `FREE` | `PRO` | `STUDIO`
 - **DB-driven** (never hardcode): plan prices, storage limits, and event limits
   - Storage: `getStorageLimitForTier(tier)` reads the active `StripePlan` row (code fallback only if none exists); `formatStorageSize(bytes)` in `src/lib/storage.ts`

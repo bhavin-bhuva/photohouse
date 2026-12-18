@@ -1,3 +1,4 @@
+import { eventLimitLabel } from "@/lib/plans";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import type { Prisma, PlanTier } from "@/generated/prisma/client";
@@ -109,7 +110,7 @@ export default async function PhotographersPage({
     ? formatStorageSize(freePlans[0].storageBytes)
     : formatStorageSize(BigInt(1073741824));
   const planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[] = [
-    { value: "FREE",   label: "Free",   desc: `${eventLimits.FREE} events · ${freeStorageLabel}` },
+    { value: "FREE",   label: "Free",   desc: `${eventLimitLabel(eventLimits.FREE)} · ${freeStorageLabel}` },
     ...dbPlans.map((p) => ({
       value: p.tier as "FREE" | "PRO" | "STUDIO",
       label: p.tier === "PRO" ? "Pro" : "Studio",

@@ -510,7 +510,9 @@ export function UploadModal({
   const onlineBannerTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   // Storage status
-  const [storageFull, setStorageFull] = useState(false);
+  const [storageStatus, setStorageStatus] = useState<{ percentUsed: number; customStorageLimit: boolean } | null>(null);
+  const storageFull = storageStatus !== null && storageStatus.percentUsed >= 100;
+  const customStorageLimit = storageStatus?.customStorageLimit;
 
   // Collapsible sections: key → collapsed boolean
   const [collapsed, setCollapsed] = useState<Record<string, boolean>>({});
@@ -561,9 +563,9 @@ export function UploadModal({
   // ── Fetch storage status when modal opens ────────────────────────────────────
   useEffect(() => {
     if (!open) return;
-    setStorageFull(false);
+    setStorageStatus(null);
     getStorageStatus().then((res) => {
-      if (!("error" in res)) setStorageFull(res.percentUsed >= 100);
+      if (!("error" in res)) setStorageStatus(res);
     });
   }, [open]);
 
@@ -822,14 +824,16 @@ export function UploadModal({
                     {storageFull && (
                       <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 rounded-xl bg-neutral-900/80 text-center">
                         <p className="text-sm font-medium text-white">
-                          Storage full &mdash; upgrade to continue uploading
+                          {customStorageLimit ? t.dashboard.upgrade.customStorageLimitBody : <>Storage full &mdash; upgrade to continue uploading</>}
                         </p>
-                        <Link
-                          href="/pricing"
-                          className="rounded-lg border border-white/25 bg-white/15 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
-                        >
-                          Upgrade plan
-                        </Link>
+                        {!customStorageLimit && (
+                          <Link
+                            href="/pricing"
+                            className="rounded-lg border border-white/25 bg-white/15 px-4 py-1.5 text-sm font-semibold text-white transition-colors hover:bg-white/25"
+                          >
+                            Upgrade plan
+                          </Link>
+                        )}
                       </div>
                     )}
                   </div>
