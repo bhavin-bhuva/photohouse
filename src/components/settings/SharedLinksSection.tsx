@@ -376,7 +376,6 @@ function CreateEditDrawer({
   onSaved,
   eventId,
   groups,
-  plan,
   faceIndexingEnabled,
   faceIndexingDone,
   peopleIndexed,
@@ -392,7 +391,6 @@ function CreateEditDrawer({
   onSaved: () => void;
   eventId: string;
   groups: EventGroupWithCount[];
-  plan: "FREE" | "PRO" | "STUDIO";
   faceIndexingEnabled: boolean;
   faceIndexingDone: boolean;
   peopleIndexed: number;
@@ -404,7 +402,6 @@ function CreateEditDrawer({
   const t = useT();
   const isEdit = drawerState.mode === "edit";
   const editLink = isEdit ? drawerState.link : null;
-  const isPro = plan === "PRO" || plan === "STUDIO";
 
   const [isPending, startSaveTransition] = useTransition();
   const [formError, setFormError] = useState("");
@@ -755,8 +752,6 @@ function CreateEditDrawer({
                 checked={form.zipDownloadEnabled}
                 onChange={(v) => setField("zipDownloadEnabled", v)}
                 label="Allow ZIP download"
-                description={!isPro ? "Available on PRO and STUDIO plans" : undefined}
-                disabled={!isPro}
               />
               <Toggle
                 checked={form.selectionEnabled}
@@ -949,7 +944,6 @@ export function SharedLinksSection({
   eventId,
   initialLinks,
   groups,
-  plan,
   faceIndexingEnabled,
   faceIndexingDone,
   peopleIndexed,
@@ -960,7 +954,6 @@ export function SharedLinksSection({
   eventId: string;
   initialLinks: SharedLinkRow[];
   groups: EventGroupWithCount[];
-  plan: "FREE" | "PRO" | "STUDIO";
   faceIndexingEnabled: boolean;
   faceIndexingDone: boolean;
   peopleIndexed: number;
@@ -1076,7 +1069,6 @@ export function SharedLinksSection({
           onSaved={handleSaved}
           eventId={eventId}
           groups={groups}
-          plan={plan}
           faceIndexingEnabled={faceIndexingEnabled}
           faceIndexingDone={faceIndexingDone}
           peopleIndexed={peopleIndexed}

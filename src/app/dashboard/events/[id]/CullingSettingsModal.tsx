@@ -1,7 +1,10 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
+import type { PlanTier } from "@/lib/plans";
+
 import { createPortal } from "react-dom";
-import { useRef, useState } from "react";
+import { useState } from "react";
 import { updateCullingSettings } from "./actions";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -13,31 +16,16 @@ export type CullingSettings = {
   rejectBurstDups: boolean;
 };
 
-type Plan = "FREE" | "PRO" | "STUDIO";
 
 export type CullingSettingsModalProps = {
   eventId: string;
   settings: CullingSettings;
-  plan: Plan;
+  plan: PlanTier;
   onSettingsChange: (updated: Partial<CullingSettings>) => void;
   onClose: () => void;
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function PlanBadge({ tier }: { tier: "PRO" | "STUDIO" }) {
-  return (
-    <span
-      className={`ml-1.5 rounded-full px-1.5 py-0.5 text-[11px] font-semibold ${
-        tier === "STUDIO"
-          ? "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
-          : "bg-brand-100 text-brand-700 dark:bg-brand-900/40 dark:text-brand-300"
-      }`}
-    >
-      {tier}
-    </span>
-  );
-}
 
 function Toggle({
   checked,
@@ -92,8 +80,8 @@ export function CullingSettingsModal({
     setSaving(null);
   }
 
-  const isStudio = plan === "STUDIO";
-  const isPro    = plan === "PRO" || plan === "STUDIO";
+  const t = useT();
+  const canCull = plan !== "FREE";
 
   if (typeof document === "undefined") return null;
 
@@ -120,19 +108,16 @@ export function CullingSettingsModal({
         </div>
 
         {/* FREE upgrade prompt */}
-        {!isPro && (
+        {!canCull && (
           <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 dark:border-amber-800 dark:bg-amber-950/30">
             <p className="text-sm font-medium text-amber-800 dark:text-amber-300">
-              AI Culling requires PRO or STUDIO
-            </p>
-            <p className="mt-1 text-xs text-amber-700 dark:text-amber-400">
-              Upgrade to automatically sort photos by sharpness, blink detection, and aesthetics.
+              {t.dashboard.upgrade.culling}
             </p>
             <a
               href="/pricing"
               className="mt-3 inline-block rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
             >
-              View Plans →
+              {t.dashboard.upgrade.cta} →
             </a>
           </div>
         )}
@@ -143,7 +128,6 @@ export function CullingSettingsModal({
             <div>
               <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                 Enable AI culling
-                {!isPro && <PlanBadge tier="PRO" />}
               </p>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Show the Culling tab and enable analysis for this event
@@ -152,7 +136,7 @@ export function CullingSettingsModal({
             <Toggle
               checked={settings.cullingEnabled}
               onChange={(v) => handleToggle("cullingEnabled", v)}
-              disabled={!isPro || saving === "cullingEnabled"}
+              disabled={!canCull || saving === "cullingEnabled"}
             />
           </div>
 
@@ -169,7 +153,7 @@ export function CullingSettingsModal({
             <Toggle
               checked={settings.autoCullOnUpload}
               onChange={(v) => handleToggle("autoCullOnUpload", v)}
-              disabled={!isPro || !settings.cullingEnabled || saving === "autoCullOnUpload"}
+              disabled={!canCull || !settings.cullingEnabled || saving === "autoCullOnUpload"}
             />
           </div>
 
@@ -177,7 +161,6 @@ export function CullingSettingsModal({
           <div className={!settings.cullingEnabled ? "opacity-40" : ""}>
             <p className="mb-2 text-sm font-medium text-neutral-900 dark:text-neutral-100">
               Sensitivity
-              {!isStudio && <PlanBadge tier="STUDIO" />}
             </p>
             <div className="space-y-2">
               {(["low", "medium", "high"] as const).map((level) => {
@@ -186,8 +169,8 @@ export function CullingSettingsModal({
                 return (
                   <button
                     key={level}
-                    disabled={!isStudio || !settings.cullingEnabled}
-                    onClick={() => isStudio && settings.cullingEnabled && handleToggle("cullingSensitivity", level)}
+                    disabled={!canCull || !settings.cullingEnabled}
+                    onClick={() => canCull && settings.cullingEnabled && handleToggle("cullingSensitivity", level)}
                     className={`flex w-full items-center gap-3 rounded-xl border px-3 py-2.5 text-left transition-colors focus:outline-none disabled:cursor-not-allowed disabled:opacity-40 ${
                       active
                         ? "border-neutral-900 bg-neutral-900 text-white dark:border-neutral-100 dark:bg-neutral-100 dark:text-neutral-900"
@@ -207,7 +190,6 @@ export function CullingSettingsModal({
             <div>
               <p className="text-sm font-medium text-neutral-900 dark:text-neutral-100">
                 Auto-reject burst duplicates
-                {!isStudio && <PlanBadge tier="STUDIO" />}
               </p>
               <p className="text-xs text-neutral-500 dark:text-neutral-400">
                 Automatically reject all but the best shot in each burst group
@@ -216,7 +198,7 @@ export function CullingSettingsModal({
             <Toggle
               checked={settings.rejectBurstDups}
               onChange={(v) => handleToggle("rejectBurstDups", v)}
-              disabled={!isStudio || !settings.cullingEnabled || saving === "rejectBurstDups"}
+              disabled={!canCull || !settings.cullingEnabled || saving === "rejectBurstDups"}
             />
           </div>
         </div>

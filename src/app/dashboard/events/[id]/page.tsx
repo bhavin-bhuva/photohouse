@@ -111,7 +111,7 @@ export default async function EventPage({
 
   if (!event || event.userId !== session.user.id) notFound();
 
-  const plan = (subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
+  const plan = subscription?.planTier ?? "FREE";
 
   const nextCursor = photos.length === PAGE_SIZE ? photos[photos.length - 1].id : null;
   const totalSizeBytes = totalSizeAgg._sum.size ?? 0;

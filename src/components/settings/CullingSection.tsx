@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
+import type { PlanTier } from "@/lib/plans";
+
 import { createPortal } from "react-dom";
 import { startTransition, useEffect, useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
@@ -37,7 +40,7 @@ export interface CullingSectionProps {
   stats: CullStats;
   lastJob: CullJobSummary;
   lastCulledAt: string | null;
-  plan: "FREE" | "PRO" | "STUDIO";
+  plan: PlanTier;
 }
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -157,7 +160,8 @@ export function CullingSection({
 }: CullingSectionProps) {
   const router = useRouter();
   const { showToast } = useSettingsContext();
-  const isStudio = plan === "STUDIO";
+  const t = useT();
+  const canCull = plan !== "FREE";
 
   const [enabled, setEnabled] = useState(initialEnabled);
   const [autoCull, setAutoCull] = useState(initialAutoCull);
@@ -221,7 +225,7 @@ export function CullingSection({
     startRunTransition(async () => {
       const result = await triggerManualCulling(eventId);
       if (result.error === "PLAN_LIMIT") {
-        setError(`Culling is not available on the ${plan} plan.`);
+        setError(t.dashboard.upgrade.culling);
         return;
       }
       if (result.error) { setError(result.error); return; }
@@ -253,11 +257,16 @@ export function CullingSection({
 
   return (
     <div className="space-y-6">
+      {!canCull && (
+        <p className="text-sm">
+          {t.dashboard.upgrade.culling} <a className="underline" href="/pricing">{t.dashboard.upgrade.cta}</a>
+        </p>
+      )}
       {/* Enable toggle */}
       <Toggle
         checked={enabled}
         onChange={handleToggleEnabled}
-        disabled={saving}
+        disabled={!canCull || saving}
         label="Enable AI culling"
         description="Automatically analyze photos for sharpness, blink detection, and aesthetic quality."
       />
@@ -268,28 +277,23 @@ export function CullingSection({
           <Toggle
             checked={autoCull}
             onChange={handleToggleAutoCull}
-            disabled={saving}
+            disabled={!canCull || saving}
             label="Auto-analyze on upload"
             description="Analyze each photo as it uploads"
           />
 
-          {/* Sensitivity (STUDIO only) */}
-          <div className={!isStudio ? "opacity-60" : ""}>
+          {/* Sensitivity */}
+          <div className={!canCull ? "opacity-60" : ""}>
             <div className="mb-2 flex items-center gap-2">
               <p className="text-sm font-medium text-neutral-700 dark:text-neutral-300">Sensitivity</p>
-              {!isStudio && (
-                <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">
-                  Studio
-                </span>
-              )}
             </div>
             <div className="flex gap-2">
               {(["low", "medium", "high"] as const).map((s) => (
                 <button
                   key={s}
                   type="button"
-                  onClick={() => isStudio && handleSensitivityChange(s)}
-                  disabled={!isStudio || saving}
+                  onClick={() => canCull && handleSensitivityChange(s)}
+                  disabled={!canCull || saving}
                   className={`flex-1 rounded-lg border-2 py-2 text-sm font-medium transition ${
                     sensitivity === s
                       ? "border-brand-500 bg-brand-50 text-brand-700 dark:bg-brand-950/30 dark:text-brand-400"
@@ -345,7 +349,7 @@ export function CullingSection({
           <div className="flex flex-wrap items-center gap-3">
             <button
               onClick={handleRunCulling}
-              disabled={running || isJobRunning}
+              disabled={!canCull || running || isJobRunning}
               className="flex items-center gap-2 rounded-lg px-4 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-40 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
             >
               {(running || isJobRunning) ? (

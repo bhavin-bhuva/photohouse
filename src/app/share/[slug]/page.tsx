@@ -10,7 +10,7 @@ import { getServerT } from "@/lib/i18n/server";
 import { GalleryHero } from "@/components/gallery/GalleryHero";
 import type { Translations } from "@/lib/i18n";
 import { ShareWelcomeGate } from "./ShareWelcomeGate";
-import { IconLock, IconCalendar, ICON_COLOR } from "@/components/ui/icons";
+import { IconCalendar, IconLock, ICON_COLOR } from "@/components/ui/icons";
 import { GalleryRoot } from "@/components/gallery/GalleryRoot";
 import { ThemeSwitcher } from "@/components/gallery/ThemeSwitcher";
 import { type ThemeKey, type CustomThemeInput } from "@/lib/gallery-theme";
@@ -75,7 +75,7 @@ export default async function SharePage({
               select: { id: true, name: true, color: true, photoCount: true, isVisible: true },
             },
             user: {
-              include: { subscription: true, studioProfile: true },
+              include: { studioProfile: true },
             },
           },
         },
@@ -92,8 +92,6 @@ export default async function SharePage({
     `,
   ]);
 
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const linkAny = link as any;
   const perLink = linkPerLinkRows[0] ?? {
     defaultGridDensity: "default",
     faceSearchEnabled: false,
@@ -244,8 +242,6 @@ export default async function SharePage({
   // Photos in hidden groups are not sent to the browser at all (not just left out of the tabs).
   const visiblePhotos = event.photos.filter((p) => !isInGroups(p.groupId, hidden));
 
-  const photographerPlan = event.user.subscription?.planTier ?? "FREE";
-  const zipAllowed = photographerPlan !== "FREE";
   const totalSize = visiblePhotos.reduce((s, p) => s + p.size, 0);
 
   // Face search is available when:
@@ -335,7 +331,6 @@ export default async function SharePage({
           photos={photos}
           slug={slug}
           sharedLinkId={link.id}
-          zipAllowed={zipAllowed}
           faceSearchEnabled={faceSearchEnabled}
           downloadsEnabled={link.downloadsEnabled}
           zipDownloadEnabled={link.zipDownloadEnabled}

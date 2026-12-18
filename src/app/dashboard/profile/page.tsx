@@ -73,7 +73,7 @@ export default async function ProfilePage() {
                 address:           sp?.address           ?? null,
                 brandColor:        sp?.brandColor        ?? null,
                 logoUrl,
-                watermarkEnabled:  sp?.watermarkEnabled  ?? true,
+                watermarkEnabled:  sp?.watermarkEnabled  ?? false,
                 watermarkPosition: sp?.watermarkPosition ?? "BOTTOM_RIGHT",
                 watermarkOpacity:  sp?.watermarkOpacity  ?? 55,
               }}
@@ -90,7 +90,7 @@ export default async function ProfilePage() {
             profile={{
               studioName:        sp?.studioName        ?? "",
               logoUrl,
-              watermarkEnabled:  sp?.watermarkEnabled  ?? true,
+              watermarkEnabled:  sp?.watermarkEnabled  ?? false,
               watermarkPosition: sp?.watermarkPosition ?? "BOTTOM_RIGHT",
               watermarkOpacity:  sp?.watermarkOpacity  ?? 55,
             }}

@@ -5,30 +5,9 @@ import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { getServerT } from "@/lib/i18n/server";
 import { formatStorageSize } from "@/lib/storage";
-import { createCheckoutSessionAction } from "./actions";
+import { getEventLimits, getPlanStorageLimits, getSetting, SETTING_KEYS } from "@/lib/platform-settings";
 import type { PlanTier } from "@/generated/prisma/client";
 
-// ─── Plan definitions ─────────────────────────────────────────────────────────
-
-type PlanKey = "free" | "pro" | "studio";
-
-interface Plan {
-  key: PlanKey;
-  tier: PlanTier;
-  priceId: string | null;
-  price: string;
-  popular: boolean;
-  events: string;
-  storage: string;
-  features: boolean[];
-}
-
-// Feature flags by tier: [galleries, expiry, zipDownload, support, manager]
-const TIER_FEATURES: Record<PlanTier, boolean[]> = {
-  FREE:   [true, true, true, false, false],
-  PRO:    [true, true, true, true,  false],
-  STUDIO: [true, true, true, true,  true ],
-};
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
 
@@ -52,14 +31,13 @@ function MinusIcon() {
 
 export default async function PricingPage() {
   const t = await getServerT();
-  const [session, dbPlans] = await Promise.all([
+  const [session, events, storage, support] = await Promise.all([
     getServerSession(authOptions),
-    db.stripePlan.findMany({
-      where: { isActive: true },
-      orderBy: { sortOrder: "asc" },
-      select: { tier: true, stripePriceId: true, price: true, storageBytes: true, maxEvents: true, isPopular: true, displayName: true },
-    }),
+    getEventLimits(),
+    getPlanStorageLimits(),
+    getSetting(SETTING_KEYS.SUPPORT_EMAIL),
   ]);
+  const email = support.trim();
 
   let currentTier: PlanTier = "FREE";
   if (session) {
@@ -67,19 +45,11 @@ export default async function PricingPage() {
     currentTier = sub?.planTier ?? "FREE";
   }
 
-  // Build plan list fully from DB — create plans at /admin/plans
-  const PLANS: Plan[] = dbPlans.map((p) => ({
-    key: p.tier.toLowerCase() as PlanKey,
-    tier: p.tier,
-    priceId: p.stripePriceId === "free" ? null : p.stripePriceId,
-    price: Number(p.price) === 0 ? "$0" : `$${Number(p.price).toFixed(0)}`,
-    popular: p.isPopular,
-    events: p.maxEvents != null ? String(p.maxEvents) : "Unlimited",
-    storage: formatStorageSize(p.storageBytes),
-    features: TIER_FEATURES[p.tier] ?? [true, true, true, false, false],
-  }));
-
-  const featureKeys = ["galleries", "expiry", "zipDownload", "support", "manager"] as const;
+  const plans = [
+    { key: "free", tier: "FREE" },
+    { key: "payg", tier: "PAY_AS_YOU_GO" },
+  ] as const;
+  const featureKeys = ["galleries", "expiry", "zipDownload", "watermark", "themes", "faceSearch", "culling"] as const;
 
   return (
     <div className="min-h-screen bg-neutral-50 dark:bg-neutral-950">
@@ -127,31 +97,20 @@ export default async function PricingPage() {
 
       {/* ── Plan cards ── */}
       <div className="mx-auto max-w-5xl px-4 pb-16 sm:px-6 sm:pb-24">
-        {PLANS.length === 0 && (
-          <p className="py-16 text-center text-neutral-400 dark:text-neutral-500">
-            Plans are not published yet
-          </p>
-        )}
-        <div className={`grid gap-4 sm:gap-6 ${PLANS.length === 1 ? "mx-auto max-w-sm" : PLANS.length === 2 ? "md:grid-cols-2" : "md:grid-cols-3"}`}>
-          {PLANS.map((plan) => {
-            const isCurrent = plan.tier === currentTier;
-            const planMeta = t.pricing.plans[plan.key] ?? { name: plan.key, description: "" };
+        <div className="grid gap-6 md:grid-cols-2">
+          {plans.map((plan) => {
+            const isCurrent = session && plan.tier === currentTier;
+            const planMeta = t.pricing.plans[plan.key];
 
             return (
               <div
                 key={plan.key}
                 className={`relative flex flex-col rounded-xl border bg-white p-6 dark:bg-neutral-900 sm:p-8 ${
-                  plan.popular
+                  plan.key === "payg"
                     ? "border-neutral-900 dark:border-neutral-300"
                     : "border-neutral-200 dark:border-neutral-800"
                 }`}
               >
-                {/* Popular badge */}
-                {plan.popular && (
-                  <span className="absolute -top-3 left-1/2 -translate-x-1/2 rounded-md bg-brand px-2 py-0.5 text-xs font-medium text-neutral-950">
-                    {t.pricing.mostPopular}
-                  </span>
-                )}
 
                 {/* Plan name + description */}
                 <div>
@@ -163,32 +122,21 @@ export default async function PricingPage() {
                   </p>
                 </div>
 
-                {/* Price */}
-                <div className="mt-6 flex items-baseline gap-1">
-                  <span className="text-4xl font-medium tabular-nums tracking-tight text-neutral-900 dark:text-neutral-50">
-                    {plan.price}
-                  </span>
-                  {plan.priceId && (
-                    <span className="text-sm text-neutral-500 dark:text-neutral-400">
-                      {t.pricing.monthly}
-                    </span>
-                  )}
-                </div>
 
                 {/* Features */}
                 <ul className="mt-8 flex-1 space-y-3">
                   <li className="flex items-center gap-3 text-sm text-neutral-700 dark:text-neutral-300">
                     <CheckIcon />
-                    {t.pricing.features.events(plan.events)}
+                      {events[plan.tier] ? t.pricing.features.events(String(events[plan.tier])) : t.pricing.unlimited}
                   </li>
                   <li className="flex items-center gap-3 text-sm text-neutral-700 dark:text-neutral-300">
                     <CheckIcon />
-                    {t.pricing.features.storage(plan.storage)}
+                    {t.pricing.features.storage(formatStorageSize(storage[plan.tier]))}
                   </li>
-                  {featureKeys.map((fk, i) => (
+                  {featureKeys.map((fk) => (
                     <li key={fk} className="flex items-center gap-3 text-sm text-neutral-700 dark:text-neutral-300">
-                      {plan.features[i] ? <CheckIcon /> : <MinusIcon />}
-                      <span className={plan.features[i] ? "" : "text-neutral-400 dark:text-neutral-500"}>
+                      {(fk !== "culling" || plan.key === "payg") ? <CheckIcon /> : <MinusIcon />}
+                      <span className={(fk !== "culling" || plan.key === "payg") ? "" : "text-neutral-400 dark:text-neutral-500"}>
                         {t.pricing.features[fk]}
                       </span>
                     </li>
@@ -201,39 +149,17 @@ export default async function PricingPage() {
                     <div className="flex h-12 w-full items-center justify-center rounded-lg border border-neutral-200 text-sm font-medium text-neutral-500 dark:border-neutral-700 dark:text-neutral-400 sm:h-auto sm:py-2.5">
                       {t.pricing.currentPlan}
                     </div>
-                  ) : plan.priceId === null ? (
-                    // Free plan — not current (shouldn't happen once logged in, but handles logged-out state)
+                  ) : plan.key === "free" ? !session && (
                     <Link
                       href="/register"
                       className="flex h-12 w-full items-center justify-center rounded-lg border border-neutral-300 text-sm font-medium text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-50 dark:hover:bg-neutral-800 sm:h-auto sm:py-2.5"
                     >
                       {t.pricing.getStarted}
                     </Link>
-                  ) : !session ? (
-                    <Link
-                      href="/login?callbackUrl=/pricing"
-                      className={`flex h-12 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors sm:h-auto sm:py-2.5 ${
-                        plan.popular
-                          ? "bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-                          : "border border-neutral-300 text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-50 dark:hover:bg-neutral-800"
-                      }`}
-                    >
-                      {t.pricing.upgrade(planMeta.name)}
-                    </Link>
+                  ) : email ? (
+                    <a className="block text-center underline" href={`mailto:${email}`}>{t.pricing.contact}</a>
                   ) : (
-                    <form action={createCheckoutSessionAction}>
-                      <input type="hidden" name="priceId" value={plan.priceId} />
-                      <button
-                        type="submit"
-                        className={`flex h-12 w-full items-center justify-center rounded-lg text-sm font-medium transition-colors sm:h-auto sm:py-2.5 ${
-                          plan.popular
-                            ? "bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-                            : "border border-neutral-300 text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-50 dark:hover:bg-neutral-800"
-                        }`}
-                      >
-                        {t.pricing.upgrade(planMeta.name)}
-                      </button>
-                    </form>
+                    <p className="text-center">{t.pricing.contact}</p>
                   )}
                 </div>
               </div>
@@ -242,9 +168,9 @@ export default async function PricingPage() {
         </div>
 
         {/* Plan note */}
-        {PLANS.length > 0 && <p className="mt-10 text-center text-sm text-neutral-400 dark:text-neutral-500">
+        <p className="mt-10 text-center text-sm text-neutral-400 dark:text-neutral-500">
           {t.pricing.trialNote}
-        </p>}
+        </p>
       </div>
     </div>
   );

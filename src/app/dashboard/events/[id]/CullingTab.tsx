@@ -1,5 +1,8 @@
 "use client";
 
+import { useT } from "@/lib/i18n";
+import type { PlanTier } from "@/lib/plans";
+
 import { createPortal } from "react-dom";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useRouter } from "next/navigation";
@@ -50,7 +53,7 @@ export type CullingTabProps = {
   photos: CullPhotoData[];
   burstClusters: BurstClusterData[];
   initialJob: CullingJobData;
-  plan: "FREE" | "PRO" | "STUDIO";
+  plan: PlanTier;
   cullingSettings: CullingSettings;
 };
 
@@ -333,6 +336,8 @@ export function CullingTab({
   plan,
   cullingSettings: initialSettings,
 }: CullingTabProps) {
+  const t = useT();
+  const canCull = plan !== "FREE";
   const router = useRouter();
   const [photos, setPhotos] = useState(initialPhotos);
   const [filter, setFilter] = useState<FilterType>("all");
@@ -537,25 +542,22 @@ export function CullingTab({
       </div>
 
       {/* ── FREE upgrade prompt ── */}
-      {plan === "FREE" && (
+      {!canCull && (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-amber-200 bg-amber-50/50 py-16 text-center dark:border-amber-800 dark:bg-amber-950/20">
           <div className="mb-3 text-neutral-400 dark:text-neutral-500"><IconAI size={ICON_MD} aria-hidden="true" /></div>
           <h3 className="mb-1 text-base font-semibold text-neutral-900 dark:text-neutral-100">
-            AI Culling requires PRO or STUDIO
+            {t.dashboard.upgrade.culling}
           </h3>
-          <p className="mb-5 max-w-xs text-sm text-neutral-500 dark:text-neutral-400">
-            Automatically sort photos by sharpness, blink detection, aesthetic score, and burst deduplication.
-          </p>
           <a
             href="/pricing"
             className="rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700 dark:bg-neutral-100 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
-            View Plans →
+            {t.dashboard.upgrade.cta} →
           </a>
         </div>
       )}
 
-      {plan !== "FREE" && (
+      {canCull && (
       <>
 
       {/* ── Bulk action bar ── */}
@@ -605,7 +607,7 @@ export function CullingTab({
       </div>
 
       {/* ── Empty state ── */}
-      {noScores && !isJobActive && (
+      {canCull && noScores && !isJobActive && (
         <div className="flex flex-col items-center justify-center rounded-2xl border-2 border-dashed border-neutral-200 py-20 text-center dark:border-neutral-800">
           <div className="mb-4 text-neutral-400 dark:text-neutral-500"><IconSearch size={ICON_MD} aria-hidden="true" /></div>
           <h3 className="mb-1 text-base font-semibold text-neutral-900 dark:text-neutral-100">
