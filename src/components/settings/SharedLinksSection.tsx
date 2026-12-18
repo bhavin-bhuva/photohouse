@@ -2,6 +2,7 @@
 
 import { useEffect, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
+import { useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
 import {
   createSharedLinkAction,
@@ -400,6 +401,7 @@ function CreateEditDrawer({
   brandColor: string;
   baseUrl: string;
 }) {
+  const t = useT();
   const isEdit = drawerState.mode === "edit";
   const editLink = isEdit ? drawerState.link : null;
   const isPro = plan === "PRO" || plan === "STUDIO";
@@ -431,9 +433,13 @@ function CreateEditDrawer({
 
   // Escape key
   useEffect(() => {
-    const onKey = (e: KeyboardEvent) => { if (e.key === "Escape") onClose(); };
-    window.addEventListener("keydown", onKey);
-    return () => window.removeEventListener("keydown", onKey);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key !== "Escape") return;
+      e.stopImmediatePropagation();
+      onClose();
+    };
+    window.addEventListener("keydown", onKey, true);
+    return () => window.removeEventListener("keydown", onKey, true);
   }, [onClose]);
 
   function handleSave() {
@@ -548,6 +554,7 @@ function CreateEditDrawer({
   }
 
   const galleryUrl = editLink ? `${baseUrl}/share/${editLink.slug}` : "";
+  const drawerTitle = isEdit ? `Edit Link /${editLink!.slug.slice(0, 8)}…` : "Create shared link";
 
   return createPortal(
     <>
@@ -559,15 +566,20 @@ function CreateEditDrawer({
 
       {/* Drawer panel */}
       <div
+        role="dialog"
+        aria-modal="true"
+        aria-label={drawerTitle}
         className="fixed inset-y-0 right-0 z-50 flex w-full flex-col bg-white shadow-2xl dark:bg-neutral-950 sm:w-[480px]"
         onClick={(e) => e.stopPropagation()}
       >
         {/* Header */}
         <div className="flex shrink-0 items-center justify-between border-b border-neutral-200 px-6 py-4 dark:border-neutral-900">
           <h3 className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
-            {isEdit ? `Edit Link /${editLink!.slug.slice(0, 8)}…` : "Create shared link"}
+            {drawerTitle}
           </h3>
           <button
+            autoFocus
+            aria-label={t.common.close_aria}
             onClick={onClose}
             className="rounded-lg p-1.5 text-neutral-400 transition-colors hover:bg-neutral-100 hover:text-neutral-600 dark:hover:bg-neutral-900 dark:hover:text-neutral-200"
           >
@@ -816,9 +828,9 @@ function CreateEditDrawer({
             <div className="rounded-xl border border-neutral-200 bg-neutral-50 px-4 py-3 dark:border-neutral-800 dark:bg-neutral-900/40">
               <p className="text-sm text-neutral-600 dark:text-neutral-400">
                 Gallery theme, welcome screen, and animation are configured in the{" "}
+                {/* Client navigation can look for #gallery before Settings finishes loading. */}
                 <a
-                  href="#gallery"
-                  onClick={(e) => { e.preventDefault(); onClose(); setTimeout(() => document.getElementById("gallery")?.scrollIntoView({ behavior: "smooth" }), 50); }}
+                  href={`/dashboard/events/${eventId}/settings#gallery`}
                   className="font-medium text-brand-700 hover:underline dark:text-brand-400"
                 >
                   Gallery customisation
@@ -955,7 +967,6 @@ export function SharedLinksSection({
   eventTitle: string;
   studioName: string;
   brandColor: string;
-  eventPhotos?: { id: string; thumbnailUrl: string }[];
 }) {
   const router = useRouter();
   const [links, setLinks] = useState(initialLinks);

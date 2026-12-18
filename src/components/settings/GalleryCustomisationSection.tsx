@@ -840,7 +840,7 @@ export function GalleryCustomisationSection({
           onClick={handlePreview}
           disabled={!firstLinkId || previewing}
           className="flex w-full items-center justify-center gap-2 rounded-lg border border-neutral-300 bg-white px-5 py-2.5 text-sm font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:cursor-not-allowed disabled:opacity-40 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300 dark:hover:bg-neutral-800 sm:w-auto"
-          title={!firstLinkId ? "Create a shared link first to preview" : undefined}
+          title={!firstLinkId ? "Use Share event on the event page to create a link, then preview the gallery here." : undefined}
         >
           {previewing ? (
             <svg className="h-4 w-4 animate-spin" viewBox="0 0 24 24" fill="none">
@@ -859,7 +859,7 @@ export function GalleryCustomisationSection({
 
       {!firstLinkId && (
         <p className="text-xs text-neutral-400 dark:text-neutral-500">
-          Create a shared link to enable the gallery preview.
+          Use Share event on the event page to create a link, then preview the gallery here.
         </p>
       )}
     </div>

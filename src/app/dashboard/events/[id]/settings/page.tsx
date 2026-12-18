@@ -6,7 +6,6 @@ import { getCloudfrontSignedUrl, getCloudfrontPreviewUrl } from "@/lib/cloudfron
 import { type NavItem } from "./SettingsSidebar";
 import { SettingsShell } from "@/components/settings/SettingsShell";
 import { EventDetailsSection } from "@/components/settings/EventDetailsSection";
-import { SharedLinksSection, type SharedLinkRow } from "@/components/settings/SharedLinksSection";
 import { GalleryCustomisationSection } from "@/components/settings/GalleryCustomisationSection";
 import { PhotoGroupsSection } from "@/components/settings/PhotoGroupsSection";
 import { FaceDetectionSection } from "@/components/settings/FaceDetectionSection";
@@ -23,7 +22,6 @@ type SectionDef = {
 
 const SECTIONS: SectionDef[] = [
   { id: "event-details",  title: "Event details",         subtitle: "Name, date and description" },
-  { id: "shared-links",   title: "Shared links",           subtitle: "Links your clients open, and who can open them" },
   { id: "gallery",        title: "Gallery customisation",  subtitle: "Theme, welcome screen and what the gallery shows" },
   { id: "photo-groups",   title: "Photo groups",           subtitle: "Group photos so clients can filter them" },
   { id: "face-detection", title: "Face detection",         subtitle: "Lets clients find their photos with a selfie" },
@@ -77,16 +75,11 @@ export default async function EventSettingsPage({
         galleryTitle: true, gallerySubtitle: true,
       },
     }),
-    // eslint-disable-next-line @typescript-eslint/no-explicit-any
-    (db.sharedLink.findMany as any)({
+    db.sharedLink.findMany({
       where: { eventId },
-      orderBy: { createdAt: "desc" as const },
-      select: {
-        id: true, slug: true, expiresAt: true, createdAt: true,
-        accessType: true, faceSearchEnabled: true,
-        downloadsEnabled: true, zipDownloadEnabled: true, selectionEnabled: true,
-      },
-    }) as Promise<SharedLinkRow[]>,
+      orderBy: { createdAt: "desc" },
+      select: { id: true },
+    }),
     db.photoGroup.findMany({
       where: { eventId },
       orderBy: { sortOrder: "asc" as const },
@@ -140,10 +133,6 @@ export default async function EventSettingsPage({
     ? (getCloudfrontSignedUrl(studioProfile.logoS3Key) ?? null)
     : null;
 
-  const activeLinksCount = linksRaw.filter(
-    (l) => !l.expiresAt || new Date(l.expiresAt) > new Date(),
-  ).length;
-
   const coverPhotoUrl = ev.coverPhotoKey ? getCloudfrontSignedUrl(ev.coverPhotoKey) : null;
 
   const pickerPhotos = pickerPhotosRaw.map((p) => ({
@@ -168,7 +157,6 @@ export default async function EventSettingsPage({
 
   const navItems: NavItem[] = [
     { id: "event-details",  label: "Event details",  icon: "event-details" },
-    { id: "shared-links",   label: "Shared links",   icon: "shared-links", badge: activeLinksCount > 0 ? String(activeLinksCount) : null },
     { id: "gallery",        label: "Customisation",  icon: "gallery" },
     { id: "photo-groups",   label: "Photo groups",   icon: "photo-groups", badge: groups.length > 0 ? String(groups.length) : null },
     { id: "face-detection", label: "Face detection", icon: "face-detection", badge: ev.faceIndexingEnabled ? "On" : "Off", badgeVariant: ev.faceIndexingEnabled ? "success" : "muted" },
@@ -219,21 +207,6 @@ export default async function EventSettingsPage({
                         description: ev.description,
                         coverPhotoUrl,
                       }}
-                      eventPhotos={pickerPhotos}
-                    />
-                  )}
-                  {section.id === "shared-links" && (
-                    <SharedLinksSection
-                      eventId={eventId}
-                      initialLinks={linksRaw}
-                      groups={groups}
-                      plan={plan}
-                      faceIndexingEnabled={!!ev.faceIndexingEnabled}
-                      faceIndexingDone={faceClusterCount > 0}
-                      peopleIndexed={faceClusterCount}
-                      eventTitle={ev.name}
-                      studioName={studioProfile?.studioName ?? "PhotoHouse"}
-                      brandColor={brandColor}
                       eventPhotos={pickerPhotos}
                     />
                   )}
@@ -318,7 +291,6 @@ export default async function EventSettingsPage({
                     />
                   )}
                   {section.id !== "event-details" &&
-                    section.id !== "shared-links" &&
                     section.id !== "gallery" &&
                     section.id !== "photo-groups" &&
                     section.id !== "face-detection" &&

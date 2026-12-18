@@ -125,7 +125,8 @@ async function main() {
     }
     check("upload: 2 thumbnails load from storage", thumbs >= 2, `${thumbs} found`);
 
-    await ph.goto(`${eventUrl}/settings?section=shared-links`, { waitUntil: "networkidle" });
+    await ph.goto(eventUrl, { waitUntil: "networkidle" });
+    await ph.getByRole("button", { name: /share event/i }).first().click();
     await ph.getByRole("button", { name: /create new link/i }).first().click();
     await ph.getByRole("button", { name: "Public", exact: true }).first().click();
     const downloads = ph.getByLabel(/allow photo downloads/i);
@@ -134,7 +135,7 @@ async function main() {
     await ph.waitForTimeout(3000);
     const slug = (await ph.content()).match(/\/share\/([A-Za-z0-9_-]{6,})/)?.[1];
     check("public share link created", Boolean(slug));
-    if (!slug) throw new Error("no share link on the settings page");
+    if (!slug) throw new Error("no share link in the share panel");
     const shareUrl = `${BASE}/share/${slug}`;
 
     // ── Visitor: fresh browser context, never signed in ──────────────────────

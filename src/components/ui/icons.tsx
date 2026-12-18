@@ -3,7 +3,6 @@
 
 import {
   FileText,
-  Link,
   Palette,
   FolderOpen,
   ScanFace,
@@ -79,7 +78,6 @@ export const ICON_2XL = 48;  // empty state illustrations
 export {
   // Settings sections
   FileText      as IconEventDetails,
-  Link          as IconSharedLink,
   Palette       as IconGallery,
   FolderOpen    as IconGroups,
   ScanFace      as IconFaceDetection,
