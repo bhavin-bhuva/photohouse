@@ -59,6 +59,28 @@ export async function POST(req: NextRequest) {
       case "checkout.session.completed": {
         const session = event.data.object as Stripe.Checkout.Session;
         const userId = session.client_reference_id;
+        if (session.mode === "setup") {
+          const customer = session.customer;
+          if (!userId || typeof customer !== "string" || typeof session.setup_intent !== "string") break;
+          const existing = await db.subscription.findUnique({ where: { userId } });
+          if (!existing || existing.stripeSubscriptionId || existing.stripeCustomerId !== session.metadata?.previousCustomer ||
+              (existing.stripeCustomerId !== customer && !existing.stripeCustomerId.startsWith("cus_pending_"))) break;
+          const intent = await stripe.setupIntents.retrieve(session.setup_intent);
+          if (intent.status !== "succeeded" || intent.customer !== customer ||
+              typeof intent.payment_method !== "string") throw new Error("Invalid card setup");
+          await stripe.customers.update(customer, {
+            invoice_settings: { default_payment_method: intent.payment_method },
+          });
+          const storageLimit = await getStorageLimitForTier("PAY_AS_YOU_GO");
+          await db.$transaction([
+            db.subscription.update({
+              where: { userId, stripeCustomerId: existing.stripeCustomerId, AND: { stripeSubscriptionId: null } },
+              data: { stripeCustomerId: customer, planTier: "PAY_AS_YOU_GO", status: "active", paymentFailedAt: null },
+            }),
+            db.user.update({ where: { id: userId }, data: { storageLimit } }),
+          ]);
+          break;
+        }
         const subscriptionId = session.subscription as string;
         if (!userId || !subscriptionId) break;
 
@@ -75,7 +97,7 @@ export async function POST(req: NextRequest) {
               stripePriceId: priceId,
               planTier: tier,
               status: sub.status,
-              currentPeriodEnd: new Date((sub as unknown as { current_period_end: number }).current_period_end * 1000),
+              currentPeriodEnd: new Date(sub.items.data[0].current_period_end * 1000),
             },
           }),
           db.user.update({
@@ -83,6 +105,22 @@ export async function POST(req: NextRequest) {
             data: { storageLimit },
           }),
         ]);
+        break;
+      }
+
+      case "invoice.payment_failed":
+      case "invoice.paid": {
+        const customer = event.data.object.customer;
+        if (typeof customer !== "string") break;
+        const failed = event.type === "invoice.payment_failed";
+        await db.subscription.updateMany({
+          where: {
+            stripeCustomerId: customer, stripeSubscriptionId: null, planTier: "PAY_AS_YOU_GO",
+            ...(failed ? { paymentFailedAt: null } : {}),
+          },
+          data: failed ? { status: "past_due", paymentFailedAt: new Date(event.created * 1000) }
+            : { status: "active", paymentFailedAt: null },
+        });
         break;
       }
 
@@ -104,7 +142,7 @@ export async function POST(req: NextRequest) {
               stripePriceId: priceId,
               planTier: tier,
               status: sub.status,
-              currentPeriodEnd: new Date((sub as unknown as { current_period_end: number }).current_period_end * 1000),
+              currentPeriodEnd: new Date(sub.items.data[0].current_period_end * 1000),
             },
           }),
           db.user.update({

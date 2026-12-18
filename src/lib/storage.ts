@@ -1,3 +1,4 @@
+import { billingSettings, graceEnd } from "./billing";
 import { type PlanTier, PLAN_LABEL, eventLimitLabel } from "./plans";
 import { getEventLimits, getPlanStorageLimits } from "./platform-settings";
 import { db } from "@/lib/db";
@@ -61,7 +62,7 @@ export async function checkStorageLimit(
   const [user, sizeAgg] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { storageLimit: true, storageLimitOverride: true, subscription: { select: { planTier: true } } },
+      select: { storageLimit: true, storageLimitOverride: true, subscription: { select: { planTier: true, paymentFailedAt: true } } },
     }),
     db.photo.aggregate({
       where: {
@@ -81,7 +82,10 @@ export async function checkStorageLimit(
   const limit = user.storageLimitOverride ?? user.storageLimit;
   const used = BigInt(sizeAgg._sum.size ?? 0);
   const incoming = BigInt(incomingFileBytes);
-  const allowed = used + incoming <= limit;
+  const sub = user.subscription;
+  const overdue = sub?.planTier === "PAY_AS_YOU_GO" && sub.paymentFailedAt &&
+    graceEnd(sub.paymentFailedAt, (await billingSettings()).graceDays) <= new Date();
+  const allowed = !overdue && used + incoming <= limit;
   const percentUsed = limit > 0n ? Number((used * 10000n) / limit) / 100 : 100;
 
   // Changing plan will not help these users. Direct them to support.

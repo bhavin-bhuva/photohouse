@@ -1,8 +1,10 @@
+import { getServerT } from "@/lib/i18n/server";
 import { requireSuperAdmin } from "@/lib/admin";
 import { getAllSettings, SETTING_KEYS } from "@/lib/platform-settings";
 import {
   PlatformSettingsSection,
   PlanLimitsSection,
+  BillingSettings,
   EmailSettingsSection,
   FaceSettingsSection,
 } from "./SettingsClient";
@@ -11,6 +13,7 @@ export default async function SettingsPage() {
   const session  = await requireSuperAdmin();
   // getAllSettings covers the new SES keys too since SETTING_KEYS now includes them
   const settings = await getAllSettings();
+  const { rate, currency, grace, save, invalid, saved } = (await getServerT()).billing;
 
   // Parse storage GB from bytes string
   function bytesToGb(key: string): number {
@@ -30,6 +33,8 @@ export default async function SettingsPage() {
         }}
       />
 
+      <BillingSettings price={settings.payg_price_per_gb_minor} grace={settings.payg_grace_days}
+        labels={{ rate, currency, grace, save, invalid, saved }} />
       <PlanLimitsSection
         initial={{
           storageFreeGb:   bytesToGb(SETTING_KEYS.PLAN_STORAGE_FREE),

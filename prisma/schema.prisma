@@ -90,6 +90,8 @@ enum CullingTrigger {
 // ─── Models ───────────────────────────────────────────────────────────────────
 
 model User {
+  storageSnapshots StorageSnapshot[]
+  usageInvoices UsageInvoice[]
   id            String         @id @default(cuid())
   email         String         @unique
   passwordHash  String
@@ -315,6 +317,7 @@ model SelectedPhoto {
 }
 
 model Subscription {
+  paymentFailedAt DateTime?
   id                   String    @id @default(cuid())
   stripeCustomerId     String    @unique
   stripeSubscriptionId String?   @unique
@@ -535,4 +538,26 @@ model CullingJob {
 
   @@index([eventId])
   @@index([status])
+}
+model StorageSnapshot {
+  id        String   @id @default(cuid())
+  userId    String
+  day       DateTime @db.Date          // UTC day
+  bytes     BigInt
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, day])
+}
+model UsageInvoice {
+  id              String   @id @default(cuid())
+  userId          String
+  month           String                 // "2026-12", the month billed
+  averageBytes    BigInt                 // billable average above the free storage, as bytes
+  amountMinor     Int                    // smallest currency unit
+  currency        String
+  pricePerGbMinor String                 // price used, decimal text
+  status          String                 // PENDING | INVOICED | SKIPPED | FAILED
+  stripeInvoiceId String?
+  createdAt       DateTime @default(now())
+  user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  @@unique([userId, month])
 }

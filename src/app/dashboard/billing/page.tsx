@@ -1,3 +1,5 @@
+import { billingSettings, computeCharge, graceEnd } from "@/lib/billing";
+import { getPlanStorageLimits } from "@/lib/platform-settings";
 import { resolveEventLimit } from "@/lib/plans";
 import Link from "next/link";
 import { redirect } from "next/navigation";
@@ -46,7 +48,7 @@ export default async function BillingPage() {
       include: {
         subscription: true,
         events: {
-          include: { photos: { select: { size: true } } },
+          include: { photos: { where: { status: "READY" }, select: { size: true } } },
         },
       },
     }),
@@ -64,6 +66,35 @@ export default async function BillingPage() {
   // Usage
   const eventCount = user.events.length;
   const storageUsed = user.events.flatMap((e) => e.photos).reduce((s, p) => s + p.size, 0);
+  let usage = null;
+  if (isPaid && !sub?.stripeSubscriptionId) {
+    const today = new Date();
+    today.setUTCHours(0, 0, 0, 0);
+    const start = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth(), 1));
+    const days = new Date(Date.UTC(today.getUTCFullYear(), today.getUTCMonth() + 1, 0)).getUTCDate();
+    const [snapshots, { FREE: freeBytes }, { pricePerGbMinor, graceDays }] = await Promise.all([
+      db.storageSnapshot.findMany({ where: { userId: user.id, day: { gte: start, lte: today } } }),
+      getPlanStorageLimits(), billingSettings(),
+    ]);
+    const dailyBytes = snapshots.map(s => s.bytes);
+    if (!snapshots.some(s => +s.day === +today)) dailyBytes.push(BigInt(storageUsed));
+    const elapsed = today.getUTCDate();
+    const average = computeCharge({ dailyBytes, daysInMonth: elapsed, freeBytes, pricePerGbMinor });
+    const estimate = computeCharge({
+      dailyBytes: dailyBytes.concat(Array(days - elapsed).fill(BigInt(storageUsed))),
+      daysInMonth: days, freeBytes, pricePerGbMinor,
+    });
+    usage = (
+      <div className="mb-4 space-y-1 text-sm">
+        <p>{t.billing.average} · {average.billableGbMonths.toFixed(2)} GB</p>
+        {pricePerGbMinor > 0 && <p>{t.billing.estimate} · ₹{((estimate.amountMinor < 50 ? 0 : estimate.amountMinor) / 100).toFixed(2)}
+          {" · "}₹{(pricePerGbMinor / 100).toFixed(2)}/GB</p>}
+        {sub?.paymentFailedAt && <p role="alert" className="text-status-error">
+          {t.billing.unpaid} {graceEnd(sub.paymentFailedAt, graceDays).toISOString().slice(0, 10)} UTC
+        </p>}
+      </div>
+    );
+  }
   const effectiveStorage = user.storageLimitOverride ?? user.storageLimit;
   const storageLimit = Number(effectiveStorage);
   const storagePercent = Math.min(Math.round((storageUsed / storageLimit) * 100), 100);
@@ -171,14 +202,14 @@ export default async function BillingPage() {
               </div>
 
               {/* Next billing */}
-              <div className="flex items-center gap-2 text-sm">
+              {!usage && <div className="flex items-center gap-2 text-sm">
                 <span className="text-neutral-500 dark:text-neutral-400">{t.billing.nextBillingLabel}:</span>
                 <span className="font-medium text-neutral-900 dark:text-neutral-50">
                   {sub?.currentPeriodEnd && !isCanceled
                     ? formatDate(sub.currentPeriodEnd)
                     : t.billing.noBilling}
                 </span>
-              </div>
+              </div>}
             </div>
 
             {/* CTA */}
@@ -215,6 +246,7 @@ export default async function BillingPage() {
             {t.billing.usageSection}
           </h2>
 
+          {usage}
           {/* Progress bars */}
           <div className="space-y-4">
             {/* Events progress */}
