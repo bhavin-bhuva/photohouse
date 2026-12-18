@@ -1,9 +1,9 @@
 "use server";
 
+import { type PlanTier } from "@/lib/plans";
 import { headers } from "next/headers";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
-import { PlanTier } from "@/generated/prisma/client";
 import { getPlanStorageLimits } from "@/lib/platform-settings";
 import { clientIp } from "@/lib/client-ip";
 
@@ -18,7 +18,7 @@ export type PhotographerSearchResult = {
   id: string;
   name: string | null;
   email: string;
-  planTier: "FREE" | "PRO" | "STUDIO";
+  planTier: PlanTier;
   hasSubscription: boolean;
 };
 
@@ -45,7 +45,7 @@ export async function searchPhotographerByEmailAction(
         id:              user.id,
         name:            user.name,
         email:           user.email,
-        planTier:        (user.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO",
+        planTier:        (user.subscription?.planTier ?? "FREE") as PlanTier,
         hasSubscription: !!user.subscription,
       },
     };

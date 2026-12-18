@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -61,11 +62,11 @@ function BtnRow({ onCancel, onConfirm, label, cls, pending }: {
 // ─── Modals ───────────────────────────────────────────────────────────────────
 
 function ChangePlanModal({ userId, currentPlan, planOptions, onClose, onDone }: {
-  userId: string; currentPlan: "FREE" | "PRO" | "STUDIO";
-  planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[];
+  userId: string; currentPlan: PlanTier;
+  planOptions: { value: PlanTier; label: string; desc: string }[];
   onClose: () => void; onDone: () => void;
 }) {
-  const [selected, setSelected] = useState<"FREE" | "PRO" | "STUDIO">(currentPlan);
+  const [selected, setSelected] = useState<PlanTier>(currentPlan);
   const [error, setError] = useState("");
   const [pending, start] = useTransition();
   const plans = planOptions;
@@ -267,8 +268,8 @@ export function DangerZone({ userId, userName, isSuspended, currentPlan, planOpt
   userId: string;
   userName: string;
   isSuspended: boolean;
-  currentPlan: "FREE" | "PRO" | "STUDIO";
-  planOptions: { value: "FREE" | "PRO" | "STUDIO"; label: string; desc: string }[];
+  currentPlan: PlanTier;
+  planOptions: { value: PlanTier; label: string; desc: string }[];
 }) {
   const router = useRouter();
   const [modal, setModal] = useState<ModalType>(null);
@@ -286,7 +287,7 @@ export function DangerZone({ userId, userName, isSuspended, currentPlan, planOpt
   const actions: { label: string; desc: string; btnCls: string; modal: ModalType }[] = [
     {
       label: "Change plan",
-      desc: `Currently on the ${currentPlan} plan.`,
+      desc: `Currently on the ${PLAN_LABEL[currentPlan]} plan.`,
       btnCls: "border-brand-300 bg-brand-50 text-brand-700 hover:bg-brand-100",
       modal: "changePlan",
     },

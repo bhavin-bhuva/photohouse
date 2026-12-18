@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useState, useTransition, useEffect } from "react";
 import { createPortal } from "react-dom";
 import {
@@ -12,7 +13,7 @@ import {
   type CreatePlanInput,
   type SyncResultItem,
 } from "./actions";
-import type { BillingInterval, PlanTier } from "@/generated/prisma/client";
+import type { BillingInterval } from "@/generated/prisma/client";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -26,8 +27,6 @@ export type PlanRow = {
   price: string;
   currency: string;
   interval: BillingInterval;
-  storageBytes: string;
-  maxEvents: number | null;
   features: string[];
   isActive: boolean;
   isPopular: boolean;
@@ -35,16 +34,6 @@ export type PlanRow = {
 };
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function formatStorage(bytes: string): string {
-  const gb = Number(BigInt(bytes)) / 1073741824;
-  if (gb >= 1024) return `${(gb / 1024).toFixed(0)} TB`;
-  return `${gb.toFixed(0)} GB`;
-}
-
-function bytesToGb(bytes: string): number {
-  return Number(BigInt(bytes)) / 1073741824;
-}
 
 function maskPriceId(id: string): string {
   if (id.length <= 13 || id === "free") return id;
@@ -57,12 +46,10 @@ function TierBadge({ tier }: { tier: PlanTier }) {
   const cls =
     tier === "FREE"
       ? "bg-neutral-100 text-neutral-600"
-      : tier === "PRO"
-        ? "bg-brand-100 text-brand-700"
         : "bg-brand-100 text-brand-700";
   return (
     <span className={`rounded-full px-2 py-0.5 text-xs font-semibold ${cls}`}>
-      {tier}
+      {PLAN_LABEL[tier]}
     </span>
   );
 }
@@ -161,9 +148,6 @@ type EditState = {
   stripePriceId: string;
   price: string;
   interval: BillingInterval;
-  storageGb: string;
-  unlimitedEvents: boolean;
-  maxEvents: string;
   features: string[];
   isPopular: boolean;
   isActive: boolean;
@@ -184,9 +168,6 @@ function EditModal({
     stripePriceId: plan.stripePriceId,
     price: plan.price,
     interval: plan.interval,
-    storageGb: bytesToGb(plan.storageBytes).toFixed(0),
-    unlimitedEvents: plan.maxEvents === null,
-    maxEvents: plan.maxEvents?.toString() ?? "",
     features: [...plan.features],
     isPopular: plan.isPopular,
     isActive: plan.isActive,
@@ -235,16 +216,11 @@ function EditModal({
     setError("");
 
     const priceNum = parseFloat(form.price);
-    const storageGbNum = parseFloat(form.storageGb);
-    const maxEventsNum = form.unlimitedEvents ? null : parseInt(form.maxEvents, 10);
     const sortOrderNum = parseInt(form.sortOrder, 10);
 
     if (!form.displayName.trim()) return setError("Display name is required.");
     if (!form.stripePriceId.trim()) return setError("Stripe Price ID is required.");
     if (isNaN(priceNum) || priceNum < 0) return setError("Invalid price.");
-    if (isNaN(storageGbNum) || storageGbNum <= 0) return setError("Invalid storage GB.");
-    if (!form.unlimitedEvents && (isNaN(maxEventsNum!) || maxEventsNum! <= 0))
-      return setError("Invalid max events.");
     if (form.features.length === 0) return setError("At least one feature is required.");
 
     const input: UpdatePlanInput = {
@@ -252,8 +228,6 @@ function EditModal({
       stripePriceId: form.stripePriceId.trim(),
       price: priceNum,
       interval: form.interval,
-      storageGb: storageGbNum,
-      maxEvents: maxEventsNum,
       features: form.features,
       isPopular: form.isPopular,
       isActive: form.isActive,
@@ -272,8 +246,6 @@ function EditModal({
         stripePriceId: input.stripePriceId,
         price: input.price.toFixed(2),
         interval: input.interval,
-        storageBytes: BigInt(Math.round(input.storageGb * 1073741824)).toString(),
-        maxEvents: input.maxEvents,
         features: input.features,
         isPopular: input.isPopular,
         isActive: input.isActive,
@@ -333,7 +305,7 @@ function EditModal({
               value={form.displayName}
               onChange={(e) => set("displayName", e.target.value)}
               className={inputCls}
-              placeholder="e.g. Pro Plan"
+              placeholder="e.g. Pay-as-you-go"
             />
           </div>
 
@@ -412,45 +384,6 @@ function EditModal({
             </div>
           </div>
 
-          {/* Storage */}
-          <div>
-            <label className={labelCls}>Storage limit (GB)</label>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.storageGb}
-              onChange={(e) => set("storageGb", e.target.value)}
-              className={inputCls}
-            />
-          </div>
-
-          {/* Max events */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className={`${labelCls} mb-0`}>Max events</label>
-              <label className="flex items-center gap-2 text-sm text-neutral-600 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={form.unlimitedEvents}
-                  onChange={(e) => set("unlimitedEvents", e.target.checked)}
-                  className="rounded border-neutral-300 text-brand-700 focus:ring-brand-500"
-                />
-                Unlimited
-              </label>
-            </div>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.unlimitedEvents ? "" : form.maxEvents}
-              onChange={(e) => set("maxEvents", e.target.value)}
-              disabled={form.unlimitedEvents}
-              className={`${inputCls} disabled:bg-neutral-50 disabled:text-neutral-400`}
-              placeholder={form.unlimitedEvents ? "Unlimited" : "e.g. 10"}
-            />
-          </div>
-
           {/* Features */}
           <div>
             <label className={labelCls}>Features</label>
@@ -475,7 +408,7 @@ function EditModal({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-neutral-700">Active</p>
-                  <p className="text-xs text-neutral-500">Show on pricing page</p>
+                  <p className="text-xs text-neutral-500">Applies to this Stripe record only</p>
                 </div>
                 <Toggle
                   checked={form.isActive}
@@ -694,9 +627,6 @@ type CreateState = {
   tier: PlanTier;
   price: string;
   interval: BillingInterval;
-  storageGb: string;
-  unlimitedEvents: boolean;
-  maxEvents: string;
   features: string[];
   isPopular: boolean;
   isActive: boolean;
@@ -713,12 +643,9 @@ function CreatePlanModal({
   const [form, setForm] = useState<CreateState>({
     productName: "",
     displayName: "",
-    tier: "PRO",
+    tier: "PAY_AS_YOU_GO",
     price: "",
     interval: "MONTH",
-    storageGb: "",
-    unlimitedEvents: false,
-    maxEvents: "",
     features: [],
     isPopular: false,
     isActive: true,
@@ -745,16 +672,11 @@ function CreatePlanModal({
     setError("");
 
     const priceNum = parseFloat(form.price);
-    const storageGbNum = parseFloat(form.storageGb);
-    const maxEventsNum = form.unlimitedEvents ? null : parseInt(form.maxEvents, 10);
     const sortOrderNum = parseInt(form.sortOrder, 10);
 
     if (!form.productName.trim()) return setError("Stripe product name is required.");
     if (!form.displayName.trim()) return setError("Display name is required.");
     if (isNaN(priceNum) || priceNum < 0) return setError("Invalid price.");
-    if (isNaN(storageGbNum) || storageGbNum <= 0) return setError("Invalid storage GB.");
-    if (!form.unlimitedEvents && (isNaN(maxEventsNum!) || maxEventsNum! <= 0))
-      return setError("Invalid max events.");
     if (form.features.length === 0) return setError("At least one feature is required.");
 
     const input: CreatePlanInput = {
@@ -763,8 +685,6 @@ function CreatePlanModal({
       tier: form.tier,
       price: priceNum,
       interval: form.interval,
-      storageGb: storageGbNum,
-      maxEvents: maxEventsNum,
       features: form.features,
       isPopular: form.isPopular,
       isActive: form.isActive,
@@ -787,8 +707,6 @@ function CreatePlanModal({
         price: input.price.toFixed(2),
         currency: "usd",
         interval: input.interval,
-        storageBytes: BigInt(Math.round(input.storageGb * 1073741824)).toString(),
-        maxEvents: input.maxEvents,
         features: input.features,
         isActive: input.isActive,
         isPopular: input.isPopular,
@@ -849,7 +767,7 @@ function CreatePlanModal({
               value={form.productName}
               onChange={(e) => set("productName", e.target.value)}
               className={inputCls}
-              placeholder="e.g. Pro Plan"
+              placeholder="e.g. Pay-as-you-go"
             />
             <p className="mt-1 text-xs text-neutral-400">Name of the product created in your Stripe account.</p>
           </div>
@@ -862,7 +780,7 @@ function CreatePlanModal({
               value={form.displayName}
               onChange={(e) => set("displayName", e.target.value)}
               className={inputCls}
-              placeholder="e.g. Pro Plan"
+              placeholder="e.g. Pay-as-you-go"
             />
           </div>
 
@@ -875,8 +793,7 @@ function CreatePlanModal({
               className={inputCls}
             >
               <option value="FREE">Free</option>
-              <option value="PRO">Pro</option>
-              <option value="STUDIO">Studio</option>
+              <option value="PAY_AS_YOU_GO">{PLAN_LABEL.PAY_AS_YOU_GO}</option>
             </select>
           </div>
 
@@ -907,46 +824,6 @@ function CreatePlanModal({
             </div>
           </div>
 
-          {/* Storage */}
-          <div>
-            <label className={labelCls}>Storage limit (GB)</label>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.storageGb}
-              onChange={(e) => set("storageGb", e.target.value)}
-              className={inputCls}
-              placeholder="e.g. 50"
-            />
-          </div>
-
-          {/* Max events */}
-          <div>
-            <div className="flex items-center justify-between mb-1">
-              <label className={`${labelCls} mb-0`}>Max events</label>
-              <label className="flex items-center gap-2 text-sm text-neutral-600 cursor-pointer select-none">
-                <input
-                  type="checkbox"
-                  checked={form.unlimitedEvents}
-                  onChange={(e) => set("unlimitedEvents", e.target.checked)}
-                  className="rounded border-neutral-300 text-brand-700 focus:ring-brand-500"
-                />
-                Unlimited
-              </label>
-            </div>
-            <input
-              type="number"
-              min="1"
-              step="1"
-              value={form.unlimitedEvents ? "" : form.maxEvents}
-              onChange={(e) => set("maxEvents", e.target.value)}
-              disabled={form.unlimitedEvents}
-              className={`${inputCls} disabled:bg-neutral-50 disabled:text-neutral-400`}
-              placeholder={form.unlimitedEvents ? "Unlimited" : "e.g. 10"}
-            />
-          </div>
-
           {/* Features */}
           <div>
             <label className={labelCls}>Features</label>
@@ -967,7 +844,7 @@ function CreatePlanModal({
               <div className="flex items-center justify-between">
                 <div>
                   <p className="text-sm font-medium text-neutral-700">Active</p>
-                  <p className="text-xs text-neutral-500">Show on pricing page</p>
+                  <p className="text-xs text-neutral-500">Applies to this Stripe record only</p>
                 </div>
                 <Toggle checked={form.isActive} onChange={(v) => set("isActive", v)} label="Active" />
               </div>
@@ -1100,19 +977,7 @@ function PlanCard({
         </div>
       </div>
 
-      {/* Stats */}
-      <div className="mt-4 grid grid-cols-2 gap-3">
-        <div className="rounded-lg bg-neutral-50 px-3 py-2">
-          <p className="text-xs text-neutral-500">Storage</p>
-          <p className="text-sm font-semibold text-neutral-800">{formatStorage(plan.storageBytes)}</p>
-        </div>
-        <div className="rounded-lg bg-neutral-50 px-3 py-2">
-          <p className="text-xs text-neutral-500">Max events</p>
-          <p className="text-sm font-semibold text-neutral-800">
-            {plan.maxEvents === null ? "Unlimited" : plan.maxEvents}
-          </p>
-        </div>
-      </div>
+      <p className="text-sm text-neutral-500">Limits are set in Settings</p>
 
       {/* Features */}
       <ul className="mt-4 space-y-1.5">
@@ -1255,7 +1120,7 @@ export function PlansClient({ plans: initialPlans }: { plans: PlanRow[] }) {
             <h1 className="text-2xl font-semibold text-neutral-900">Plans</h1>
             <p className="mt-1 text-sm text-neutral-500">
               Manage your Stripe pricing plans. Create new plans here — they&apos;re created in Stripe
-              automatically. Use &ldquo;Sync&rdquo; to pull price changes from the Stripe dashboard.
+              automatically. Limits are set in Settings. Use &ldquo;Sync&rdquo; to pull price changes from the Stripe dashboard.
             </p>
           </div>
           <button

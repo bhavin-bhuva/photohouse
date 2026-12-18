@@ -13,11 +13,6 @@ import type { PlanTier } from "@/generated/prisma/client";
 
 // ─── Config ───────────────────────────────────────────────────────────────────
 
-const PLAN_LABEL: Record<PlanTier, string> = {
-  FREE: "Free",
-  PRO: "Pro",
-  STUDIO: "Studio",
-};
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
@@ -162,7 +157,7 @@ export default async function BillingPage() {
               {/* Plan name + badge */}
               <div className="flex items-center gap-3">
                 <span className="text-2xl font-medium text-neutral-900 dark:text-neutral-50">
-                  {PLAN_LABEL[plan]}
+                  {t.pricing.plans[plan === "FREE" ? "free" : "payg"].name}
                 </span>
               </div>
 
@@ -190,7 +185,7 @@ export default async function BillingPage() {
             <div className="sm:shrink-0 sm:self-start">
               {canManage ? (
                 <ManageBillingButton fullWidthMobile />
-              ) : (
+              ) : !isPaid && (
                 <Link
                   href="/pricing"
                   className="flex w-full items-center justify-center gap-2 rounded-lg bg-neutral-900 px-5 py-3 text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200 sm:w-auto sm:py-2.5"

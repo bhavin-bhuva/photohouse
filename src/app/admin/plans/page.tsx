@@ -17,8 +17,6 @@ export default async function PlansPage() {
     price: p.price.toString(),
     currency: p.currency,
     interval: p.interval,
-    storageBytes: p.storageBytes.toString(),
-    maxEvents: p.maxEvents,
     features: p.features as string[],
     isActive: p.isActive,
     isPopular: p.isPopular,

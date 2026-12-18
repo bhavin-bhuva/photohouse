@@ -8,7 +8,7 @@ import { submitPhotoSelectionAction } from "./actions";
 import { FindMyPhotosModal } from "./FindMyPhotosModal";
 import { useInfoPanelState } from "@/hooks/useInfoPanelState";
 import { LightboxInfoPanel } from "@/components/LightboxInfoPanel";
-import { IconCamera, IconLock, IconSearch, IconGroups, ICON_MD, ICON_LG, ICON_COLOR } from "@/components/ui/icons";
+import { IconCamera, IconSearch, IconGroups, ICON_MD, ICON_COLOR } from "@/components/ui/icons";
 import { MasonryGrid } from "@/components/gallery/MasonryGrid";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
@@ -710,7 +710,7 @@ function PhotoCard({
 // ─── Gallery ──────────────────────────────────────────────────────────────────
 
 export function Gallery({
-  photos, slug, sharedLinkId, zipAllowed, faceSearchEnabled,
+  photos, slug, sharedLinkId, faceSearchEnabled,
   downloadsEnabled = true,
   zipDownloadEnabled = true,
   selectionEnabled = true,
@@ -722,7 +722,6 @@ export function Gallery({
   photos: GalleryPhoto[];
   slug: string;
   sharedLinkId: string;
-  zipAllowed: boolean;
   faceSearchEnabled: boolean;
   downloadsEnabled?: boolean;
   zipDownloadEnabled?: boolean;
@@ -739,7 +738,6 @@ export function Gallery({
   const [lightboxIndex, setLightboxIndex] = useState<number | null>(null);
   const [zipping, setZipping] = useState(false);
   const [zippingGroup, setZippingGroup] = useState(false);
-  const [showZipPrompt, setShowZipPrompt] = useState(false);
   // Face search
   const [showFaceSearch, setShowFaceSearch] = useState(false);
   const [matchedPhotoIds, setMatchedPhotoIds] = useState<string[] | null>(null);
@@ -813,7 +811,6 @@ export function Gallery({
   }
 
   async function handleDownloadAll() {
-    if (!zipAllowed) { setShowZipPrompt(true); return; }
     setZipping(true);
     try {
       const res = await fetch(`/api/download/${slug}`);
@@ -835,7 +832,6 @@ export function Gallery({
   }
 
   async function handleDownloadGroup(groupId: string) {
-    if (!zipAllowed) { setShowZipPrompt(true); return; }
     setZippingGroup(true);
     try {
       const res = await fetch(`/api/download/${slug}?group=${encodeURIComponent(groupId)}`);
@@ -1091,12 +1087,7 @@ export function Gallery({
                 <><SpinnerIcon className="h-4 w-4 animate-spin" />{t.sharePage.downloadAllPreparing}</>
               ) : (
                 <>
-                  {!zipAllowed && (
-                    <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
-                      <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
-                    </svg>
-                  )}
-                  {zipAllowed && <DownloadIcon className="h-4 w-4" />}
+                  <DownloadIcon className="h-4 w-4" />
                   {t.sharePage.downloadAll}
                 </>
               )}
@@ -1141,22 +1132,6 @@ export function Gallery({
             </span>
           )}
         </button>
-      )}
-
-      {/* ZIP upgrade prompt */}
-      {showZipPrompt && createPortal(
-        <div className="fixed inset-0 z-60 flex items-center justify-center p-4">
-          <div className="absolute inset-0 bg-black/50 backdrop-blur-sm" onClick={() => setShowZipPrompt(false)} />
-          <div className="relative z-10 w-full max-w-sm rounded-2xl bg-[var(--theme-surface)] p-8 shadow-2xl border border-[var(--theme-border)]">
-            <IconLock size={ICON_MD} className={ICON_COLOR.primary} aria-hidden="true" />
-            <h2 className="mt-3 text-base font-semibold text-[var(--theme-text)]">{t.dashboard.upgrade.zipTitle}</h2>
-            <p className="mt-2 text-sm text-[var(--theme-text-muted)]">{t.dashboard.upgrade.zipBody}</p>
-            <button onClick={() => setShowZipPrompt(false)} className="mt-6 w-full rounded-lg border border-[var(--theme-border)] py-2.5 text-sm font-medium text-[var(--theme-text-muted)] hover:bg-[var(--theme-bg)]">
-              {t.common.close}
-            </button>
-          </div>
-        </div>,
-        document.body
       )}
 
       {/* Photo grid */}

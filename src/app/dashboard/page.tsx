@@ -4,7 +4,6 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
 import { redirect } from "next/navigation";
-import type { PlanTier } from "@/generated/prisma/client";
 import { CreateEventModal } from "./CreateEventModal";
 import { AccessDeniedToast } from "./AccessDeniedToast";
 import { UserMenu } from "./UserMenu";
@@ -20,7 +19,6 @@ import { ArrowRight } from "lucide-react";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
 
-const PLAN_LABEL: Record<PlanTier, string> = { FREE: "Free", PRO: "Pro", STUDIO: "Studio" };
 
 function formatDate(date: Date): string {
   return date.toLocaleDateString("en-US", { year: "numeric", month: "short", day: "numeric" });
@@ -83,7 +81,7 @@ export default async function DashboardPage({
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
   const atEventLimit = eventLimit !== null && user.events.length >= eventLimit;
-  const customEventLimit = user.maxEventsOverride !== null;
+  const customEventLimit = plan !== "FREE" || user.maxEventsOverride !== null;
   const events = user.events.filter((e) => !e.isArchived);
   const archivedEvents = user.events.filter((e) => e.isArchived);
   const listedEvents = showArchived ? archivedEvents : events;
@@ -192,7 +190,7 @@ export default async function DashboardPage({
               href="/dashboard/billing"
               className="mt-1 inline-block text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
-              {t.dashboard.planBadge(PLAN_LABEL[plan])}
+              {t.dashboard.planBadge(t.pricing.plans[plan === "FREE" ? "free" : "payg"].name)}
             </Link>
           </div>
           <div className="flex items-center gap-4">

@@ -3,11 +3,9 @@
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { getCloudfrontSignedUrl, getCloudfrontPreviewUrl } from "@/lib/cloudfront";
 import {
-  THEME_ACCESS,
-  ANIMATION_ACCESS,
-  type PlanTier,
+  GALLERY_THEMES,
+  INTRO_ANIMATIONS,
 } from "@/lib/plans";
 import { randomBytes } from "crypto";
 import { revalidatePath } from "next/cache";
@@ -23,13 +21,6 @@ async function requireOwnership(sharedLinkId: string, userId: string) {
   return link;
 }
 
-async function getPlanTier(userId: string): Promise<PlanTier> {
-  const sub = await db.subscription.findFirst({
-    where: { userId },
-    select: { planTier: true },
-  });
-  return (sub?.planTier ?? "FREE") as PlanTier;
-}
 
 // ─── updateGalleryCustomisation ───────────────────────────────────────────────
 
@@ -58,20 +49,19 @@ export async function updateGalleryCustomisation(
     return { error: (e as Error).message };
   }
 
-  const plan = await getPlanTier(session.user.id);
 
-  if (data.theme !== undefined && !THEME_ACCESS[plan].includes(data.theme)) {
+  if (data.theme !== undefined && !GALLERY_THEMES.includes(data.theme)) {
     return {
-      error: `Theme "${data.theme}" is not available on the ${plan} plan. Upgrade to PRO or STUDIO.`,
+      error: `Theme "${data.theme}" is invalid.`,
     };
   }
 
   if (
     data.introAnimation !== undefined &&
-    !ANIMATION_ACCESS[plan].includes(data.introAnimation)
+    !INTRO_ANIMATIONS.includes(data.introAnimation)
   ) {
     return {
-      error: `Animation "${data.introAnimation}" is not available on the ${plan} plan. Upgrade to PRO or STUDIO.`,
+      error: `Animation "${data.introAnimation}" is invalid.`,
     };
   }
 
@@ -106,90 +96,6 @@ export async function updateGalleryCustomisation(
 
   revalidatePath(`/dashboard/events`);
   return {};
-}
-
-// ─── getGalleryCustomisation ──────────────────────────────────────────────────
-
-export interface GalleryCustomisationResult {
-  link: {
-    id: string;
-    slug: string;
-    theme: string;
-    welcomeEnabled: boolean;
-    welcomeMessage: string | null;
-    welcomeHeroPhotoId: string | null;
-    welcomeHeroThumbnailUrl: string | null;
-    introAnimation: string;
-    showPhotoCount: boolean;
-    showEventDate: boolean;
-    galleryTitle: string | null;
-    gallerySubtitle: string | null;
-    qrCardS3Key: string | null;
-  };
-  availableThemes: string[];
-  availableAnimations: string[];
-  planTier: string;
-}
-
-export async function getGalleryCustomisation(
-  sharedLinkId: string
-): Promise<GalleryCustomisationResult | { error: string }> {
-  const session = await getServerSession(authOptions);
-  if (!session) return { error: "Unauthorized." };
-
-  const link = await db.sharedLink.findFirst({
-    where: { id: sharedLinkId, event: { userId: session.user.id } },
-    select: {
-      id: true,
-      slug: true,
-      theme: true,
-      welcomeEnabled: true,
-      welcomeMessage: true,
-      welcomeHeroPhotoId: true,
-      welcomeHeroPhoto: {
-        select: { s3Key: true, thumbS3Key: true },
-      },
-      introAnimation: true,
-      showPhotoCount: true,
-      showEventDate: true,
-      galleryTitle: true,
-      gallerySubtitle: true,
-      qrCardS3Key: true,
-    },
-  });
-
-  if (!link) return { error: "Link not found or access denied." };
-
-  const plan = await getPlanTier(session.user.id);
-
-  let welcomeHeroThumbnailUrl: string | null = null;
-  if (link.welcomeHeroPhoto) {
-    const { s3Key, thumbS3Key } = link.welcomeHeroPhoto;
-    welcomeHeroThumbnailUrl = thumbS3Key
-      ? getCloudfrontSignedUrl(thumbS3Key)
-      : getCloudfrontPreviewUrl(s3Key, 800);
-  }
-
-  return {
-    link: {
-      id: link.id,
-      slug: link.slug,
-      theme: link.theme,
-      welcomeEnabled: link.welcomeEnabled,
-      welcomeMessage: link.welcomeMessage,
-      welcomeHeroPhotoId: link.welcomeHeroPhotoId,
-      welcomeHeroThumbnailUrl,
-      introAnimation: link.introAnimation,
-      showPhotoCount: link.showPhotoCount,
-      showEventDate: link.showEventDate,
-      galleryTitle: link.galleryTitle,
-      gallerySubtitle: link.gallerySubtitle,
-      qrCardS3Key: link.qrCardS3Key,
-    },
-    availableThemes: THEME_ACCESS[plan],
-    availableAnimations: ANIMATION_ACCESS[plan],
-    planTier: plan,
-  };
 }
 
 // ─── previewGalleryExperience ─────────────────────────────────────────────────

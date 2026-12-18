@@ -38,7 +38,6 @@ export async function GET(
         include: {
           user: {
             include: {
-              subscription: true,
               studioProfile: {
                 select: {
                   studioName: true,
@@ -67,10 +66,6 @@ export async function GET(
     return NextResponse.json({ error: "ZIP download is disabled for this gallery" }, { status: 403 });
   }
 
-  const plan = link.event.user.subscription?.planTier ?? "FREE";
-  if (plan === "FREE") {
-    return NextResponse.json({ error: "ZIP download requires a Pro or Studio plan" }, { status: 403 });
-  }
 
   const { event } = link;
   const bucket = process.env.S3_BUCKET!;

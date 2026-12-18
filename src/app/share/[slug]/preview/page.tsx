@@ -88,7 +88,7 @@ export default async function PreviewPage({
                 isVisible: true,
               },
             },
-            user: { include: { subscription: true, studioProfile: true } },
+            user: { include: { studioProfile: true } },
           },
         },
       },
@@ -140,8 +140,6 @@ export default async function PreviewPage({
   const eventAny = event as any;
   const themeKey = (eventAny?.theme ?? linkExtra.theme ?? 'dark') as ThemeKey;
   const customInput = (eventAny?.customThemeData ?? null) as CustomThemeInput | null;
-  const photographerPlan = event.user.subscription?.planTier ?? "FREE";
-  const zipAllowed = photographerPlan !== "FREE";
 
   // Resolve group visibility: the preview shows exactly what the client sees.
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -265,7 +263,6 @@ export default async function PreviewPage({
           photos={photos}
           slug={slug}
           sharedLinkId={link.id}
-          zipAllowed={zipAllowed}
           faceSearchEnabled={false}
           downloadsEnabled={link.downloadsEnabled}
           zipDownloadEnabled={link.zipDownloadEnabled}

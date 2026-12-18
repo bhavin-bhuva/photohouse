@@ -1,6 +1,6 @@
 /**
  * Seed realistic documentation data for Puppeteer screenshots.
- * Creates a STUDIO photographer with 3 events, placeholder photos,
+ * Creates a Pay-as-you-go photographer with 3 events, placeholder photos,
  * photo groups, shared links, and customer selections.
  *
  * Usage:
@@ -87,7 +87,7 @@ async function main() {
       subscription: {
         create: {
           stripeCustomerId: "cus_docs_placeholder",
-          planTier:         "STUDIO",
+          planTier:         "PAY_AS_YOU_GO",
           status:           "active",
         },
       },
@@ -123,7 +123,7 @@ async function main() {
   }
 
   console.log(`✓ User:         ${user.email} (${user.id})`);
-  console.log(`✓ Plan:         STUDIO`);
+  console.log(`✓ Plan:         Pay-as-you-go`);
   console.log(`✓ Studio:       Arjun Sharma Photography`);
 
   // ── Helper: generate JPEG, upload, insert Photo row ──────────────────────
@@ -350,7 +350,7 @@ ${"─".repeat(52)}
 Records created / verified:
   1  photographer account  (docs@photohouse.test)
   1  docs admin account    (admin@photohouse.test)
-  1  STUDIO subscription
+  1  Pay-as-you-go subscription
   1  studio profile
   3  events
   ${totalGroups}  photo groups

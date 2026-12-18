@@ -126,7 +126,7 @@ export default async function EventSettingsPage({
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ev = event as any;
-  const plan = (subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
+  const plan = subscription?.planTier ?? "FREE";
   const brandColor = studioProfile?.brandColor ?? "#1a1a1a";
 
   const studioLogoUrl = studioProfile?.logoS3Key
@@ -189,11 +189,6 @@ export default async function EventSettingsPage({
               >
                 {section.title}
               </h2>
-              {section.id === "watermark" && plan === "FREE" && (
-                    <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">
-                      Pro
-                    </span>
-                  )}
                 </div>
             <p className="mt-1 hidden text-sm text-neutral-500 md:block dark:text-neutral-400">{section.subtitle}</p>
 
@@ -226,7 +221,6 @@ export default async function EventSettingsPage({
                         // eslint-disable-next-line @typescript-eslint/no-explicit-any
                         customThemeData: (ev as any).customThemeData ?? null,
                       }}
-                      plan={plan}
                       brandColor={brandColor}
                       eventPhotos={pickerPhotos}
                       eventTitle={ev.name}
@@ -267,13 +261,12 @@ export default async function EventSettingsPage({
                   {section.id === "watermark" && (
                     <WatermarkSection
                       eventId={eventId}
-                      plan={plan}
                       watermarkOverride={!!ev.watermarkOverride}
                       watermarkEnabled={ev.watermarkEnabled ?? true}
                       watermarkSource={ev.watermarkSource ?? "logo"}
                       watermarkPosition={ev.watermarkPosition ?? "BOTTOM_RIGHT"}
                       watermarkOpacity={ev.watermarkOpacity ?? 55}
-                      studioWatermarkEnabled={studioProfile?.watermarkEnabled ?? true}
+                      studioWatermarkEnabled={studioProfile?.watermarkEnabled ?? false}
                       studioWatermarkPosition={studioProfile?.watermarkPosition ?? "BOTTOM_RIGHT"}
                       studioWatermarkOpacity={studioProfile?.watermarkOpacity ?? 55}
                       studioName={studioProfile?.studioName ?? "PhotoHouse"}

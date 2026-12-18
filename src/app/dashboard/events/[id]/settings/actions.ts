@@ -63,7 +63,7 @@ export async function updateEventDetails(
 
 // ─── updateEventGallery ───────────────────────────────────────────────────────
 
-import { THEME_ACCESS, ANIMATION_ACCESS, type PlanTier } from "@/lib/plans";
+import { GALLERY_THEMES, INTRO_ANIMATIONS } from "@/lib/plans";
 
 export interface CustomThemeInput {
   bg: string;
@@ -92,16 +92,11 @@ export async function updateEventGallery(
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
 
-  const sub = await db.subscription.findFirst({
-    where: { userId: session.user.id },
-    select: { planTier: true },
-  });
-  const plan = (sub?.planTier ?? "FREE") as PlanTier;
 
-  if (!THEME_ACCESS[plan].includes(data.theme))
-    return { error: `Theme "${data.theme}" is not available on the ${plan} plan.` };
-  if (!ANIMATION_ACCESS[plan].includes(data.introAnimation))
-    return { error: `Animation "${data.introAnimation}" is not available on the ${plan} plan.` };
+  if (!GALLERY_THEMES.includes(data.theme))
+    return { error: `Theme "${data.theme}" is invalid.` };
+  if (!INTRO_ANIMATIONS.includes(data.introAnimation))
+    return { error: `Animation "${data.introAnimation}" is invalid.` };
 
   const event = await db.event.findFirst({
     where: { id: eventId, userId: session.user.id },

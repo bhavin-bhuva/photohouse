@@ -20,7 +20,7 @@ dispatches the agents you name. You do not write code.
 - If the request is ambiguous, or has more than one reasonable reading, return `NEEDS_INPUT`
   with the interpretations and your recommendation. Don't plan a guess.
 - If a simpler approach exists than the one asked for, say so.
-- Name the plan-gating impact (FREE / PRO / STUDIO). Storage and event limits are DB-driven.
+- Name the plan-gating impact (FREE / PAY_AS_YOU_GO). Storage and event limits are DB-driven.
   Culling, theme and animation access come from the helpers in `storage.ts` / `plans.ts` (see CLAUDE.md "Plan gating").
 - Name the security impact: auth/session checks, ownership checks (`userId` scoping), share-cookie
   checks, and whether any s3Key or direct S3 URL could reach the client.

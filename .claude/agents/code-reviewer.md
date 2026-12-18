@@ -25,7 +25,7 @@ agent that owns each file.
    - User input is validated.
    - Comparisons on secrets are timing-safe.
 3. **Plan gating**: limits and tier access go through the helpers named in CLAUDE.md "Plan gating",
-   never inline. Watermark and ZIP stay PRO/STUDIO only. FREE users see an upgrade prompt.
+   never inline. Only AI culling requires PAY_AS_YOU_GO. Both plans allow ZIP and watermarking.
 4. **Conventions**:
    - `await params`
    - BigInt serialized before reaching the client

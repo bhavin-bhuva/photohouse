@@ -1,31 +1,15 @@
-export type PlanTier = "FREE" | "PRO" | "STUDIO";
+export type PlanTier = "FREE" | "PAY_AS_YOU_GO";
+export const PLAN_LABEL: Record<PlanTier, string> = { FREE: "Free", PAY_AS_YOU_GO: "Pay-as-you-go" };
+export const GALLERY_THEMES = ["minimal", "dark", "cinematic", "warm", "custom"];
+export const INTRO_ANIMATIONS = ["none", "fade", "reveal", "typewriter", "filmstrip"];
 
-export const THEME_ACCESS: Record<PlanTier, string[]> = {
-  FREE: ["minimal", "dark"],
-  PRO: ["minimal", "dark", "cinematic", "warm", "custom"],
-  STUDIO: ["minimal", "dark", "cinematic", "warm", "custom"],
-};
-
-export const ANIMATION_ACCESS: Record<PlanTier, string[]> = {
-  FREE: ["none", "fade"],
-  PRO: ["none", "fade", "reveal", "typewriter", "filmstrip"],
-  STUDIO: ["none", "fade", "reveal", "typewriter", "filmstrip"],
-};
-
-export function canUseTheme(plan: PlanTier, theme: string): boolean {
-  return THEME_ACCESS[plan].includes(theme);
-}
-
-export function canUseAnimation(plan: PlanTier, animation: string): boolean {
-  return ANIMATION_ACCESS[plan].includes(animation);
-}
 
 export function resolveEventLimit(
   tier: PlanTier,
-  planLimits: Record<"FREE" | "PRO", number>,
+  planLimits: Record<PlanTier, number>,
   override: number | null
 ): number | null {
-  const value = override ?? (tier === "STUDIO" ? 0 : planLimits[tier]);
+  const value = override ?? planLimits[tier];
   return value === 0 ? null : value;
 }
 

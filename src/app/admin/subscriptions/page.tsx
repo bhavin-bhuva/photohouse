@@ -1,10 +1,8 @@
-import { eventLimitLabel } from "@/lib/plans";
 import { Suspense } from "react";
 import { db } from "@/lib/db";
 import { requireSuperAdmin } from "@/lib/admin";
 import { Prisma } from "@/generated/prisma/client";
-import { getEventLimits } from "@/lib/platform-settings";
-import { formatStorageSize } from "@/lib/storage";
+import { getPlanOptions } from "@/lib/storage";
 import { SubscriptionsClient, type SubscriptionRow } from "./SubscriptionsClient";
 import { ManualOverridePanel } from "./ManualOverridePanel";
 
@@ -35,7 +33,6 @@ function StatCard({
     red:    "bg-red-50    text-red-600",
     amber:  "bg-amber-50  text-amber-600",
   };
-  const cls = accent ? accentCls[accent] : "bg-neutral-50 text-neutral-600";
   return (
     <div className={`rounded-xl border border-neutral-200 bg-white p-5 shadow-sm`}>
       <p className="text-xs font-medium text-neutral-500">{label}</p>
@@ -68,7 +65,7 @@ export default async function SubscriptionsPage({
 
   const sp = await searchParams;
 
-  const planFilter   = sp.plan   ?? "";
+  const planFilter   = sp.plan === "FREE" || sp.plan === "PAY_AS_YOU_GO" ? sp.plan : "";
   const statusFilter = sp.status ?? "";
   const dateFrom     = sp.from   ?? "";
   const dateTo       = sp.to     ?? "";
@@ -81,40 +78,24 @@ export default async function SubscriptionsPage({
   const monthStart = new Date(now.getFullYear(), now.getMonth(), 1);
 
   const [
-    activePro,
-    activeStudio,
+    paygUsers,
     newThisMonth,
     canceledThisMonth,
-    proPlans,
-    studioPlans,
-    eventLimits,
-    freePlans,
+    planOptions,
   ] = await Promise.all([
-    db.subscription.count({ where: { planTier: "PRO",    status: { in: ["active", "trialing"] } } }),
-    db.subscription.count({ where: { planTier: "STUDIO", status: { in: ["active", "trialing"] } } }),
+    db.subscription.count({ where: { planTier: "PAY_AS_YOU_GO" } }),
     db.subscription.count({ where: { planTier: { not: "FREE" }, createdAt: { gte: monthStart } } }),
     db.subscription.count({ where: { status: "canceled", updatedAt: { gte: monthStart } } }),
-    db.stripePlan.findMany({ where: { tier: "PRO",    isActive: true }, select: { price: true, storageBytes: true }, take: 1 }),
-    db.stripePlan.findMany({ where: { tier: "STUDIO", isActive: true }, select: { price: true, storageBytes: true }, take: 1 }),
-    getEventLimits(),
-    db.stripePlan.findMany({ where: { tier: "FREE",   isActive: true }, select: { storageBytes: true }, take: 1 }),
+    getPlanOptions(),
   ]);
 
-  const proPrice       = proPlans[0]    ? Number(proPlans[0].price)    : 0;
-  const studioPrice    = studioPlans[0] ? Number(studioPlans[0].price) : 0;
-  const freeStorageLabel = freePlans[0]
-    ? formatStorageSize(freePlans[0].storageBytes)
-    : formatStorageSize(BigInt(1073741824)); // 1 GB fallback
-  const mrr         = activePro * proPrice + activeStudio * studioPrice;
-  const proLabel    = proPrice    > 0 ? `$${proPrice}/mo × active`    : "PRO × active";
-  const studioLabel = studioPrice > 0 ? `$${studioPrice}/mo × active` : "STUDIO × active";
 
   // ── Table data ──────────────────────────────────────────────────────────────
 
   // Build where clause
   const where: Prisma.SubscriptionWhereInput = {};
 
-  if (planFilter)   where.planTier = planFilter as "FREE" | "PRO" | "STUDIO";
+  if (planFilter)   where.planTier = planFilter;
   if (statusFilter) where.status   = statusFilter;
   if (dateFrom || dateTo) {
     where.createdAt = {};
@@ -168,7 +149,7 @@ export default async function SubscriptionsPage({
     userId:           s.user.id,
     name:             s.user.name,
     email:            s.user.email,
-    planTier:         s.planTier as "FREE" | "PRO" | "STUDIO",
+    planTier:         s.planTier,
     stripeCustomerId: s.stripeCustomerId,
     stripeUrl:        stripeCustomerUrl(s.stripeCustomerId),
     status:           s.status,
@@ -180,29 +161,17 @@ export default async function SubscriptionsPage({
     <div className="space-y-6">
 
       {/* ── Stats ── */}
-      <div className="grid grid-cols-2 gap-4 sm:grid-cols-5">
+      <div className="grid grid-cols-2 gap-4 sm:grid-cols-3">
         <StatCard
-          label="Monthly recurring revenue"
-          value={`$${mrr.toLocaleString()}`}
-          sub="Active + trialing paid plans"
-          accent="green"
-        />
-        <StatCard
-          label="PRO subscribers"
-          value={activePro.toLocaleString()}
-          sub={proLabel}
+          label="Pay-as-you-go users"
+          value={paygUsers.toLocaleString()}
+          sub="All statuses"
           accent="blue"
-        />
-        <StatCard
-          label="STUDIO subscribers"
-          value={activeStudio.toLocaleString()}
-          sub={studioLabel}
-          accent="violet"
         />
         <StatCard
           label="New this month"
           value={newThisMonth.toLocaleString()}
-          sub="Paid plans started"
+          sub="Pay-as-you-go plans started"
           accent="amber"
         />
         <StatCard
@@ -228,21 +197,12 @@ export default async function SubscriptionsPage({
             statusFilter={statusFilter}
             dateFrom={dateFrom}
             dateTo={dateTo}
-            planAmounts={{
-              FREE:   "$0",
-              PRO:    proPrice    > 0 ? `$${proPrice}/mo`    : "—",
-              STUDIO: studioPrice > 0 ? `$${studioPrice}/mo` : "—",
-            }}
           />
         </Suspense>
       </section>
 
       {/* ── Manual Override ── */}
-      <ManualOverridePanel planOptions={[
-        { value: "FREE",   label: "Free",   desc: `$0 · ${eventLimitLabel(eventLimits.FREE)} · ${freeStorageLabel}` },
-        { value: "PRO",    label: "Pro",    desc: proPrice    > 0 ? `$${proPrice}/mo · ${eventLimitLabel(eventLimits.PRO)} · ${proPlans[0] ? formatStorageSize(proPlans[0].storageBytes) : "—"}` : "Pro" },
-        { value: "STUDIO", label: "Studio", desc: studioPrice > 0 ? `$${studioPrice}/mo · Unlimited · ${studioPlans[0] ? formatStorageSize(studioPlans[0].storageBytes) : "—"}` : "Studio" },
-      ]} />
+      <ManualOverridePanel planOptions={planOptions} />
 
     </div>
   );

@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useRouter } from "next/navigation";
 import Link from "next/link";
 
@@ -10,7 +11,7 @@ export type SubscriptionRow = {
   userId:               string;
   name:                 string | null;
   email:                string;
-  planTier:             "FREE" | "PRO" | "STUDIO";
+  planTier:             PlanTier;
   stripeCustomerId:     string;
   stripeUrl:            string;
   status:               string;
@@ -26,9 +27,8 @@ function formatDate(iso: string | null) {
 }
 
 const PLAN_BADGE: Record<string, { label: string; cls: string }> = {
-  FREE:   { label: "Free",   cls: "bg-neutral-100 text-neutral-600" },
-  PRO:    { label: "Pro",    cls: "bg-brand-100 text-brand-700" },
-  STUDIO: { label: "Studio", cls: "bg-brand-100 text-brand-700" },
+  FREE:   { label: PLAN_LABEL.FREE,   cls: "bg-neutral-100 text-neutral-600" },
+  PAY_AS_YOU_GO:    { label: PLAN_LABEL.PAY_AS_YOU_GO,    cls: "bg-brand-100 text-brand-700" },
 };
 
 const STATUS_BADGE: Record<string, { label: string; cls: string }> = {
@@ -71,7 +71,6 @@ export function SubscriptionsClient({
   statusFilter,
   dateFrom,
   dateTo,
-  planAmounts,
 }: {
   rows:         SubscriptionRow[];
   total:        number;
@@ -83,7 +82,6 @@ export function SubscriptionsClient({
   statusFilter: string;
   dateFrom:     string;
   dateTo:       string;
-  planAmounts:  Record<string, string>;
 }) {
   const router = useRouter();
 
@@ -115,8 +113,6 @@ export function SubscriptionsClient({
     { key: "name",            label: "Photographer",    sortable: true  },
     { key: "email",           label: "Email",           sortable: true  },
     { key: "plan",            label: "Plan",            sortable: true  },
-    { key: "amount",          label: "Amount",          sortable: false },
-    { key: "billing",         label: "Billing",         sortable: false },
     { key: "createdAt",       label: "Start date",      sortable: true  },
     { key: "currentPeriodEnd",label: "Next billing",    sortable: true  },
     { key: "status",          label: "Status",          sortable: true  },
@@ -136,8 +132,7 @@ export function SubscriptionsClient({
         >
           <option value="">All plans</option>
           <option value="FREE">Free</option>
-          <option value="PRO">Pro</option>
-          <option value="STUDIO">Studio</option>
+          <option value="PAY_AS_YOU_GO">{PLAN_LABEL.PAY_AS_YOU_GO}</option>
         </select>
 
         <select
@@ -214,14 +209,6 @@ export function SubscriptionsClient({
                   {/* Plan */}
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-[11px] font-medium ${plan.cls}`}>{plan.label}</span>
-                  </td>
-                  {/* Amount */}
-                  <td className="px-4 py-3 font-mono text-sm tabular-nums text-neutral-700">
-                    {planAmounts[row.planTier] ?? "—"}
-                  </td>
-                  {/* Billing */}
-                  <td className="px-4 py-3 text-neutral-400">
-                    {row.planTier === "FREE" ? "—" : "Monthly"}
                   </td>
                   {/* Start date */}
                   <td className="px-4 py-3 whitespace-nowrap text-neutral-500">{formatDate(row.createdAt)}</td>

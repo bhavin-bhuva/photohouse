@@ -9,7 +9,6 @@ import {
   sendTestEmailAction,
   getSesQuotaAction,
   saveFaceGlobalSettingsAction,
-  saveFacePlanControlsAction,
   checkFaceServiceHealthAction,
   getFaceUsageStatsAction,
   type SesQuota,
@@ -264,17 +263,15 @@ export function PlanLimitsSection({
 }: {
   initial: {
     storageFreeGb:   number;
-    storageProGb:    number;
-    storageStudioGb: number;
+    storagePaygGb:    number;
     maxEventsFree:   number;
-    maxEventsPro:    number;
+    maxEventsPayg:    number;
   };
 }) {
   const [freeGb,    setFreeGb]    = useState(String(initial.storageFreeGb));
-  const [proGb,     setProGb]     = useState(String(initial.storageProGb));
-  const [studioGb,  setStudioGb]  = useState(String(initial.storageStudioGb));
+  const [paygGb,     setPaygGb]     = useState(String(initial.storagePaygGb));
   const [evFree,    setEvFree]    = useState(String(initial.maxEventsFree));
-  const [evPro,     setEvPro]     = useState(String(initial.maxEventsPro));
+  const [evPayg,     setEvPayg]     = useState(String(initial.maxEventsPayg));
   const [err, setErr]   = useState("");
   const [ok,  setOk]    = useState("");
   const [saving, startSave] = useTransition();
@@ -283,14 +280,13 @@ export function PlanLimitsSection({
     setErr(""); setOk("");
     const vals = {
       storageFreeGb:   parseFloat(freeGb),
-      storageProGb:    parseFloat(proGb),
-      storageStudioGb: parseFloat(studioGb),
+      storagePaygGb:    parseFloat(paygGb),
       maxEventsFree:   evFree === "" ? NaN : Number(evFree),
-      maxEventsPro:    evPro === "" ? NaN : Number(evPro),
+      maxEventsPayg:    evPayg === "" ? NaN : Number(evPayg),
     };
     if (
-      ![vals.storageFreeGb, vals.storageProGb, vals.storageStudioGb].every((v) => Number.isFinite(v) && v > 0) ||
-      ![vals.maxEventsFree, vals.maxEventsPro].every((v) => Number.isInteger(v) && v >= 0)
+      ![vals.storageFreeGb, vals.storagePaygGb].every((v) => Number.isFinite(v) && v > 0) ||
+      ![vals.maxEventsFree, vals.maxEventsPayg].every((v) => Number.isInteger(v) && v >= 0)
     ) {
       setErr("Storage must be positive and events must be whole numbers of 0 or more.");
       return;
@@ -311,10 +307,9 @@ export function PlanLimitsSection({
         {/* Storage limits */}
         <div>
           <p className="mb-3 text-xs font-semibold text-neutral-400">Storage per plan</p>
-          <div className="grid grid-cols-3 gap-3">
-            <GbInput label="Free"   value={freeGb}   onChange={setFreeGb}   badge="FREE"   badgeCls="bg-neutral-100 text-neutral-700" />
-            <GbInput label="Pro"    value={proGb}     onChange={setProGb}    badge="PRO"    badgeCls="bg-brand-100 text-brand-700" />
-            <GbInput label="Studio" value={studioGb}  onChange={setStudioGb} badge="STUDIO" badgeCls="bg-brand-100 text-brand-700" />
+          <div className="grid sm:grid-cols-2 gap-3">
+            <GbInput label="Storage"   value={freeGb}   onChange={setFreeGb}   badge="Free"   badgeCls="bg-neutral-100 text-neutral-700" />
+            <GbInput label="Storage"    value={paygGb}     onChange={setPaygGb}    badge="Pay-as-you-go"    badgeCls="bg-brand-100 text-brand-700" />
           </div>
         </div>
 
@@ -323,7 +318,7 @@ export function PlanLimitsSection({
         {/* Event limits */}
         <div>
           <p className="mb-3 text-xs font-semibold text-neutral-400">Max events per plan (0 = unlimited)</p>
-          <div className="grid grid-cols-3 gap-3">
+          <div className="grid sm:grid-cols-2 gap-3">
             <div className="rounded-xl border border-neutral-200 p-4">
               <div className="mb-3 flex items-center gap-2">
                 <span className="rounded-full bg-neutral-100 px-2 py-0.5 text-[11px] font-semibold text-neutral-700">Free</span>
@@ -340,24 +335,16 @@ export function PlanLimitsSection({
             </div>
             <div className="rounded-xl border border-neutral-200 p-4">
               <div className="mb-3 flex items-center gap-2">
-                <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">Pro</span>
+                <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">Pay-as-you-go</span>
                 <span className="text-sm font-medium text-neutral-700">Max events</span>
               </div>
               <div className="flex items-center gap-2">
                 <input
-                  type="number" min="0" step="1" value={evPro}
-                  onChange={(e) => setEvPro(e.target.value)}
+                  type="number" min="0" step="1" value={evPayg}
+                  onChange={(e) => setEvPayg(e.target.value)}
                   className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                 />
                 <span className="text-sm text-neutral-500">events</span>
-              </div>
-            </div>
-            <div className="flex items-center rounded-xl border border-neutral-100 bg-neutral-50 p-4">
-              <div>
-                <div className="mb-1 flex items-center gap-2">
-                  <span className="rounded border border-neutral-300 px-1.5 py-px text-xs text-neutral-500 dark:border-white/[0.12] dark:text-neutral-400">Studio</span>
-                </div>
-                <p className="text-sm text-neutral-400">Unlimited events</p>
               </div>
             </div>
           </div>
@@ -628,36 +615,6 @@ export function EmailSettingsSection({
 
 // ─── Face AI settings section ─────────────────────────────────────────────────
 
-type PlanTier = "FREE" | "PRO" | "STUDIO";
-
-const TIER_BADGE: Record<PlanTier, string> = {
-  FREE:   "bg-neutral-100 text-neutral-700",
-  PRO:    "bg-brand-100 text-brand-700",
-  STUDIO: "bg-brand-100 text-brand-700",
-};
-
-function PlanToggleRow({
-  tier,
-  label,
-  checked,
-  onChange,
-}: {
-  tier: PlanTier;
-  label: string;
-  checked: boolean;
-  onChange: (v: boolean) => void;
-}) {
-  return (
-    <div className="flex items-center justify-between">
-      <div className="flex items-center gap-2">
-        <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${TIER_BADGE[tier]}`}>{tier}</span>
-        <span className="text-sm text-neutral-700">{label}</span>
-      </div>
-      <Toggle checked={checked} onChange={onChange} label={`${tier} ${label}`} />
-    </div>
-  );
-}
-
 function StatCard({ label, value, sub }: { label: string; value: string | number; sub?: string }) {
   return (
     <div className="rounded-xl border border-neutral-200 p-3.5">
@@ -676,15 +633,6 @@ export function FaceSettingsSection({
     defaultIndexing:     boolean;
     similarityThreshold: number;
     maxPerEvent:         number;
-    indexingFree:        boolean;
-    indexingPro:         boolean;
-    indexingStudio:      boolean;
-    searchFree:          boolean;
-    searchPro:           boolean;
-    searchStudio:        boolean;
-    maxSearchesFree:     number;
-    maxSearchesPro:      number;
-    maxSearchesStudio:   number;
   };
 }) {
   // ── Global controls state ──
@@ -696,19 +644,6 @@ export function FaceSettingsSection({
   const [globalOk,  setGlobalOk]  = useState("");
   const [savingGlobal, startSaveGlobal] = useTransition();
 
-  // ── Plan controls state ──
-  const [indexingFree,       setIndexingFree]       = useState(initial.indexingFree);
-  const [indexingPro,        setIndexingPro]        = useState(initial.indexingPro);
-  const [indexingStudio,     setIndexingStudio]     = useState(initial.indexingStudio);
-  const [searchFree,         setSearchFree]         = useState(initial.searchFree);
-  const [searchPro,          setSearchPro]          = useState(initial.searchPro);
-  const [searchStudio,       setSearchStudio]       = useState(initial.searchStudio);
-  const [maxSearchesFree,    setMaxSearchesFree]    = useState(String(initial.maxSearchesFree));
-  const [maxSearchesPro,     setMaxSearchesPro]     = useState(String(initial.maxSearchesPro));
-  const [maxSearchesStudio,  setMaxSearchesStudio]  = useState(String(initial.maxSearchesStudio));
-  const [planErr, setPlanErr] = useState("");
-  const [planOk,  setPlanOk]  = useState("");
-  const [savingPlan, startSavePlan] = useTransition();
 
   // ── Health check state ──
   const [health,      setHealth]      = useState<FaceServiceHealth | null>(null);
@@ -736,21 +671,6 @@ export function FaceSettingsSection({
       const res = await saveFaceGlobalSettingsAction({ featureEnabled, defaultIndexing, similarityThreshold: threshold, maxPerEvent: maxPer });
       if (res.error) { setGlobalErr(res.error); return; }
       setGlobalOk("Face AI settings saved.");
-    });
-  }
-
-  function handleSavePlanControls() {
-    setPlanErr(""); setPlanOk("");
-    startSavePlan(async () => {
-      const res = await saveFacePlanControlsAction({
-        indexingFree, indexingPro, indexingStudio,
-        searchFree, searchPro, searchStudio,
-        maxSearchesFree:   parseInt(maxSearchesFree,   10) || 0,
-        maxSearchesPro:    parseInt(maxSearchesPro,    10) || 0,
-        maxSearchesStudio: parseInt(maxSearchesStudio, 10) || 0,
-      });
-      if (res.error) { setPlanErr(res.error); return; }
-      setPlanOk("Plan controls saved.");
     });
   }
 
@@ -969,68 +889,6 @@ export function FaceSettingsSection({
               {statsErr && <p className="text-xs text-red-600">{statsErr}</p>}
             </div>
           )}
-        </div>
-
-        {/* ── Plan Controls ── */}
-        <div className="space-y-5 border-t border-neutral-100 pt-6">
-          <p className="text-xs font-semibold text-neutral-400">Plan controls</p>
-
-          <div className="grid grid-cols-1 gap-5 sm:grid-cols-2">
-            {/* Face Indexing per plan */}
-            <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
-              <p className="text-xs font-semibold text-neutral-600">Face indexing access</p>
-              <PlanToggleRow tier="FREE"   label="can index faces"   checked={indexingFree}   onChange={setIndexingFree} />
-              <PlanToggleRow tier="PRO"    label="can index faces"   checked={indexingPro}    onChange={setIndexingPro} />
-              <PlanToggleRow tier="STUDIO" label="can index faces"   checked={indexingStudio} onChange={setIndexingStudio} />
-            </div>
-
-            {/* Face Search per plan */}
-            <div className="space-y-3 rounded-xl border border-neutral-200 p-4">
-              <p className="text-xs font-semibold text-neutral-600">Customer face search access</p>
-              <PlanToggleRow tier="FREE"   label="customers can search" checked={searchFree}   onChange={setSearchFree} />
-              <PlanToggleRow tier="PRO"    label="customers can search" checked={searchPro}    onChange={setSearchPro} />
-              <PlanToggleRow tier="STUDIO" label="customers can search" checked={searchStudio} onChange={setSearchStudio} />
-            </div>
-          </div>
-
-          {/* Monthly search limits */}
-          <div>
-            <p className="mb-3 text-xs font-semibold text-neutral-600">Max Face Searches per Month (0 = unlimited)</p>
-            <div className="grid grid-cols-3 gap-3">
-              {(
-                [
-                  { tier: "FREE"   as PlanTier, value: maxSearchesFree,    setValue: setMaxSearchesFree,   badgeCls: TIER_BADGE.FREE },
-                  { tier: "PRO"    as PlanTier, value: maxSearchesPro,     setValue: setMaxSearchesPro,    badgeCls: TIER_BADGE.PRO },
-                  { tier: "STUDIO" as PlanTier, value: maxSearchesStudio,  setValue: setMaxSearchesStudio, badgeCls: TIER_BADGE.STUDIO },
-                ] as const
-              ).map(({ tier, value, setValue, badgeCls }) => (
-                <div key={tier} className="rounded-xl border border-neutral-200 p-4">
-                  <div className="mb-3 flex items-center gap-2">
-                    <span className={`rounded-full px-2 py-0.5 text-[11px] font-semibold ${badgeCls}`}>{tier}</span>
-                  </div>
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="number"
-                      min="0"
-                      step="100"
-                      value={value}
-                      onChange={(e) => setValue(e.target.value)}
-                      className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
-                    />
-                    <span className="text-xs text-neutral-400">/mo</span>
-                  </div>
-                  {value === "0" && (
-                    <p className="mt-1 text-[11px] text-emerald-600">Unlimited</p>
-                  )}
-                </div>
-              ))}
-            </div>
-          </div>
-
-          <div className="border-t border-neutral-100 pt-4 flex items-center justify-between">
-            <StatusMsg error={planErr} success={planOk} />
-            <SaveButton saving={savingPlan} onClick={handleSavePlanControls} />
-          </div>
         </div>
 
       </div>

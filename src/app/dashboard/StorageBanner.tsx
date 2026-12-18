@@ -12,7 +12,7 @@ export function StorageBanner({ customStorageLimit }: { customStorageLimit: bool
   return (
     <div className="flex items-center justify-between gap-4 rounded-xl border border-amber-300 bg-amber-50 px-4 py-3 text-sm dark:border-amber-700 dark:bg-amber-950/40">
       <p className="text-amber-800 dark:text-amber-300">
-        {customStorageLimit ? t.dashboard.upgrade.customStorageLimitBody : <>You&apos;re almost out of storage &mdash; upgrade your plan to keep uploading.</>}
+        {customStorageLimit ? t.dashboard.upgrade.customStorageLimitBody : t.dashboard.upgrade.storageLow}
       </p>
       <div className="flex shrink-0 items-center gap-3">
         {!customStorageLimit && (
@@ -20,7 +20,7 @@ export function StorageBanner({ customStorageLimit }: { customStorageLimit: bool
             href="/pricing"
             className="rounded-lg bg-amber-600 px-3 py-1.5 text-xs font-semibold text-white hover:bg-amber-700"
           >
-            Upgrade
+            {t.dashboard.upgrade.cta}
           </Link>
         )}
         <button

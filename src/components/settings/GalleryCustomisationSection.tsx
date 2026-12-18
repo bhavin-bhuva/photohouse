@@ -6,7 +6,6 @@ import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import { updateEventGallery, type UpdateEventGalleryData, type CustomThemeInput } from "@/app/dashboard/events/[id]/settings/actions";
 import { previewGalleryExperience } from "@/app/dashboard/events/[id]/shared-links/customise/actions";
-import { THEME_ACCESS, ANIMATION_ACCESS, type PlanTier } from "@/lib/plans";
 import { useSettingsContext } from "@/components/settings/SettingsContext";
 import { IconFilmstrip, ICON_MD } from "@/components/ui/icons";
 import { buildCustomTheme, themeToCssVars } from "@/lib/gallery-theme";
@@ -30,15 +29,15 @@ export type EventForGallery = {
 // ─── Constants ────────────────────────────────────────────────────────────────
 
 const THEMES = [
-  { id: "minimal",   name: "Minimal",   bg: "#ffffff", text: "#18181b", accent: "#71717a", pro: false,
+  { id: "minimal",   name: "Minimal",   bg: "#ffffff", text: "#18181b", accent: "#71717a",
     desc: "Clean white, classic typography" },
-  { id: "dark",      name: "Dark",      bg: "#18181b", text: "#fafafa", accent: "#a1a1aa", pro: false,
+  { id: "dark",      name: "Dark",      bg: "#18181b", text: "#fafafa", accent: "#a1a1aa",
     desc: "Moody black, modern feel" },
-  { id: "cinematic", name: "Cinematic", bg: "#1c1917", text: "#fef3c7", accent: "#d97706", pro: true,
+  { id: "cinematic", name: "Cinematic", bg: "#1c1917", text: "#fef3c7", accent: "#d97706",
     desc: "Warm dark, cinematic serif" },
-  { id: "warm",      name: "Warm",      bg: "#fdf8f0", text: "#78350f", accent: "#c2410c", pro: true,
+  { id: "warm",      name: "Warm",      bg: "#fdf8f0", text: "#78350f", accent: "#c2410c",
     desc: "Creamy warm, editorial" },
-  { id: "custom",    name: "Custom",    bg: "#1a1a1a", text: "#f5f5f5", accent: "#d99a4e", pro: true,
+  { id: "custom",    name: "Custom",    bg: "#1a1a1a", text: "#f5f5f5", accent: "#d99a4e",
     desc: "Build your own look" },
 ] as const;
 
@@ -78,27 +77,17 @@ function getContrastTextLocal(hex: string): string {
 }
 
 const ANIMATIONS = [
-  { id: "none",       label: "None",        desc: "Photos appear instantly",                         pro: false,
+  { id: "none",       label: "None",        desc: "Photos appear instantly",
     icon: "▪" },
-  { id: "fade",       label: "Fade",        desc: "Photos gently fade into view",                    pro: false,
+  { id: "fade",       label: "Fade",        desc: "Photos gently fade into view",
     icon: "◎" },
-  { id: "reveal",     label: "Reveal",      desc: "Photos slide in from the edges",                  pro: true,
+  { id: "reveal",     label: "Reveal",      desc: "Photos slide in from the edges",
     icon: "↑" },
-  { id: "typewriter", label: "Typewriter",  desc: "Your welcome message types itself out",           pro: true,
+  { id: "typewriter", label: "Typewriter",  desc: "Your welcome message types itself out",
     icon: "⌨" },
-  { id: "filmstrip",  label: "Filmstrip",   desc: "A cinematic scroll plays before the gallery",     pro: true,
+  { id: "filmstrip",  label: "Filmstrip",   desc: "A cinematic scroll plays before the gallery",
     icon: "" },
 ] as const;
-
-// ─── LockIcon ─────────────────────────────────────────────────────────────────
-
-function LockIcon() {
-  return (
-    <svg className="h-3 w-3 shrink-0" viewBox="0 0 20 20" fill="currentColor">
-      <path fillRule="evenodd" d="M10 1a4.5 4.5 0 0 0-4.5 4.5V9H5a2 2 0 0 0-2 2v6a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-6a2 2 0 0 0-2-2h-.5V5.5A4.5 4.5 0 0 0 10 1Zm3 8V5.5a3 3 0 1 0-6 0V9h6Z" clipRule="evenodd" />
-    </svg>
-  );
-}
 
 // ─── Toggle ───────────────────────────────────────────────────────────────────
 
@@ -429,7 +418,6 @@ function CustomThemeBuilder({
 
 export function GalleryCustomisationSection({
   event,
-  plan,
   brandColor,
   eventPhotos,
   eventTitle,
@@ -437,7 +425,6 @@ export function GalleryCustomisationSection({
   firstLinkId,
 }: {
   event: EventForGallery;
-  plan: "FREE" | "PRO" | "STUDIO";
   brandColor: string;
   eventPhotos: { id: string; thumbnailUrl: string }[];
   eventTitle: string;
@@ -501,7 +488,6 @@ export function GalleryCustomisationSection({
   }, [isDirty, setDirty]);
 
   const [error, setError] = useState<string | null>(null);
-  const [upgradeNotice, setUpgradeNotice] = useState(false);
   const [previewing, setPreviewing] = useState(false);
 
   const heroPhoto = heroPhotoId ? eventPhotos.find((p) => p.id === heroPhotoId) : null;
@@ -555,8 +541,6 @@ export function GalleryCustomisationSection({
     window.open(result.previewUrl, "_blank", "noopener,noreferrer");
   }
 
-  const availableThemes = THEME_ACCESS[plan as PlanTier];
-  const availableAnimations = ANIMATION_ACCESS[plan as PlanTier];
 
   return (
     <div className="space-y-8">
@@ -566,22 +550,19 @@ export function GalleryCustomisationSection({
         <p className="mb-3 text-sm font-semibold text-neutral-700 dark:text-neutral-300">Theme</p>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-4">
           {THEMES.map((t) => {
-            const locked = !availableThemes.includes(t.id);
             const selected = theme === t.id;
             return (
               <button
                 key={t.id}
                 type="button"
                 onClick={() => {
-                  if (locked) { setUpgradeNotice(true); return; }
-                  setUpgradeNotice(false);
                   setTheme(t.id);
                 }}
                 className={`relative flex flex-col items-start gap-2 rounded-xl border-2 p-3 text-left transition ${
                   selected
                     ? "border-brand-500 shadow-sm"
                     : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700"
-                } ${locked ? "opacity-60" : ""}`}
+                }`}
               >
                 {/* Color swatch */}
                 <div className="flex h-10 w-full overflow-hidden rounded-lg" style={{ background: t.bg }}>
@@ -593,8 +574,7 @@ export function GalleryCustomisationSection({
                   <div className="flex items-center justify-between">
                     <span className="text-xs font-semibold text-neutral-700 dark:text-neutral-300">{t.name}</span>
                     <div className="flex items-center gap-1">
-                      {locked && <LockIcon />}
-                      {selected && !locked && (
+                      {selected && (
                         <svg className="h-3 w-3 text-brand-700" viewBox="0 0 20 20" fill="currentColor">
                           <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
                         </svg>
@@ -607,12 +587,6 @@ export function GalleryCustomisationSection({
             );
           })}
         </div>
-        {upgradeNotice && (
-          <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-            Cinematic, Warm, and Custom themes require PRO or STUDIO.{" "}
-            <a href="/pricing" target="_blank" className="underline">View plans →</a>
-          </p>
-        )}
 
         {/* ── Custom theme builder ── */}
         {theme === 'custom' && (
@@ -728,22 +702,19 @@ export function GalleryCustomisationSection({
         <p className="mb-3 text-sm font-semibold text-neutral-700 dark:text-neutral-300">Intro animation</p>
         <div className="grid grid-cols-1 gap-2 sm:grid-cols-2 lg:grid-cols-3">
           {ANIMATIONS.map((a) => {
-            const locked = !availableAnimations.includes(a.id);
             const selected = introAnimation === a.id;
             return (
               <button
                 key={a.id}
                 type="button"
                 onClick={() => {
-                  if (locked) { setUpgradeNotice(true); return; }
-                  setUpgradeNotice(false);
                   setIntroAnimation(a.id);
                 }}
                 className={`flex items-center gap-3 rounded-xl border-2 p-3 text-left transition ${
                   selected
                     ? "border-brand-500 bg-brand-50 dark:bg-brand-950/20"
                     : "border-neutral-200 hover:border-neutral-300 dark:border-neutral-800 dark:hover:border-neutral-700"
-                } ${locked ? "opacity-60" : ""}`}
+                }`}
               >
                 {/* Icon area */}
                 <div
@@ -756,8 +727,7 @@ export function GalleryCustomisationSection({
                 <div className="min-w-0 flex-1">
                   <div className="flex items-center gap-1.5">
                     <span className="text-sm font-medium text-neutral-800 dark:text-neutral-200">{a.label}</span>
-                    {locked && <LockIcon />}
-                    {selected && !locked && (
+                    {selected && (
                       <svg className="h-3.5 w-3.5 text-brand-700" viewBox="0 0 20 20" fill="currentColor">
                         <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
                       </svg>
@@ -769,12 +739,6 @@ export function GalleryCustomisationSection({
             );
           })}
         </div>
-        {upgradeNotice && (
-          <p className="mt-2 text-xs text-amber-600 dark:text-amber-400">
-            Reveal, Typewriter, and Filmstrip require PRO or STUDIO.{" "}
-            <a href="/pricing" target="_blank" className="underline">View plans →</a>
-          </p>
-        )}
       </div>
 
       {/* ── 4. Gallery Display ── */}

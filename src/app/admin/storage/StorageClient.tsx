@@ -1,5 +1,6 @@
 "use client";
 
+import { type PlanTier, PLAN_LABEL } from "@/lib/plans";
 import { useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
@@ -15,7 +16,7 @@ export type StorageRow = {
   userId:          string;
   name:            string | null;
   email:           string;
-  planTier:        "FREE" | "PRO" | "STUDIO";
+  planTier:        PlanTier;
   storageUsedBytes: string; // serialized bigint
   storageLimit:    string; // serialized bigint
   storageLimitOverride: string | null;
@@ -40,8 +41,7 @@ function pct(used: bigint, limit: bigint): number {
 
 const PLAN_BADGE: Record<string, string> = {
   FREE:   "bg-neutral-100 text-neutral-600",
-  PRO:    "bg-brand-100 text-brand-700",
-  STUDIO: "bg-brand-100 text-brand-700",
+  PAY_AS_YOU_GO:    "bg-brand-100 text-brand-700",
 };
 
 const LIMIT_PRESETS_GB = [1, 5, 10, 20, 50, 100, 200, 500];
@@ -343,7 +343,7 @@ export function StorageTable({ initialRows }: { initialRows: StorageRow[] }) {
                   {/* Plan */}
                   <td className="px-4 py-3">
                     <span className={`rounded-full px-2 py-0.5 text-xs font-medium ${plan}`}>
-                      {row.planTier}
+                      {PLAN_LABEL[row.planTier]}
                     </span>
                   </td>
                   {/* Used */}
