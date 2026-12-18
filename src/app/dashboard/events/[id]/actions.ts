@@ -60,7 +60,10 @@ export async function savePhotoRecord(
   // Verify event belongs to this user before writing
   const event = await db.event.findFirst({
     where: { id: eventId, userId: session.user.id },
-    select: { id: true, cullingEnabled: true, autoCullOnUpload: true, cullingSensitivity: true },
+    select: {
+      id: true, cullingEnabled: true, autoCullOnUpload: true, cullingSensitivity: true,
+      user: { select: { subscription: { select: { planTier: true } } } },
+    },
   });
   if (!event) return { error: "Event not found." };
 
@@ -107,7 +110,7 @@ export async function savePhotoRecord(
   revalidatePath("/dashboard");
 
   // Fire culling pipeline — best-effort, never blocks upload response
-  if (event.cullingEnabled && event.autoCullOnUpload) {
+  if (event.cullingEnabled && event.autoCullOnUpload && getCullingLimits(event.user.subscription?.planTier ?? "FREE").enabled) {
     const created = await db.photo.findFirst({
       where: { s3Key, eventId },
       select: { id: true, s3Key: true, thumbS3Key: true, eventId: true },

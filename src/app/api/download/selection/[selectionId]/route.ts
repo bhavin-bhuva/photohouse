@@ -40,7 +40,6 @@ export async function GET(
             include: {
               user: {
                 include: {
-                  subscription: true,
                   studioProfile: {
                     select: {
                       studioName: true,
@@ -75,11 +74,9 @@ export async function GET(
   }
 
   const bucket = process.env.S3_BUCKET!;
-  const plan = event.user.subscription?.planTier ?? "FREE";
-  const applyWm = plan !== "FREE";
   const sp = event.user.studioProfile;
 
-  const watermarkProfile = applyWm && sp
+  const watermarkProfile = sp
     ? {
         studioName: sp.studioName,
         logoS3Key: sp.logoS3Key,

@@ -64,7 +64,6 @@ export async function GET(
           user: {
             select: {
               isSuspended: true,
-              subscription: { select: { planTier: true } },
               studioProfile: {
                 select: {
                   studioName: true,
@@ -120,11 +119,9 @@ export async function GET(
   let buffer = await streamToBuffer(Body as Readable);
   const original = buffer;
 
-  // ── Apply watermark for PRO / STUDIO plans ─────────────────────────────────
-  const plan = photo.event.user.subscription?.planTier ?? "FREE";
   const studioProfile = photo.event.user.studioProfile;
 
-  if (plan !== "FREE" && studioProfile) {
+  if (studioProfile) {
     try {
       buffer = await applyWatermark(buffer, {
         studioName: studioProfile.studioName,
