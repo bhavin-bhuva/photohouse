@@ -90,6 +90,7 @@ export const en = {
     },
     upgrade: {
       eventLimitTitle: "Event limit reached",
+      customEventLimitBody: "You have reached your account's event limit. Contact support to raise it.",
       eventLimitBody: "Your plan\u2019s events are all in use. Archive one or change plan to create another",
       zipTitle: "ZIP downloads come with Pro and Studio",
       zipBody: "Let clients download the whole gallery as one ZIP file",

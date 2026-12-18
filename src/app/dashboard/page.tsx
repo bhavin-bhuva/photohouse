@@ -83,6 +83,7 @@ export default async function DashboardPage({
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
   const atEventLimit = eventLimit !== null && user.events.length >= eventLimit;
+  const customEventLimit = user.maxEventsOverride !== null;
   const events = user.events.filter((e) => !e.isArchived);
   const archivedEvents = user.events.filter((e) => e.isArchived);
   const listedEvents = showArchived ? archivedEvents : events;
@@ -207,7 +208,7 @@ export default async function DashboardPage({
             )}
             {/* Desktop trigger — hidden on mobile (FAB used instead) */}
             <div className="hidden sm:block">
-              <CreateEventModal atEventLimit={atEventLimit} />
+              <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} />
             </div>
           </div>
         </div>
@@ -219,7 +220,7 @@ export default async function DashboardPage({
             {eventLimit !== null && <span className="text-neutral-400 dark:text-neutral-500"> {t.dashboard.stats.ofLimit(eventLimit)}</span>}
             {atEventLimit && (
               <span className="ml-2 align-middle text-xs font-normal text-brand-700 dark:text-brand-300">
-                {t.dashboard.stats.atEventLimit}
+                {customEventLimit ? t.dashboard.upgrade.eventLimitTitle : t.dashboard.stats.atEventLimit}
               </span>
             )}
           </Figure>
@@ -249,7 +250,7 @@ export default async function DashboardPage({
               {t.dashboard.events.emptySubtitle}
             </p>
             <div className="mt-6">
-              <CreateEventModal atEventLimit={atEventLimit} emptyState />
+              <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} emptyState />
             </div>
           </div>
         ) : (
@@ -348,7 +349,7 @@ export default async function DashboardPage({
 
       {/* ── FAB — mobile only, above bottom tab bar ── */}
       <div className="sm:hidden">
-        <CreateEventModal atEventLimit={atEventLimit} fab />
+        <CreateEventModal atEventLimit={atEventLimit} customEventLimit={customEventLimit} fab />
       </div>
     </div>
   );

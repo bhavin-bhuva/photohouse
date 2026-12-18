@@ -92,6 +92,7 @@ export const ja: Translations = {
     },
     upgrade: {
       eventLimitTitle: "イベント数の上限に達しました",
+      customEventLimitBody: "アカウントのイベント数が上限に達しました。上限の引き上げはサポートにお問い合わせください。",
       eventLimitBody: "現在のプランのイベント上限に達しました。プランをアップグレードしてイベントを追加してください。",
       zipTitle: "ZIPダウンロードは有料機能です",
       zipBody: "クライアントがギャラリー全体をZIPでダウンロードできるようにするには、ProまたはStudioにアップグレードしてください。",

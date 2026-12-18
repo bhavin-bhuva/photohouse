@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useTransition } from "react";
+import { useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useRouter } from "next/navigation";
 import {
@@ -57,6 +57,8 @@ function UserLimitsModal({
   onClose: () => void;
   onDone: (storage: string | null, events: number | null) => void;
 }) {
+  const storageRef = useRef<HTMLInputElement>(null);
+  const eventsRef = useRef<HTMLInputElement>(null);
   const [gbInput, setGbInput] = useState(row.storageLimitOverride === null ? "" : String(Number(row.storageLimitOverride) / 1_073_741_824));
   const [eventInput, setEventInput] = useState(row.maxEventsOverride?.toString() ?? "");
   const [reason, setReason]   = useState("");
@@ -66,6 +68,10 @@ function UserLimitsModal({
   const newBytes = Math.round(parseFloat(gbInput || "0") * 1_073_741_824);
 
   function handleSubmit() {
+    if (storageRef.current?.validity.badInput || eventsRef.current?.validity.badInput) {
+      setErr("Enter valid numbers or leave the fields empty to follow the plan.");
+      return;
+    }
     const storageBytes = gbInput === "" ? null : String(newBytes);
     const maxEvents = eventInput === "" ? null : Number(eventInput);
     if (storageBytes !== null && (!Number.isSafeInteger(newBytes) || newBytes <= 0)) {
@@ -129,6 +135,7 @@ function UserLimitsModal({
               Storage (GB)
             </label>
             <input
+              ref={storageRef}
               type="number"
               min="0"
               step="any"
@@ -145,7 +152,7 @@ function UserLimitsModal({
 
           <label className="block text-xs font-semibold text-neutral-500">
             Events (0 = unlimited)
-            <input type="number" min="0" max="1000000" step="1" value={eventInput}
+            <input ref={eventsRef} type="number" min="0" max="1000000" step="1" value={eventInput}
               onChange={(e) => setEventInput(e.target.value)}
               className="mt-1 w-full rounded-lg border border-neutral-300 px-3 py-2 text-base text-neutral-900 sm:text-sm" />
           </label>

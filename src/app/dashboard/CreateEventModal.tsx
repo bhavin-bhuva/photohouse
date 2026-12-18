@@ -33,10 +33,12 @@ function Toast({ message, onDone }: { message: string; onDone: () => void }) {
 
 export function CreateEventModal({
   atEventLimit,
+  customEventLimit,
   fab = false,
   emptyState = false,
 }: {
   atEventLimit: boolean;
+  customEventLimit: boolean;
   fab?: boolean;
   emptyState?: boolean;
 }) {
@@ -101,7 +103,7 @@ export function CreateEventModal({
 
         {/* Upgrade prompt (shared with main trigger) */}
         {showUpgrade && createPortal(
-          <UpgradePrompt t={t} onClose={() => setShowUpgrade(false)} />,
+          <UpgradePrompt t={t} custom={customEventLimit} onClose={() => setShowUpgrade(false)} />,
           document.body
         )}
 
@@ -131,7 +133,7 @@ export function CreateEventModal({
         </button>
 
         {showUpgrade && createPortal(
-          <UpgradePrompt t={t} onClose={() => setShowUpgrade(false)} />,
+          <UpgradePrompt t={t} custom={customEventLimit} onClose={() => setShowUpgrade(false)} />,
           document.body
         )}
 
@@ -159,7 +161,7 @@ export function CreateEventModal({
       </button>
 
       {showUpgrade && createPortal(
-        <UpgradePrompt t={t} onClose={() => setShowUpgrade(false)} />,
+        <UpgradePrompt t={t} custom={customEventLimit} onClose={() => setShowUpgrade(false)} />,
         document.body
       )}
 
@@ -177,7 +179,7 @@ export function CreateEventModal({
 
 // ─── Upgrade prompt (shared) ──────────────────────────────────────────────────
 
-function UpgradePrompt({ t, onClose }: { t: ReturnType<typeof useT>; onClose: () => void }) {
+function UpgradePrompt({ t, onClose, custom }: { custom: boolean; t: ReturnType<typeof useT>; onClose: () => void }) {
   return (
     <div className="fixed inset-0 z-60 overflow-y-auto" role="dialog" aria-modal="true">
       <div className="fixed inset-0 bg-black/50 backdrop-blur-sm" onClick={onClose} />
@@ -187,15 +189,17 @@ function UpgradePrompt({ t, onClose }: { t: ReturnType<typeof useT>; onClose: ()
             {t.dashboard.upgrade.eventLimitTitle}
           </h2>
           <p className="mt-2 text-sm text-neutral-500 dark:text-neutral-400">
-            {t.dashboard.upgrade.eventLimitBody}
+            {custom ? t.dashboard.upgrade.customEventLimitBody : t.dashboard.upgrade.eventLimitBody}
           </p>
           <div className="mt-6 flex gap-3">
-            <Link
-              href="/pricing"
-              className="flex-1 rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
-            >
-              {t.dashboard.upgrade.cta}
-            </Link>
+            {!custom && (
+              <Link
+                href="/pricing"
+                className="flex-1 rounded-lg bg-neutral-900 py-2.5 text-center text-sm font-medium text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
+              >
+                {t.dashboard.upgrade.cta}
+              </Link>
+            )}
             <button
               onClick={onClose}
               className="flex-1 rounded-lg border border-neutral-200 py-2.5 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-300 dark:hover:bg-neutral-800"
