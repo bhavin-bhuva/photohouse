@@ -3,8 +3,8 @@
 - Branch: `feature/two-plans`
 - Builder: Codex · Final review and merge: Claude
 - Source: PH-11, card 2 of 5 from PH-10 (Bhavin, 2026-12-18)
-- Needs Bhavin's own approval comment on PH-11 for the payment and schema files marked **[approval]** below. If it is
-  not there, do not start.
+- Payment and schema files marked **[approval]** below: approved by Bhavin in his own comment on PH-11 (2026-12-18, 12:49
+  UTC, answer 1). Answer 2: the Pay-as-you-go storage limit is 10 GB.
 
 ## Goal
 Replace Free / Pro / Studio with Free and Pay-as-you-go. Every feature is open to both, except AI culling, which is
@@ -71,9 +71,7 @@ Other: `scripts/seed-docs-data.ts` (tier name), `CLAUDE.md`, and the plan lines 
    -- 1. Existing Pro and Studio users keep the storage limit they have today.
    UPDATE "User" u
    SET "storageLimitOverride" = COALESCE(u."storageLimitOverride", u."storageLimit"),
-       "storageLimit" = COALESCE(
-         (SELECT ps."value"::bigint FROM "PlatformSettings" ps WHERE ps."key" = 'plan_storage_pro_bytes'),
-         53687091200)
+       "storageLimit" = 10737418240 -- 10 GB, the Pay-as-you-go limit
    FROM "Subscription" s
    WHERE s."userId" = u."id" AND s."planTier" IN ('PRO', 'STUDIO');
 
@@ -85,10 +83,9 @@ Other: `scripts/seed-docs-data.ts` (tier name), `CLAUDE.md`, and the plan lines 
      SELECT 1 FROM "Subscription" s WHERE s."userId" = p."userId" AND s."planTier" IN ('PRO', 'STUDIO')
    );
 
-   -- 3. Plan settings: the Pro storage limit becomes Pay-as-you-go's. No event limit by default.
-   UPDATE "PlatformSettings" SET "key" = 'plan_storage_payg_bytes' WHERE "key" = 'plan_storage_pro_bytes';
+   -- 3. Remove the old plan settings. Pay-as-you-go starts from the code defaults: 10 GB, no event limit.
    DELETE FROM "PlatformSettings" WHERE "key" IN (
-     'plan_storage_studio_bytes', 'max_events_pro',
+     'plan_storage_pro_bytes', 'plan_storage_studio_bytes', 'max_events_pro',
      'face_indexing_free', 'face_indexing_pro', 'face_indexing_studio',
      'face_search_free', 'face_search_pro', 'face_search_studio',
      'face_max_searches_free', 'face_max_searches_pro', 'face_max_searches_studio'
@@ -118,7 +115,7 @@ Other: `scripts/seed-docs-data.ts` (tier name), `CLAUDE.md`, and the plan lines 
    - `resolveEventLimit(tier, planLimits: Record<PlanTier, number>, override)`: value = `override ?? planLimits[tier]`;
      0 still returns null.
 3. **`platform-settings.ts`**: the Pro keys become the two `payg` keys; delete the Studio keys and the nine per-plan face
-   keys. Defaults: Free 1 GB, Pay-as-you-go 50 GB, events 0. `getPlanStorageLimits` and `getEventLimits` return
+   keys. Defaults: Free 1 GB, Pay-as-you-go 10 GB (Bhavin), events 0. `getPlanStorageLimits` and `getEventLimits` return
    `Record<PlanTier, ...>`.
 4. **`storage.ts`**:
    - `getStorageLimitForTier` returns `(await getPlanStorageLimits())[tier]`; delete `STORAGE_FALLBACK`. Keep the
@@ -189,7 +186,8 @@ Suggested commits: schema and shared code; server gates; photographer screens; a
 - Throwaway Postgres 16 (own container name and port, removed afterwards; set `DATABASE_URL` on each command). Apply the
   migrations up to PH-10, add a Free, a Pro, a Studio and a Studio-with-override user, each with a `StudioProfile`, then
   apply this one:
-  - Pro and Studio are `PAY_AS_YOU_GO` with their old storage as the override; an existing override is unchanged.
+  - Pro and Studio are `PAY_AS_YOU_GO` with their old storage as the override; an existing override is unchanged. Their
+    plan limit (`storageLimit`) is 10 GB, also when a Pro storage setting was saved before.
   - Free keeps its limit with no override, and its watermark is off. Pro and Studio keep their watermark setting.
   - `npx prisma migrate diff --from-config-datasource --to-schema prisma/schema.prisma --exit-code` exits 0.
 - Throwaway `npx tsx` check (do not commit) of `resolveEventLimit`: limit 3 -> 3; override 10 -> 10; override 0 -> null;
@@ -203,7 +201,7 @@ Suggested commits: schema and shared code; server gates; photographer screens; a
 ## Done when
 - Only Free and Pay-as-you-go exist in the database, admin, pricing and billing, in all three languages.
 - A Free user can use everything except AI culling, which the server refuses for manual runs and skips on upload.
-- Existing Pro and Studio users are on Pay-as-you-go with the storage limit they had.
+- Existing Pro and Studio users are on Pay-as-you-go with the storage limit they had; new ones get 10 GB.
 - No existing Free user's downloads gain a watermark.
 - Plan limits are set only in Admin > Settings, and every screen shows those values.
 - No page can start a Stripe checkout.
