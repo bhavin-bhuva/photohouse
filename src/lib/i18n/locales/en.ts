@@ -427,6 +427,7 @@ export const en = {
     average: "Average billable storage this month",
     estimate: "Estimated monthly bill",
     unpaid: "Payment overdue. Uploads pause from",
+    paymentOverdue: "Uploads are paused. Pay the overdue invoice in Billing to resume.",
     rate: "Price per GB (₹)",
     currency: "Currency",
     grace: "Grace period (days)",

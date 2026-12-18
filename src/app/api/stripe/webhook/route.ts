@@ -113,6 +113,10 @@ export async function POST(req: NextRequest) {
         const customer = event.data.object.customer;
         if (typeof customer !== "string") break;
         const failed = event.type === "invoice.payment_failed";
+        if (!failed) {
+          const open = await stripe.invoices.list({ customer, status: "open", limit: 1 });
+          if (open.data.length) break;
+        }
         await db.subscription.updateMany({
           where: {
             stripeCustomerId: customer, stripeSubscriptionId: null, planTier: "PAY_AS_YOU_GO",

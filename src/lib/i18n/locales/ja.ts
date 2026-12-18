@@ -424,6 +424,7 @@ export const ja: Translations = {
     average: "今月の平均課金対象容量",
     estimate: "今月の推定請求額",
     unpaid: "未払いのためアップロードを停止する日付",
+    paymentOverdue: "アップロードは停止中です。請求画面で未払いの請求書をお支払いください。",
     rate: "GB単価（₹）",
     currency: "通貨",
     grace: "猶予期間（日）",

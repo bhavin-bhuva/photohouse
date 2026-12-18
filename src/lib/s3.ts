@@ -1,5 +1,6 @@
 "use server";
 
+import { getServerT } from "@/lib/i18n/server";
 import {
   PutObjectCommand,
   DeleteObjectCommand,
@@ -40,7 +41,8 @@ export async function getPresignedUploadUrl(
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
-  const { allowed, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  const { allowed, overdue, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "STORAGE_LIMIT_REACHED", used, limit };
 
   // Sanitise filename: strip path separators, collapse spaces
@@ -81,7 +83,8 @@ export async function getPresignedCoverUploadUrl(
   if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_COVER_BYTES) {
     return { error: "Cover photos can be at most 25 MB." };
   }
-  const { allowed, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  const { allowed, overdue, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "STORAGE_LIMIT_REACHED", used, limit };
 
   const safeName = filename

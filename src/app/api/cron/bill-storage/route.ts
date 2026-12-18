@@ -71,13 +71,20 @@ export async function POST(req: NextRequest) {
         customer, collection_method: "charge_automatically", auto_advance: true,
         pending_invoice_items_behavior: "include",
       }, { idempotencyKey: key + "-invoice" });
-    } catch {
+    } catch (err) {
+      console.error("[bill-storage]", userId, month, err);
       await db.usageInvoice.update({ where, data: { status: "FAILED" } });
       counts.failed++;
       continue;
     }
-    await db.usageInvoice.update({ where, data: { status: "INVOICED", stripeInvoiceId: invoice.id } });
-    counts.invoiced++;
+    try {
+      await db.usageInvoice.update({ where, data: { status: "INVOICED", stripeInvoiceId: invoice.id } });
+      counts.invoiced++;
+    } catch (err) {
+      // Stripe already created the invoice. Leave PENDING for reconciliation.
+      console.error("[bill-storage]", userId, month, invoice.id, err);
+      counts.failed++;
+    }
   }
   return NextResponse.json(counts);
 }

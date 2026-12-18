@@ -1,5 +1,6 @@
 "use server";
 
+import { getServerT } from "@/lib/i18n/server";
 import {
   CreateMultipartUploadCommand,
   UploadPartCommand,
@@ -73,7 +74,8 @@ export async function createMultipartUpload(
 
   // Check storage capacity before allocating anything in S3 (the size is the browser's claim: it only
   // reserves space; completeMultipartUpload checks the real size of the stored object)
-  const { allowed } = await checkStorageLimit(userId, fileSize);
+  const { allowed, overdue } = await checkStorageLimit(userId, fileSize);
+  if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "Storage limit reached." };
 
   const safeName = sanitizeFilename(filename);
