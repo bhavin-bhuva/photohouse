@@ -1,13 +1,15 @@
-# 4. Share button on the event page
+# 6. Share button on the event page
 
 - Branch: `feature/event-page-share`
 - Builder: Codex · Final review and merge: Claude
 - Source: issue PH-5 ("Share (sharable link) feature", Bhavin, screenshot of the event page header)
+- Re-planned 2026-12-18 on `main` at `d4e376e` (PH-6 autosave and PH-8 merged). PH-7 is not merged; it only changes
+  `OtpInput.tsx`, so the two can land in either order.
 
 ## Goal
-Shared links can only be managed under Event settings -> Shared links, which is hard to find. Add a **Share** button
+Shared links can only be managed under Event settings -> Shared links, which is hard to find. Add a **Share event** button
 next to **Upload photos** on the event page. It opens a right-side panel with the same shared-links list (copy,
-create, edit, revoke, QR) that settings has. Settings keeps its section unchanged.
+create, edit, revoke, QR) that settings has. Settings keeps its section.
 
 ## Context
 - Event page header: `src/app/dashboard/events/[id]/page.tsx`. Desktop buttons at `:293-309` (`UploadModal`, then the
@@ -16,14 +18,14 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
   (`src/components/settings/SharedLinksSection.tsx:936`). It has no dependency on the settings shell (no context).
   It calls existing server actions that already check ownership, and runs `router.refresh()` after a save or
   revoke, so the "N links" count in the event header updates without extra code.
-- The settings page shows how to feed it (`src/app/dashboard/events/[id]/settings/page.tsx:83-91` for the link rows,
-  `:96-99` studio profile, `:226-238` the props).
-- The event page already has most of the props: `plan` (`page.tsx:97`), `groups` (`:62-66`; its select already
+- The settings page shows how to feed it (`src/app/dashboard/events/[id]/settings/page.tsx:81-89` for the link rows,
+  `:95-98` studio profile, `:226-238` the props).
+- The event page already has most of the props: `plan` (`page.tsx:98`), `groups` (`:62-66`; its select already
   matches `EventGroupWithCount`), `clusters` (`:69-80`, use `clusters.length` for `faceIndexingDone` and
-  `peopleIndexed`), `faceIndexingEnabled` (`:238`), `event.name`. It is missing the link rows and the studio
+  `peopleIndexed`), `faceIndexingEnabled` (`:239`), `event.name`. It is missing the link rows and the studio
   profile (`brandColor`, `studioName`).
 - Create/edit opens `CreateEditDrawer` through a portal on `document.body` at `z-40` (backdrop) and `z-50` (panel)
-  (`SharedLinksSection.tsx:552-563`). It also closes itself on Escape with a window listener (`:432-436`).
+  (`SharedLinksSection.tsx:552-563`). It closes itself on Escape with a bubble-phase window listener (`:432-437`).
   So the new panel must use the same z-levels and also portal to `document.body`: the create drawer mounts later
   in the DOM, so it stacks on top. A higher z on the new panel would hide the create drawer.
 - History: the event page had its own `ShareModal` until commit `623a9ec` (June 2026), when sharing moved into
@@ -38,11 +40,12 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
 - `src/app/dashboard/events/[id]/ShareLinksPanel.tsx` (new) - client component: a Share trigger button and a
   portal side panel that renders `SharedLinksSection`.
 - `src/app/dashboard/events/[id]/page.tsx` - fetch link rows and studio profile; mount the button in both headers.
+- `src/components/settings/SharedLinksSection.tsx` - only the Escape effect of `CreateEditDrawer` (`:432-437`).
 - No locale file changes (keys already exist).
 
 ## Steps
-1. In `page.tsx`, add two queries to the existing `Promise.all` (`:43`):
-   - `db.sharedLink.findMany` with the same `where`, `orderBy` and `select` as `settings/page.tsx:83-91`
+1. In `page.tsx`, add two queries to the existing `Promise.all` (`:44`):
+   - `db.sharedLink.findMany` with the same `where`, `orderBy` and `select` as `settings/page.tsx:81-89`
      (cast to `SharedLinkRow[]` like settings does).
    - `db.studioProfile.findUnique({ where: { userId: session.user.id }, select: { brandColor: true, studioName: true } })`.
 2. Create `ShareLinksPanel.tsx` (`"use client"`). Props: everything `SharedLinksSection` takes (reuse its prop
@@ -54,8 +57,12 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
      dark:bg-neutral-950 sm:w-[480px]` with `role="dialog"`, `aria-modal="true"`, `aria-label={t.shareModal.title}`, a header
      row with `t.shareModal.title` + close (X) button with `aria-label={t.common.close_aria}` (copy the header markup of `CreateEditDrawer`, `:568-580`), and a
      scrollable body (`flex-1 overflow-y-auto p-6`) rendering `<SharedLinksSection {...props} />`.
-   - Do not add an Escape handler on the outer panel: the inner create/edit drawer already closes on Escape, and a
-     second window listener would close both panels with one key press.
+   - Escape closes the panel: a window `keydown` listener added only while open, same as `UploadModal.tsx:651-658`.
+     Focus the close button when the panel opens (`autoFocus`).
+   - Render the portal only when `open` is true (no `document` during SSR).
+   - In `SharedLinksSection.tsx:432-437` make the inner drawer win Escape: call `e.stopImmediatePropagation()` before
+     `onClose()`, and pass `true` (capture) to both `addEventListener` and `removeEventListener`. Without this, one
+     Escape closes both the drawer and the panel behind it.
 3. Desktop header (`page.tsx:293-309`): put `<ShareLinksPanel ... />` between `UploadModal` and the gear, styled
    like the gear's bordered look but with text: `flex items-center gap-2 rounded-lg border border-neutral-300
    bg-white px-4 py-2 text-sm font-medium text-neutral-700 hover:bg-neutral-50 dark:border-neutral-800
@@ -63,10 +70,11 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
 4. Mobile header (`:351-369`): put `<ShareLinksPanel iconOnly ... />` right after `UploadModal`, sized like the gear
    (`h-[46px] w-[46px] shrink-0 rounded-xl border ...`).
 5. Build the shared prop object once in `page.tsx` and spread it into both mounts. `studioName` falls back to
-   `"PhotoHouse"` and `brandColor` to `"#1a1a1a"`, the same as settings (`settings/page.tsx:143`, `:233`).
+   `"PhotoHouse"` and `brandColor` to `"#1a1a1a"`, the same as settings (`settings/page.tsx:137`, `:235`).
 
 ## Do not touch
-- `src/components/settings/SharedLinksSection.tsx` and the settings page: reuse as they are. If the list looks
+- The rest of `src/components/settings/SharedLinksSection.tsx`, `OtpInput.tsx` (PH-7) and the settings page: reuse as
+  they are. If the list looks
   broken inside a 480 px panel, stop and comment on the issue instead of restyling the shared component.
 - The share-link server actions (`actions.ts`, `settings/actions.ts`, `qrCardActions.ts`), auth, the public
   `/share/[slug]` pages.
@@ -77,8 +85,9 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
 - Dev stack (only if already running; do not start servers on 3000/3100): open an event, click Share:
   the panel lists the links; Copy copies `<origin>/share/<slug>`; "Create new link" opens the create drawer
   **on top of** the panel, and saving it adds the link to the list and bumps "N link(s)" in the header; revoke
-  removes it. Close via X and backdrop. Same on a ~375 px wide viewport with the icon button.
-- Settings -> Shared links still works as before.
+  removes it. Close via X, backdrop and Escape;
+  with the create drawer open, the first Escape closes only the drawer, the second closes the panel. Same on a ~375 px wide viewport with the icon button.
+- Settings -> Shared links still works as before, including Escape in its drawer.
 
 ## Done when
 - The event page shows a "Share event" button next to Upload photos (desktop: labelled; mobile: icon) that opens the shared
@@ -88,5 +97,4 @@ create, edit, revoke, QR) that settings has. Settings keeps its section unchange
 ## Risks and skipped
 - Two extra light queries on every event page load (link rows, studio profile). Fine for now; lazy-loading on
   open is more code for little gain.
-- No Escape-to-close on the outer panel (see step 2). X and backdrop close it.
-- Escape inside the create drawer closes only that drawer; clicking the create drawer's backdrop closes only it too.
+- `SharedLinksSection` has hardcoded English text already; the panel shows it as it is. Translating it is a separate task.
