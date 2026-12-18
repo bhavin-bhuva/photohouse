@@ -8,6 +8,7 @@ function getStripe(): Stripe {
   if (!_stripe) {
     const key = process.env.STRIPE_SECRET_KEY;
     if (!key) throw new Error("STRIPE_SECRET_KEY is not set");
+    if (!key.startsWith("sk_test_") && process.env.STRIPE_LIVE_OK !== "true") throw new Error("Stripe test key required");
     _stripe = new Stripe(key, { typescript: true });
   }
   return _stripe;

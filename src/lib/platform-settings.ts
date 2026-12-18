@@ -4,6 +4,9 @@ import { db } from "@/lib/db";
 // ─── Setting keys ─────────────────────────────────────────────────────────────
 
 export const SETTING_KEYS = {
+  PAYG_PRICE: "payg_price_per_gb_minor",
+  PAYG_CURRENCY: "payg_currency",
+  PAYG_GRACE: "payg_grace_days",
   APP_NAME:             "app_name",
   SUPPORT_EMAIL:        "support_email",
   MAINTENANCE_MODE:     "maintenance_mode",
@@ -28,6 +31,9 @@ export type SettingKey = (typeof SETTING_KEYS)[keyof typeof SETTING_KEYS];
 
 // Defaults returned when no DB row exists yet
 export const SETTING_DEFAULTS: Record<SettingKey, string> = {
+  payg_price_per_gb_minor: "",
+  payg_currency: "",
+  payg_grace_days: "7",
   app_name:                   "PhotoHouse",
   support_email:               "",
   maintenance_mode:            "false",

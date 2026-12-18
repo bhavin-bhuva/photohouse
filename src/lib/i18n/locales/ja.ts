@@ -420,6 +420,17 @@ export const ja: Translations = {
 
   // ─── Billing page ──────────────────────────────────────────────────────────
   billing: {
+    addCard: "カードを登録",
+    average: "今月の平均課金対象容量",
+    estimate: "今月の推定請求額",
+    unpaid: "未払いのためアップロードを停止する日付",
+    paymentOverdue: "アップロードは停止中です。請求画面で未払いの請求書をお支払いください。",
+    rate: "GB単価（₹）",
+    currency: "通貨",
+    grace: "猶予期間（日）",
+    save: "保存",
+    invalid: "請求設定が無効です",
+    saved: "保存しました",
     title: "請求・プラン",
     planSection: "現在のプラン",
     nextBillingLabel: "次回請求日",
@@ -450,7 +461,7 @@ export const ja: Translations = {
     subtitle: "無料でギャラリーを共有できます。AIによる写真選別には従量課金プランをご利用ください。",
     currentPlan: "現在のプラン",
     getStarted: "無料で始める",
-    trialNote: "プラン変更はサポートが承ります。",
+    trialNote: "無料枠を超えた容量のみ、毎日の使用量に基づき課金されます。",
     contact: "変更はサポートにお問い合わせください",
     unlimited: "イベント数無制限",
     plans: {

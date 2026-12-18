@@ -323,3 +323,29 @@ export async function getFaceUsageStatsAction(): Promise<{ stats?: FaceUsageStat
     return { error: "Failed to load face usage stats." };
   }
 }
+
+export async function saveBillingAction(form: FormData) {
+  const admin = await requireSuperAdmin();
+  const price = String(form.get("price") ?? "").trim();
+  const currency = form.get("currency");
+  const grace = String(form.get("grace") ?? "");
+  const minor = Math.round(Number(price) * 100);
+  if (!/^\d+(\.\d{1,2})?$/.test(price) || !Number.isSafeInteger(minor) || minor <= 0 ||
+      currency !== "INR" || !/^\d+$/.test(grace) || Number(grace) > 90) return false;
+
+  const values = {
+    [SETTING_KEYS.PAYG_PRICE]: String(minor),
+    [SETTING_KEYS.PAYG_CURRENCY]: currency,
+    [SETTING_KEYS.PAYG_GRACE]: grace,
+  };
+  await db.$transaction([
+    ...Object.entries(values).map(([key, value]) => db.platformSettings.upsert({
+      where: { key }, create: { key, value }, update: { value },
+    })),
+    db.adminActivityLog.create({ data: {
+      adminId: admin.user.id, action: "UPDATED_BILLING", targetType: "SETTINGS",
+      targetId: "payg", metadata: values,
+    } }),
+  ]);
+  return true;
+}

@@ -423,6 +423,17 @@ export const en = {
 
   // ─── Billing page ──────────────────────────────────────────────────────────
   billing: {
+    addCard: "Add card",
+    average: "Average billable storage this month",
+    estimate: "Estimated monthly bill",
+    unpaid: "Payment overdue. Uploads pause from",
+    paymentOverdue: "Uploads are paused. Pay the overdue invoice in Billing to resume.",
+    rate: "Price per GB (₹)",
+    currency: "Currency",
+    grace: "Grace period (days)",
+    save: "Save",
+    invalid: "Invalid billing settings",
+    saved: "Saved",
     title: "Billing & Plan",
     planSection: "Current plan",
     nextBillingLabel: "Next billing date",
@@ -483,7 +494,7 @@ export const en = {
     subtitle: "Share galleries for free or choose Pay-as-you-go for AI culling.",
     currentPlan: "Current plan",
     getStarted: "Get started free",
-    trialNote: "Support handles plan changes.",
+    trialNote: "Only storage above the Free allowance is billed, based on daily usage.",
     contact: "Contact support to switch",
     unlimited: "Unlimited events",
     plans: {

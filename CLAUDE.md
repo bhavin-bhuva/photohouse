@@ -215,7 +215,7 @@ src/
 - Client modals that display plan options (`ChangePlanModal`, `ManualOverridePanel`) receive `planOptions` as a serializable prop from their parent server page
 - Check `atEventLimit` before showing the create-event button; storage bar shown on dashboard
 - Both plans allow ZIP downloads when enabled on the link and optional watermarking.
-- Admin assigns plans manually. Pricing directs users to support. Existing customers can manage subscriptions through the billing portal.
+- Admin can assign plans manually. Existing customers manage billing through the portal.
 
 ### Component patterns
 
@@ -284,3 +284,17 @@ Culling uses the same Python face service as face indexing. All culling endpoint
 - Burst duplicate auto-suggestion (`"Burst duplicate"`) only applied to non-best photos with `photographerOverride = false`
 - `analyzePhotoForCulling` does not own job DONE/FAILED lifecycle — callers manage it
 - HTTP client lives in `src/lib/cullClient.ts`; orchestration in `src/lib/cullingService.ts`
+
+## Billing
+
+Admin Settings saves INR per GB as paise (`payg_price_per_gb_minor`), `payg_currency` (INR only)
+and `payg_grace_days` (default 7). A configured price enables setup Checkout on Pricing.
+The signed webhook saves the default card and activates Pay-as-you-go. Failed payments pause
+uploads after grace until paid. Only test keys are allowed unless STRIPE_LIVE_OK=true (separate approval).
+
+DevOps schedules POST with x-cron-secret matching CRON_SECRET:
+- Daily /api/cron/snapshot-storage records READY bytes per UTC day in StorageSnapshot.
+- On the 2nd /api/cron/bill-storage averages daily excess above Free over the previous UTC
+  month, including missing days as zero. UsageInvoice tracks one charge per user/month.
+  Skip amounts below 50 paise, pending customers and legacy subscriptions. Retry FAILED rows
+  promptly. Reconcile stranded PENDING rows and old failures with Stripe before manual recovery.

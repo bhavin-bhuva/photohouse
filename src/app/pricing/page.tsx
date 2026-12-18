@@ -1,3 +1,5 @@
+import { startPaygCheckoutAction } from "../dashboard/billing/actions";
+import { billingSettings } from "@/lib/billing";
 import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { getServerSession } from "next-auth";
@@ -31,11 +33,12 @@ function MinusIcon() {
 
 export default async function PricingPage() {
   const t = await getServerT();
-  const [session, events, storage, support] = await Promise.all([
+  const [session, events, storage, support, billing] = await Promise.all([
     getServerSession(authOptions),
     getEventLimits(),
     getPlanStorageLimits(),
     getSetting(SETTING_KEYS.SUPPORT_EMAIL),
+    billingSettings(),
   ]);
   const email = support.trim();
 
@@ -149,13 +152,19 @@ export default async function PricingPage() {
                     <div className="flex h-12 w-full items-center justify-center rounded-lg border border-neutral-200 text-sm font-medium text-neutral-500 dark:border-neutral-700 dark:text-neutral-400 sm:h-auto sm:py-2.5">
                       {t.pricing.currentPlan}
                     </div>
-                  ) : plan.key === "free" ? !session && (
+                  ) : !session ? (
                     <Link
                       href="/register"
                       className="flex h-12 w-full items-center justify-center rounded-lg border border-neutral-300 text-sm font-medium text-neutral-900 hover:bg-neutral-50 dark:border-neutral-700 dark:text-neutral-50 dark:hover:bg-neutral-800 sm:h-auto sm:py-2.5"
                     >
                       {t.pricing.getStarted}
                     </Link>
+                  ) : plan.key === "payg" && billing.pricePerGbMinor ? (
+                    <form action={startPaygCheckoutAction}>
+                      <button className="w-full rounded-lg bg-brand-600 p-3 text-white">
+                        {t.billing.addCard} · ₹{(billing.pricePerGbMinor / 100).toFixed(2)}/GB
+                      </button>
+                    </form>
                   ) : email ? (
                     <a className="block text-center underline" href={`mailto:${email}`}>{t.pricing.contact}</a>
                   ) : (

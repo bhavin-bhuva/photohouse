@@ -1,3 +1,4 @@
+import { billingSettings, graceEnd } from "./billing";
 import { type PlanTier, PLAN_LABEL, eventLimitLabel } from "./plans";
 import { getEventLimits, getPlanStorageLimits } from "./platform-settings";
 import { db } from "@/lib/db";
@@ -57,11 +58,11 @@ export const STALE_UPLOAD_MS = 24 * 60 * 60 * 1000;
 export async function checkStorageLimit(
   userId: string,
   incomingFileBytes: number
-): Promise<{ allowed: boolean; used: bigint; limit: bigint; percentUsed: number; customStorageLimit: boolean }> {
+): Promise<{ allowed: boolean; overdue: boolean; used: bigint; limit: bigint; percentUsed: number; customStorageLimit: boolean }> {
   const [user, sizeAgg] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { storageLimit: true, storageLimitOverride: true, subscription: { select: { planTier: true } } },
+      select: { storageLimit: true, storageLimitOverride: true, subscription: { select: { planTier: true, paymentFailedAt: true } } },
     }),
     db.photo.aggregate({
       where: {
@@ -81,11 +82,14 @@ export async function checkStorageLimit(
   const limit = user.storageLimitOverride ?? user.storageLimit;
   const used = BigInt(sizeAgg._sum.size ?? 0);
   const incoming = BigInt(incomingFileBytes);
-  const allowed = used + incoming <= limit;
+  const sub = user.subscription;
+  const overdue = sub?.planTier === "PAY_AS_YOU_GO" && sub.paymentFailedAt &&
+    graceEnd(sub.paymentFailedAt, (await billingSettings()).graceDays) <= new Date();
+  const allowed = !overdue && used + incoming <= limit;
   const percentUsed = limit > 0n ? Number((used * 10000n) / limit) / 100 : 100;
 
   // Changing plan will not help these users. Direct them to support.
-  return { allowed, used, limit, percentUsed, customStorageLimit: user.storageLimitOverride !== null || user.subscription?.planTier === "PAY_AS_YOU_GO" };
+  return { allowed, overdue: Boolean(overdue), used, limit, percentUsed, customStorageLimit: user.storageLimitOverride !== null || user.subscription?.planTier === "PAY_AS_YOU_GO" };
 }
 
 export async function incrementStorage(userId: string, bytes: number): Promise<void> {

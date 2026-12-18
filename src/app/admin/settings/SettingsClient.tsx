@@ -5,6 +5,7 @@ import { IconWarning, IconSuccess, IconError, ICON_SM, ICON_COLOR } from "@/comp
 import {
   savePlatformSettingsAction,
   savePlanLimitsAction,
+  saveBillingAction,
   saveSesConfigAction,
   sendTestEmailAction,
   getSesQuotaAction,
@@ -893,5 +894,37 @@ export function FaceSettingsSection({
 
       </div>
     </Section>
+  );
+}
+
+export function BillingSettings({ price, grace, labels }: {
+  price: string;
+  grace: string;
+  labels: Record<"rate" | "currency" | "grace" | "save" | "invalid" | "saved", string>;
+}) {
+  const [message, setMessage] = useState("");
+  const [pending, start] = useTransition();
+  return (
+    <form className="flex flex-wrap items-end gap-4 rounded-xl border p-5 text-sm"
+      onSubmit={event => {
+        event.preventDefault();
+        const data = new FormData(event.currentTarget);
+        start(async () => {
+          setMessage(await saveBillingAction(data) ? labels.saved : labels.invalid);
+        });
+      }}>
+      <label>{labels.rate}
+        <input className="block rounded border p-2" name="price" type="number" min="0.01" step="0.01"
+          required defaultValue={price ? Number(price) / 100 : ""} />
+      </label>
+      <label>{labels.currency}
+        <select className="block rounded border p-2" name="currency"><option>INR</option></select>
+      </label>
+      <label>{labels.grace}
+        <input className="block rounded border p-2" name="grace" type="number" min="0" max="90" required defaultValue={grace} />
+      </label>
+      <button disabled={pending} className="rounded bg-brand-600 px-4 py-2 text-white">{labels.save}</button>
+      <span role="status">{message}</span>
+    </form>
   );
 }
