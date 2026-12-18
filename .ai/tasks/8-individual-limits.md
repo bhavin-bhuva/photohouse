@@ -35,6 +35,7 @@ optional: 0 means unlimited, and that is the new default.
 - `src/lib/platform-settings.ts` - event limit defaults
 - `src/lib/storage.ts`, `src/lib/multipart.ts` - effective storage limit
 - `src/app/dashboard/actions.ts`, `src/app/dashboard/page.tsx`, `src/app/dashboard/billing/page.tsx`
+- `src/app/dashboard/StorageBanner.tsx`, `src/app/dashboard/events/[id]/UploadModal.tsx`, `src/app/dashboard/events/[id]/actions.ts`
 - `src/app/dashboard/CreateEventModal.tsx`, `src/lib/i18n/locales/en.ts`, `src/lib/i18n/locales/ja.ts`, `src/lib/i18n/locales/gu.ts`
 - `src/app/admin/storage/actions.ts`, `page.tsx`, `StorageClient.tsx` - set and clear a user's limits
 - `src/app/admin/settings/actions.ts`, `SettingsClient.tsx` - allow 0 events
@@ -58,20 +59,31 @@ optional: 0 means unlimited, and that is the new default.
 
    -- Preserve only the latest manual limit when it differs from both plan sources.
    UPDATE "User" u
-   SET "storageLimitOverride" = u."storageLimit"
-   WHERE (
+   SET "storageLimitOverride" = u."storageLimit",
+       "storageLimit" = p."planLimit"
+   FROM (
+     SELECT x."id", x."settingLimit",
+       COALESCE((SELECT sp."storageBytes" FROM "StripePlan" sp WHERE sp."isActive" AND sp."tier" = x."tier" LIMIT 1), x."settingLimit") AS "planLimit", x."tier"
+     FROM (
+       SELECT us."id", t."tier",
+         COALESCE(
+           (SELECT ps."value"::bigint FROM "PlatformSettings" ps WHERE ps."key" = 'plan_storage_' || lower(t."tier"::text) || '_bytes'),
+           CASE t."tier" WHEN 'STUDIO' THEN 536870912000 WHEN 'PRO' THEN 53687091200 ELSE 1073741824 END) AS "settingLimit"
+       FROM "User" us
+       LEFT JOIN "Subscription" s ON s."userId" = us."id"
+       CROSS JOIN LATERAL (SELECT COALESCE(s."planTier", 'FREE') AS "tier") t
+     ) x
+   ) p
+   WHERE p."id" = u."id"
+   AND (
      SELECT l."metadata"->>'newLimitBytes' FROM "AdminActivityLog" l
      WHERE l."action" = 'INCREASED_STORAGE_LIMIT' AND l."targetId" = u."id"
      ORDER BY l."createdAt" DESC LIMIT 1
    ) = u."storageLimit"::text
-   AND u."storageLimit" NOT IN (
-     SELECT p."storageBytes" FROM "StripePlan" p
-     WHERE p."isActive" AND p."tier" = COALESCE((SELECT s."planTier" FROM "Subscription" s WHERE s."userId" = u."id"), 'FREE')
-     UNION ALL
-     SELECT COALESCE(
-       (SELECT ps."value"::bigint FROM "PlatformSettings" ps WHERE ps."key" = 'plan_storage_' || t.tier || '_bytes'),
-       CASE t.tier WHEN 'studio' THEN 536870912000 WHEN 'pro' THEN 53687091200 ELSE 1073741824 END)
-     FROM (SELECT lower(COALESCE((SELECT s."planTier"::text FROM "Subscription" s WHERE s."userId" = u."id"), 'FREE')) AS tier) t
+   AND u."storageLimit" <> p."settingLimit"
+   AND NOT EXISTS (
+     SELECT 1 FROM "StripePlan" sp
+     WHERE sp."isActive" AND sp."tier" = p."tier" AND sp."storageBytes" = u."storageLimit"
    );
    ```
    Write the file by hand and run `npx prisma generate`. Do not run `migrate dev` against the dev or production DB.

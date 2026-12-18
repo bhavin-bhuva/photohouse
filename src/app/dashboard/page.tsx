@@ -78,7 +78,7 @@ export default async function DashboardPage({
   const plan = user.subscription?.planTier ?? "FREE";
   const eventLimit = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
 
-  const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent } =
+  const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent, customStorageLimit } =
     await checkStorageLimit(session.user.id, 0);
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
@@ -155,7 +155,7 @@ export default async function DashboardPage({
       <main className="mx-auto max-w-6xl space-y-8 px-4 py-8 sm:px-8 sm:py-12">
 
         {/* ── Storage warning banner ── */}
-        {storagePercent > 90 && <StorageBanner />}
+        {storagePercent > 90 && <StorageBanner customStorageLimit={customStorageLimit} />}
 
         {/* ── New selections ── */}
         {events.some((e) => e.hasNewSelections) && (() => {
