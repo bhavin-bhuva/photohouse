@@ -1,3 +1,4 @@
+import { resolveEventLimit } from "@/lib/plans";
 import { Logo } from "@/components/ui/Logo";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -75,12 +76,7 @@ export default async function DashboardPage({
   }
 
   const plan = user.subscription?.planTier ?? "FREE";
-  const planEventLimit: Record<PlanTier, number | null> = {
-    FREE:   eventLimits.FREE,
-    PRO:    eventLimits.PRO,
-    STUDIO: null,
-  };
-  const eventLimit = planEventLimit[plan];
+  const eventLimit = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
 
   const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent } =
     await checkStorageLimit(session.user.id, 0);

@@ -68,13 +68,10 @@ export async function savePlanLimitsAction(updates: {
     await requireSuperAdmin();
 
     if (
-      updates.storageFreeGb   <= 0 ||
-      updates.storageProGb    <= 0 ||
-      updates.storageStudioGb <= 0 ||
-      updates.maxEventsFree   <= 0 ||
-      updates.maxEventsPro    <= 0
+      ![updates.storageFreeGb, updates.storageProGb, updates.storageStudioGb].every((v) => Number.isFinite(v) && v > 0) ||
+      ![updates.maxEventsFree, updates.maxEventsPro].every((v) => Number.isInteger(v) && v >= 0)
     ) {
-      return { error: "All limits must be greater than 0." };
+      return { error: "Storage must be positive and events must be whole numbers of 0 or more." };
     }
 
     const freeBytes   = BigInt(Math.round(updates.storageFreeGb   * 1024 ** 3));

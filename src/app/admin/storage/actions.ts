@@ -75,33 +75,38 @@ export async function recalculateAllStorageAction(): Promise<{
   }
 }
 
-// ─── Increase storage limit for a user ────────────────────────────────────────
+// ─── Set limits for a user ────────────────────────────────────────
 
-export async function increaseLimitAction(
+export async function setUserLimitsAction(
   targetUserId: string,
-  newLimitBytes: string,
+  { storageBytes, maxEvents }: { storageBytes: string | null; maxEvents: number | null },
   reason: string
 ): Promise<{ error?: string }> {
   try {
     const session = await requireSuperAdmin();
     const ip      = await getIp();
 
-    const newLimit = BigInt(newLimitBytes);
-    if (newLimit <= BigInt(0)) return { error: "Limit must be greater than 0." };
+    if (storageBytes !== null && (typeof storageBytes !== "string" || !/^\d+$/.test(storageBytes) || BigInt(storageBytes) <= BigInt(0))) {
+      return { error: "Storage must be positive." };
+    }
+    if (maxEvents !== null && (!Number.isInteger(maxEvents) || maxEvents < 0 || maxEvents > 1_000_000)) {
+      return { error: "Events must be a whole number from 0 to 1,000,000." };
+    }
 
     await db.$transaction([
       db.user.update({
         where: { id: targetUserId },
-        data:  { storageLimit: newLimit },
+        data:  { storageLimitOverride: storageBytes === null ? null : BigInt(storageBytes), maxEventsOverride: maxEvents },
       }),
       db.adminActivityLog.create({
         data: {
           adminId:    session.user.id,
-          action:     "INCREASED_STORAGE_LIMIT",
+          action:     "SET_USER_LIMITS",
           targetType: "USER",
           targetId:   targetUserId,
           metadata:   {
-            newLimitBytes: newLimitBytes,
+            storageBytes,
+            maxEvents,
             reason:        reason.trim() || null,
             source:        "manual_override",
           },

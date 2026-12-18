@@ -285,11 +285,14 @@ export function PlanLimitsSection({
       storageFreeGb:   parseFloat(freeGb),
       storageProGb:    parseFloat(proGb),
       storageStudioGb: parseFloat(studioGb),
-      maxEventsFree:   parseInt(evFree,   10),
-      maxEventsPro:    parseInt(evPro,    10),
+      maxEventsFree:   evFree === "" ? NaN : Number(evFree),
+      maxEventsPro:    evPro === "" ? NaN : Number(evPro),
     };
-    if (Object.values(vals).some((v) => isNaN(v) || v <= 0)) {
-      setErr("All values must be positive numbers.");
+    if (
+      ![vals.storageFreeGb, vals.storageProGb, vals.storageStudioGb].every((v) => Number.isFinite(v) && v > 0) ||
+      ![vals.maxEventsFree, vals.maxEventsPro].every((v) => Number.isInteger(v) && v >= 0)
+    ) {
+      setErr("Storage must be positive and events must be whole numbers of 0 or more.");
       return;
     }
     startSave(async () => {
@@ -302,7 +305,7 @@ export function PlanLimitsSection({
   return (
     <Section
       title="Plan limits"
-      description="Changes apply immediately to all existing users of each plan."
+      description="Changes apply immediately to users who follow the plan for that limit."
     >
       <div className="space-y-5">
         {/* Storage limits */}
@@ -319,7 +322,7 @@ export function PlanLimitsSection({
 
         {/* Event limits */}
         <div>
-          <p className="mb-3 text-xs font-semibold text-neutral-400">Max events per plan</p>
+          <p className="mb-3 text-xs font-semibold text-neutral-400">Max events per plan (0 = unlimited)</p>
           <div className="grid grid-cols-3 gap-3">
             <div className="rounded-xl border border-neutral-200 p-4">
               <div className="mb-3 flex items-center gap-2">
@@ -328,7 +331,7 @@ export function PlanLimitsSection({
               </div>
               <div className="flex items-center gap-2">
                 <input
-                  type="number" min="1" step="1" value={evFree}
+                  type="number" min="0" step="1" value={evFree}
                   onChange={(e) => setEvFree(e.target.value)}
                   className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                 />
@@ -342,7 +345,7 @@ export function PlanLimitsSection({
               </div>
               <div className="flex items-center gap-2">
                 <input
-                  type="number" min="1" step="1" value={evPro}
+                  type="number" min="0" step="1" value={evPro}
                   onChange={(e) => setEvPro(e.target.value)}
                   className="w-24 rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm"
                 />

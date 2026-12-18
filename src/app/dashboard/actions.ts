@@ -5,7 +5,7 @@ import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { revalidatePath } from "next/cache";
 import { getEventLimits } from "@/lib/platform-settings";
-import type { PlanTier } from "@/generated/prisma/client";
+import { resolveEventLimit } from "@/lib/plans";
 import bcrypt from "bcryptjs";
 
 export type CreateEventState = { error: string } | { success: true } | null;
@@ -35,15 +35,10 @@ export async function createEventAction(
 
   const plan = user.subscription?.planTier ?? "FREE";
   const eventLimits = await getEventLimits();
-  const limitMap: Record<PlanTier, number | null> = {
-    FREE: eventLimits.FREE,
-    PRO: eventLimits.PRO,
-    STUDIO: null,
-  };
-  const limit = limitMap[plan];
+  const limit = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
   if (limit !== null && user._count.events >= limit) {
     return {
-      error: `Your ${plan} plan allows up to ${limit} events. Upgrade to add more.`,
+      error: `Your account allows up to ${limit} events.`,
     };
   }
 

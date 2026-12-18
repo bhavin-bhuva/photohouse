@@ -64,7 +64,7 @@ export async function checkStorageLimit(
   const [user, sizeAgg] = await Promise.all([
     db.user.findUniqueOrThrow({
       where: { id: userId },
-      select: { storageLimit: true },
+      select: { storageLimit: true, storageLimitOverride: true },
     }),
     db.photo.aggregate({
       where: {
@@ -81,7 +81,7 @@ export async function checkStorageLimit(
     }),
   ]);
 
-  const limit = user.storageLimit;
+  const limit = user.storageLimitOverride ?? user.storageLimit;
   const used = BigInt(sizeAgg._sum.size ?? 0);
   const incoming = BigInt(incomingFileBytes);
   const allowed = used + incoming <= limit;

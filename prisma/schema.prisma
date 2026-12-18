@@ -105,6 +105,8 @@ model User {
   lastLoginIp      String?
   storageUsedBytes BigInt         @default(0)
   storageLimit     BigInt         @default(1073741824) // 1 GB
+  storageLimitOverride BigInt? // null = plan storageLimit
+  maxEventsOverride    Int?    // null = plan limit, 0 = unlimited
   events              Event[]
   subscription        Subscription?
   studioProfile       StudioProfile?

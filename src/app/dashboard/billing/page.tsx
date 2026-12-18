@@ -1,3 +1,4 @@
+import { resolveEventLimit } from "@/lib/plans";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -68,16 +69,12 @@ export default async function BillingPage() {
   // Usage
   const eventCount = user.events.length;
   const storageUsed = user.events.flatMap((e) => e.photos).reduce((s, p) => s + p.size, 0);
-  const storageLimit = Number(user.storageLimit);
+  const effectiveStorage = user.storageLimitOverride ?? user.storageLimit;
+  const storageLimit = Number(effectiveStorage);
   const storagePercent = Math.min(Math.round((storageUsed / storageLimit) * 100), 100);
-  const storageLimitLabel = formatStorageSize(user.storageLimit);
+  const storageLimitLabel = formatStorageSize(effectiveStorage);
 
-  const planEventLimitNum: Record<PlanTier, number | null> = {
-    FREE:   eventLimits.FREE,
-    PRO:    eventLimits.PRO,
-    STUDIO: null,
-  };
-  const eventLimitNum = planEventLimitNum[plan];
+  const eventLimitNum = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
   const eventLimitLabel = eventLimitNum != null ? String(eventLimitNum) : "Unlimited";
 
   type StatusKey = "active" | "trialing" | "past_due" | "canceled" | "incomplete";

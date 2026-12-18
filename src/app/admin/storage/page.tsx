@@ -41,6 +41,8 @@ export default async function StoragePage() {
         email:            true,
         storageUsedBytes: true,
         storageLimit:     true,
+        storageLimitOverride: true,
+        maxEventsOverride: true,
         subscription:     { select: { planTier: true } },
         _count:           { select: { events: true } },
       },
@@ -88,9 +90,9 @@ export default async function StoragePage() {
 
   // ── Aggregate stats ─────────────────────────────────────────────────────
   const totalUsedBytes = allUsers.reduce((s, u) => s + u.storageUsedBytes, BigInt(0));
-  const totalLimitBytes = allUsers.reduce((s, u) => s + u.storageLimit, BigInt(0));
-  const usersOver90  = allUsers.filter((u) => pct(u.storageUsedBytes, u.storageLimit) >= 90).length;
-  const usersOver100 = allUsers.filter((u) => pct(u.storageUsedBytes, u.storageLimit) > 100).length;
+  const totalLimitBytes = allUsers.reduce((s, u) => s + (u.storageLimitOverride ?? u.storageLimit), BigInt(0));
+  const usersOver90  = allUsers.filter((u) => pct(u.storageUsedBytes, u.storageLimitOverride ?? u.storageLimit) >= 90).length;
+  const usersOver100 = allUsers.filter((u) => pct(u.storageUsedBytes, u.storageLimitOverride ?? u.storageLimit) > 100).length;
 
   // ── Top 10 ─────────────────────────────────────────────────────────────
   const top10 = allUsers.slice(0, 10);
@@ -103,6 +105,8 @@ export default async function StoragePage() {
     planTier:        (u.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO",
     storageUsedBytes: u.storageUsedBytes.toString(),
     storageLimit:    u.storageLimit.toString(),
+    storageLimitOverride: u.storageLimitOverride?.toString() ?? null,
+    maxEventsOverride: u.maxEventsOverride,
     photoCount:      photoCountByUser.get(u.id) ?? 0,
   }));
 
@@ -192,7 +196,7 @@ export default async function StoragePage() {
               {top10.map((u, i) => {
                 const tier  = (u.subscription?.planTier ?? "FREE") as "FREE" | "PRO" | "STUDIO";
                 const badge = PLAN_BADGE[tier];
-                const p     = pct(u.storageUsedBytes, u.storageLimit);
+                const p     = pct(u.storageUsedBytes, u.storageLimitOverride ?? u.storageLimit);
                 return (
                   <tr key={u.id} className="hover:bg-neutral-50">
                     <td className="px-4 py-2.5 text-xs font-semibold text-neutral-300">{i + 1}</td>
