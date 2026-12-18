@@ -1,3 +1,4 @@
+import { Logo } from "@/components/ui/Logo";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -142,9 +143,7 @@ export default async function DashboardPage({
       {/* ── Header (desktop only — mobile uses MobileNav in layout) ── */}
       <header className="sticky top-0 z-40 hidden border-b border-neutral-200 bg-white/90 backdrop-blur dark:border-white/[0.08] dark:bg-neutral-950/90 lg:block">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-8">
-          <span className="text-base font-medium tracking-tight text-neutral-900 dark:text-neutral-50">
-            {t.app.name}
-          </span>
+          <Logo />
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <UserMenu

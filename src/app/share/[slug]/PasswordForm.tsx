@@ -93,12 +93,8 @@ export function PasswordForm({
       <div className="w-full max-w-sm">
         {/* Logo */}
         <div className="mb-6 flex justify-center">
-          <div className="flex h-14 w-14 items-center justify-center rounded-2xl" style={{ background: 'var(--theme-text)' }}>
-            <svg className="h-7 w-7" style={{ color: 'var(--theme-bg)' }} viewBox="0 0 24 24" fill="currentColor">
-              <path d="M12 15.2A3.2 3.2 0 1 0 12 8.8a3.2 3.2 0 0 0 0 6.4Z" />
-              <path d="M9 3 7.17 5H4a2 2 0 0 0-2 2v12a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V7a2 2 0 0 0-2-2h-3.17L15 3H9Zm3 15a5 5 0 1 1 0-10 5 5 0 0 1 0 10Z" />
-            </svg>
-          </div>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/brand/icon.svg" alt="PhotoHouse" className="h-14 w-14" />
         </div>
 
         <div

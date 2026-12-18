@@ -1,5 +1,6 @@
 "use client";
 
+import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
@@ -85,12 +86,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
     <>
       {/* ── Mobile top header ─────────────────────────────────────────────────── */}
       <header className="flex h-14 items-center justify-between border-b border-neutral-200 bg-white px-4 dark:border-neutral-800 dark:bg-neutral-900 lg:hidden">
-        <Link
-          href="/dashboard"
-          className="text-base font-semibold text-neutral-900 dark:text-neutral-50"
-        >
-          PhotoHouse
-        </Link>
+        <Link href="/dashboard"><Logo /></Link>
 
         <div className="flex items-center gap-1">
           <ThemeToggle />
@@ -130,9 +126,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
           <div className="animate-slide-in-left absolute bottom-0 left-0 top-0 flex w-[280px] flex-col bg-white shadow-2xl dark:bg-neutral-900">
             {/* Drawer header */}
             <div className="flex h-14 shrink-0 items-center justify-between border-b border-neutral-200 px-4 dark:border-neutral-800">
-              <span className="text-base font-semibold text-neutral-900 dark:text-neutral-50">
-                PhotoHouse
-              </span>
+              <Logo />
               <button
                 onClick={() => setDrawerOpen(false)}
                 aria-label="Close navigation menu"
