@@ -31,9 +31,10 @@ export async function proxy(request: NextRequest) {
     token = { ...decoded, role: account.role };
   }
 
-  // Root → redirect based on auth state
+  // Root → the public home page, or the account's own home when signed in
   if (pathname === "/") {
-    const dest = !token ? "/login" : token.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
+    if (!token) return NextResponse.next();
+    const dest = token.role === "SUPER_ADMIN" ? "/admin" : "/dashboard";
     return NextResponse.redirect(new URL(dest, request.url));
   }
 

@@ -72,7 +72,7 @@ Stripe key. The dev compose has no `CRON_SECRET` default: set it in `.env.local`
 ```
 src/
   proxy.ts               # Route guard (Next 16's rename of middleware.ts; exports `proxy`).
-                         # / → login|dashboard|admin; auth pages → home if logged in;
+                         # / → home page (signed out) | dashboard | admin; auth pages → home if logged in;
                          # /dashboard,/admin → /login if not; /admin → /dashboard?error=access_denied if not SUPER_ADMIN
   app/
     (auth)/              # Login + register (register respects the signups-enabled platform setting)
@@ -88,6 +88,7 @@ src/
     share/[slug]/        # Public customer gallery (PASSWORD | PIN | NONE access, no NextAuth)
     share/[slug]/preview/  # Photographer preview of a gallery
     maintenance/         # Shown when maintenance mode is on (dashboard + share layouts check it)
+    page.tsx             # Public home page (parts in src/components/landing/, photos in public/landing/)
     pricing/             # Plan comparison and support contact
     api/auth/                       # NextAuth handler + force-signout (clears stale JWT cookies)
     api/download/[slug]/            # Streaming ZIP for customers

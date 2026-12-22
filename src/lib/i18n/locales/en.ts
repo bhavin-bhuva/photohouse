@@ -543,6 +543,79 @@ export const en = {
     },
   },
 
+  // ─── Public home page ──────────────────────────────────────────────────────
+  landing: {
+    meta: {
+      title: "PhotoHouse: photo galleries for wedding photographers",
+      description: "Upload a shoot and send one link. Clients find themselves with a selfie, pick favourites and download their photos.",
+    },
+    skip: "Skip to content",
+    navLabel: "Main",
+    footerLabel: "Footer",
+    nav: { gallery: "Gallery", clients: "For clients", plans: "Plans" },
+    start: "Create a free account",
+    hero: {
+      title: "Photo galleries for wedding photographers",
+      sub: (free: string) => `Upload the shoot and send one link. Your clients find themselves with a selfie, pick favourites and download. Your first ${free} is free.`,
+    },
+    ticker: ["Haldi", "Mehndi", "Sangeet", "Baraat", "Pheras", "Vidaai", "Reception"],
+    pause: "Pause the moving words",
+    gallery: {
+      title: "The gallery your client opens",
+      sub: "Your cover, your studio name, one of four themes or your own colours. Try a theme, then tap photos to pick them, as your client would.",
+      themeLabel: "Gallery theme",
+      themes: { minimal: "Minimal", dark: "Dark", cinematic: "Cinematic", warm: "Warm" },
+      studio: "Studio Aangan",
+      couple: "Meera & Kabir",
+      meta: "6 December 2026 · 486 photos",
+      hint: "Tap a photo to pick it",
+      downloadAll: "Or download everything as a ZIP",
+      selected: (n: number) => `${n} photo${n !== 1 ? "s" : ""} picked`,
+      photos: {
+        garlands: "A couple’s hands beneath flower garlands",
+        bride: "Bride in a gold sari, hands folded over gold bangles",
+        hands: "Bride and groom holding hands",
+        rings: "Hennaed hands with wedding rings",
+        chuda: "Red and white bridal bangles",
+        earring: "Blue and gold jhumka earring",
+        sofa: "Cream sofa on a floral wedding stage",
+        fire: "The sacred wedding fire",
+        palms: "Open palms reddened with alta",
+      },
+    },
+    client: {
+      title: "What clients do with one link",
+      note: "“This one on the album cover, please”",
+      rows: {
+        find: { title: "Find themselves", body: "A guest takes a selfie and sees the photos they are in. The selfie is deleted within about a day." },
+        pick: { title: "Pick favourites", body: "They tick photos, add a note to any of them and send you the list. You download the picks as one ZIP." },
+        open: { title: "Open it privately", body: "Lock a link with a password or a four-digit PIN, or leave it open. Set the day it expires." },
+        scan: { title: "Scan a card", body: "Print the gallery’s QR code on a card and leave it on the tables at the reception." },
+      },
+    },
+    studio: {
+      title: "Sort the burst before you share",
+      sub: "AI culling marks soft frames, closed eyes and near-duplicates. You have the final say on every photo. Part of Pay-as-you-go.",
+      frames: ["Out of focus", "Burst duplicate", "Best of the burst", "Burst duplicate"],
+      facts: [
+        { title: "Uploads that survive bad Wi-Fi", body: "An upload pauses when the connection drops and carries on when it is back." },
+        { title: "Your mark on downloads", body: "Add your logo or studio name as a watermark, with the position and strength you choose." },
+        { title: "Your team on the same events", body: "Invite the people you work with. They open the same events with their own login." },
+      ],
+    },
+    plans: {
+      title: "Two plans",
+      compare: "Compare the plans",
+      culling: "AI culling",
+      free: (events: string) => `${events}, with face search, selections, watermarks and every gallery theme.`,
+      price: (rupees: string) => `₹${rupees} per GB a month`,
+      payg: (free: string) => `Everything in Free plus AI culling. You are billed only for storage above ${free}, by daily use.`,
+    },
+    close: { line1: "share your", line2: "next shoot" },
+    credits: "Photo credits",
+    creditsNote: "Photographs from Wikimedia Commons, cropped. Studio and couple names are examples.",
+  },
+
   // ─── Public share page ─────────────────────────────────────────────────────
   sharePage: {
     passwordSubtitle: "Enter the password your photographer sent you",
