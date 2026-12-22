@@ -1,7 +1,7 @@
 # Review — 12. Team members (PH-14)
 
 - Reviewer: Antigravity (fresh `ponytail-review`)
-- Branch: `feature/team-members` (reviewed commit `3b5acbb`, app code `a4af58a`)
+- Branch: `feature/team-members` (initial review `3b5acbb` / app code `a4af58a`; re-review `708b539`)
 - Brief: `.ai/tasks/12-team-members.md`
 
 ## What this change does
@@ -41,7 +41,24 @@ No must-fix or should-fix findings.
 - Pre-existing follow-ups noted in the plan (out of scope here): admin deletion of an owner leaves studio members ownerless; `deleteS3Object`/`deleteS3Objects` in `src/lib/s3.ts` lack session/key checks.
 - Note for PR body: `payer.txt` grep output was attached by Builder on PH-14 and is included in the PR.
 
+## Re-review (`55c5730..708b539`)
+
+Reviewed the fix for Final reviewer's finding #1 (suspended studio owner leaving members signed in):
+
+- **`src/lib/account-status.ts`**: `activeAccount()` now selects `studioMember.studio.members` (`where: { role: "OWNER" }, take: 1`) -> `user.isSuspended` in the same single query and returns `null` when that owner is suspended. Confirmed both callers (`src/proxy.ts:17` and `src/lib/auth.ts:74`) revoke access immediately; `user.studioMember` being `null` (e.g., `SUPER_ADMIN`) or an unsuspended owner continues to work.
+- **`scripts/e2e/owner-suspension.test.ts`**: new isolated test verifies the proxy allows the member while the owner is active, redirects to `/api/auth/force-signout` once the owner is suspended, and `forceSignOut()` clears `next-auth.session-token` (`maxAge: 0`) and redirects to `/login`. Cleans up its mocks.
+- Scope check: `git diff --stat 55c5730...708b539` touches only `src/lib/account-status.ts` and `scripts/e2e/owner-suspension.test.ts`.
+- Minor note (not blocking): `CredentialsProvider.authorize` in `src/lib/auth.ts` is unchanged, so a member signing in fresh while their owner is suspended is bounced to `/login` on the very next request without a suspension reason message.
+
+### Re-review checks run on `708b539`
+
+- `npx tsx --test scripts/e2e/owner-suspension.test.ts`: passed (1/1).
+- `npx tsc --noEmit`: passed (exit 0).
+- `npm run lint`: 43 problems (19 errors, 24 warnings) — unchanged, below the `main` baseline of 51.
+- `npm run build`: passed (exit 0), printed `Route (app)` with `├ ƒ /dashboard/team` and `├ ƒ /join/[token]`.
+- `grep -rn "activeAccount" src/`: only `src/proxy.ts:17` and `src/lib/auth.ts:74`.
+
 ## Verdict
 
 Looks good. Ship.
-Not checked: `prisma migrate diff` locally (requires `--shadow-database-url`; verified on isolated PostgreSQL by Builder in `a4af58a`). Live `npm run e2e` not re-run by reviewer (passed 22/22 on `3b5acbb` on the dev stack).
+Not checked: live `npm run e2e` after `708b539` (dev browser 22/22 run was on `3b5acbb`; `708b539` verified with `scripts/e2e/owner-suspension.test.ts` and Builder's throwaway Postgres check). `prisma migrate diff` verified on throwaway Postgres 16 by Final reviewer on `55c5730`.
