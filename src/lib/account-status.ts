@@ -9,7 +9,28 @@ type Role = "PHOTOGRAPHER" | "SUPER_ADMIN";
  */
 export async function activeAccount(userId: string | undefined | null): Promise<{ role: Role } | null> {
   if (!userId) return null;
-  const user = await db.user.findUnique({ where: { id: userId }, select: { role: true, isSuspended: true } });
+  const user = await db.user.findUnique({
+    where: { id: userId },
+    select: {
+      role: true,
+      isSuspended: true,
+      studioMember: {
+        select: {
+          studio: {
+            select: {
+              members: {
+                where: { role: "OWNER" },
+                select: { user: { select: { isSuspended: true } } },
+                take: 1,
+              },
+            },
+          },
+        },
+      },
+    },
+  });
   if (!user || user.isSuspended) return null;
+  // A suspended owner cannot keep operating the studio through a member login.
+  if (user.studioMember?.studio.members[0]?.user.isSuspended) return null;
   return { role: user.role as Role };
 }
