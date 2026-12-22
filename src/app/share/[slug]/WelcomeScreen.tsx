@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -128,6 +129,7 @@ export function WelcomeScreen({
   filmstripPhotos = [],
   onContinue,
 }: WelcomeScreenProps) {
+  const t = useT();
   const isPlayfair = theme === "cinematic" || theme === "warm";
   const isDark = theme === "dark" || theme === "cinematic";
   const textColor = isDark || heroPhotoUrl ? "#ffffff" : (theme === "warm" ? "#2C1810" : "#0A0A0A");
@@ -268,7 +270,7 @@ export function WelcomeScreen({
       <style>{CSS_KEYFRAMES}</style>
 
       <div
-        className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-16 sm:py-20"
+        className="fixed inset-0 h-[100dvh] z-50 overflow-hidden bg-black"
         style={{
           ...themeBackground,
           opacity: phase === "exiting" ? 0 : 1,
@@ -303,119 +305,124 @@ export function WelcomeScreen({
           </>
         )}
 
-        {/* ── Top: Studio branding — delay 0ms ── */}
-        <div
-          className="relative z-10 flex flex-col items-center gap-3 text-center"
-          style={fadeStyle(0)}
-        >
-          {studioLogoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={studioLogoUrl}
-              alt={studioName}
-              className="object-contain drop-shadow-md"
-              style={{
-                maxHeight: 80,
-                maxWidth: 200,
-                filter: isDark || heroPhotoUrl ? "brightness(0) invert(1)" : "none",
-              }}
-              onError={(e) => { e.currentTarget.style.display = 'none' }}
-            />
-          ) : (
+        <div className="relative z-10 h-full w-full overflow-y-auto overscroll-contain pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+          <div className="flex min-h-full flex-col items-center justify-between px-6 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:py-20">
+            {/* ── Top: Studio branding — delay 0ms ── */}
             <div
-              className="flex h-16 w-16 items-center justify-center rounded-2xl text-base font-semibold tracking-wide shadow-lg"
-              style={{
-                background: brandColor,
-                color: "#fff",
-              }}
+              className="relative z-10 flex flex-col items-center gap-3 text-center"
+              style={fadeStyle(0)}
             >
-              {studioName.slice(0, 2).toUpperCase()}
-            </div>
-          )}
-          <p
-            className="text-lg font-medium"
-            style={{ color: mutedColor, letterSpacing: "0.15em" }}
-          >
-            {studioName}
-          </p>
-        </div>
-
-        {/* ── Center: Welcome message — delay 240ms ── */}
-        <div
-          className="relative z-10 max-w-xl text-center"
-          style={fadeStyle(240)}
-        >
-          {displayMessage && (
-            <p
-              className="leading-relaxed"
-              style={{
-                color: textColor,
-                fontSize: "clamp(20px, 3vw, 28px)",
-                fontFamily: isPlayfair
-                  ? "'Playfair Display', Georgia, serif"
-                  : "Inter, system-ui, sans-serif",
-                lineHeight: 1.65,
-              }}
-            >
-              {displayMessage}
-              {isTypewriter && !typingDone && (
-                <span
+              {studioLogoUrl ? (
+                // eslint-disable-next-line @next/next/no-img-element
+                <img
+                  src={studioLogoUrl}
+                  alt={studioName}
+                  className="object-contain drop-shadow-md"
                   style={{
-                    display: "inline-block",
-                    width: 2,
-                    height: "1em",
-                    background: textColor,
-                    marginLeft: 2,
-                    verticalAlign: "text-bottom",
-                    animation: "_ws_cursorBlink 1s step-end infinite",
+                    maxHeight: 80,
+                    maxWidth: 200,
+                    filter: isDark || heroPhotoUrl ? "brightness(0) invert(1)" : "none",
                   }}
+                  onError={(e) => { e.currentTarget.style.display = 'none' }}
                 />
+              ) : (
+                <div
+                  className="flex h-16 w-16 items-center justify-center rounded-2xl text-base font-semibold tracking-wide shadow-lg"
+                  style={{
+                    background: brandColor,
+                    color: "#fff",
+                  }}
+                >
+                  {studioName.slice(0, 2).toUpperCase()}
+                </div>
               )}
-            </p>
-          )}
-        </div>
+              <p
+                className="text-lg font-medium"
+                style={{ color: mutedColor, letterSpacing: "0.15em" }}
+              >
+                {studioName}
+              </p>
+            </div>
 
-        {/* ── Bottom: CTA — delay 380ms (or held until typing done) ── */}
-        <div
-          className="relative z-10 flex w-full flex-col items-center gap-5"
-          style={fadeStyle(buttonReady ? 380 : 9_999_000)}
-        >
-          {/* Decorative line */}
-          <div
-            className="h-px w-16"
-            style={{ background: brandColor, opacity: 0.8 }}
-          />
-
-          {/* CTA button */}
-          <button
-            onClick={handleContinue}
-            className="group flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
-            style={{
-              background: `var(--theme-accent, ${brandColor ?? "#d99a4e"})`,
-              color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#d99a4e")})`,
-              maxWidth: 320,
-              width: "100%",
-              justifyContent: "center",
-            }}
-          >
-            View your photos
-            <svg
-              className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-              viewBox="0 0 20 20"
-              fill="currentColor"
+            {/* ── Center: Welcome message — delay 240ms ── */}
+            <div
+              className="relative z-10 my-8 sm:my-0 max-w-xl wrap-anywhere text-center"
+              style={fadeStyle(240)}
             >
-              <path
-                fillRule="evenodd"
-                d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
-                clipRule="evenodd"
-              />
-            </svg>
-          </button>
+              {displayMessage && (
+                <p
+                  className="leading-relaxed"
+                  style={{
+                    color: textColor,
+                    fontSize: "clamp(20px, 3vw, 28px)",
+                    fontFamily: isPlayfair
+                      ? "'Playfair Display', Georgia, serif"
+                      : "Inter, system-ui, sans-serif",
+                    lineHeight: 1.65,
+                  }}
+                >
+                  {displayMessage}
+                  {isTypewriter && !typingDone && (
+                    <span
+                      style={{
+                        display: "inline-block",
+                        width: 2,
+                        height: "1em",
+                        background: textColor,
+                        marginLeft: 2,
+                        verticalAlign: "text-bottom",
+                        animation: "_ws_cursorBlink 1s step-end infinite",
+                      }}
+                    />
+                  )}
+                </p>
+              )}
+            </div>
 
-          {/* Powered-by footer */}
-          <p className="text-xs" style={{ color: mutedColor }}>
-            Powered by PhotoHouse
-          </p>
+            {/* ── Bottom: CTA — delay 380ms (or held until typing done) ── */}
+            <div
+              className="relative z-10 flex w-full flex-col items-center gap-5"
+              style={fadeStyle(buttonReady ? 380 : 9_999_000)}
+            >
+              {/* Decorative line */}
+              <div
+                className="h-px w-16"
+                style={{ background: brandColor, opacity: 0.8 }}
+              />
+
+              {/* CTA button */}
+              <button
+                onClick={handleContinue}
+                className="group max-sm:inset-ring max-sm:inset-ring-current/60 flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
+                style={{
+                  background: `var(--theme-accent, ${brandColor ?? "#d99a4e"})`,
+                  color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#d99a4e")})`,
+                  maxWidth: 320,
+                  width: "100%",
+                  justifyContent: "center",
+                }}
+              >
+                {t.welcomeScreen.viewPhotos}
+                <svg
+                  aria-hidden="true"
+                  className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
+                  viewBox="0 0 20 20"
+                  fill="currentColor"
+                >
+                  <path
+                    fillRule="evenodd"
+                    d="M3 10a.75.75 0 0 1 .75-.75h10.638L10.23 5.29a.75.75 0 1 1 1.04-1.08l5.5 5.25a.75.75 0 0 1 0 1.08l-5.5 5.25a.75.75 0 1 1-1.04-1.08l4.158-3.96H3.75A.75.75 0 0 1 3 10Z"
+                    clipRule="evenodd"
+                  />
+                </svg>
+              </button>
+
+              {/* Powered-by footer */}
+              <p className="text-xs" style={{ color: mutedColor }}>
+                {t.welcomeScreen.poweredBy}
+              </p>
+            </div>
+          </div>
         </div>
       </div>
     </>

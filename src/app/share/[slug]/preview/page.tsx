@@ -284,7 +284,7 @@ export default async function PreviewPage({
 
       {/* ── Floating preview badge ── */}
       <div
-        className="fixed bottom-4 right-4 z-[60] max-w-[240px] rounded-full px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm"
+        className="fixed bottom-[calc(1rem+env(safe-area-inset-bottom))] right-[calc(1rem+env(safe-area-inset-right))] z-[60] max-w-[240px] rounded-full px-4 py-2 text-xs font-medium text-white shadow-lg backdrop-blur-sm"
         style={{ background: "rgba(0,0,0,0.65)" }}
       >
         Preview Mode — Customers won&apos;t see this

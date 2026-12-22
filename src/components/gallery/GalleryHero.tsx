@@ -76,7 +76,7 @@ export function GalleryHero({ coverUrl, brandColor, logoUrl, studioName, title, 
     </header>
   ) : (
     <header style={{ borderBottom: "1px solid var(--theme-border)" }}>
-      <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-16 sm:px-8 sm:pt-24">{text}</div>
+      <div className="mx-auto w-full max-w-6xl px-4 pb-8 pt-[calc(4rem+env(safe-area-inset-top))] sm:px-8 sm:pt-24">{text}</div>
     </header>
   );
 }

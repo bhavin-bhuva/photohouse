@@ -168,7 +168,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
       />
 
       {/* Panel — bottom sheet on mobile (90vh), centered modal on sm+ */}
-      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)' }}>
+      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)' }}>
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--theme-border)' }}>
           <h2 className="text-base font-semibold" style={{ color: 'var(--theme-text)' }}>

@@ -383,6 +383,10 @@ export const gu: Translations = {
   },
 
   // ─── Find My Photos (face search on share page) ───────────────────────────
+  welcomeScreen: {
+    viewPhotos: "તમારા ફોટા જુઓ",
+    poweredBy: "PhotoHouse દ્વારા સંચાલિત",
+  },
   faceSearch: {
     buttonLabel: "મારા ફોટો શોધો",
     modalTitle: "તમારા ફોટો શોધો",

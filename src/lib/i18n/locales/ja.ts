@@ -383,6 +383,10 @@ export const ja: Translations = {
   },
 
   // ─── Find My Photos (face search on share page) ───────────────────────────
+  welcomeScreen: {
+    viewPhotos: "写真を見る",
+    poweredBy: "PhotoHouse 提供",
+  },
   faceSearch: {
     buttonLabel: "自分の写真を探す",
     modalTitle: "あなたの写真を見つける",
