@@ -1,4 +1,4 @@
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { resolveEventLimit } from "@/lib/plans";
 import { Logo } from "@/components/ui/Logo";
 import { getServerSession } from "next-auth";
@@ -40,10 +40,12 @@ export default async function DashboardPage({
     getServerSession(authOptions),
   ]);
   if (!session) redirect("/login");
+  const seat = await studioSeat(session.user.id);
+  if (!seat) redirect("/api/auth/force-signout");
 
   const [user, studioEvents, eventLimits] = await Promise.all([
     db.user.findUnique({
-      where: { id: session.user.id },
+      where: { id: seat.ownerId },
       include: {
         subscription: true,
       },
@@ -79,7 +81,7 @@ export default async function DashboardPage({
   const eventLimit = resolveEventLimit(plan, eventLimits, user.maxEventsOverride);
 
   const { used: storageUsed, limit: storageLimit, percentUsed: storagePercent, customStorageLimit } =
-    await checkStorageLimit(session.user.id, 0);
+    await checkStorageLimit(seat.ownerId, 0);
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
   const atEventLimit = eventLimit !== null && studioEvents.length >= eventLimit;
@@ -144,8 +146,9 @@ export default async function DashboardPage({
           <div className="flex items-center gap-2">
             <ThemeToggle />
             <UserMenu
-              name={user.name}
-              email={user.email ?? ""}
+              isOwner={seat.role === "OWNER"}
+              name={session.user.name ?? null}
+              email={session.user.email ?? ""}
               locale={locale}
             />
           </div>
@@ -188,12 +191,12 @@ export default async function DashboardPage({
             <h1 className="text-2xl font-medium tracking-tight text-neutral-900 dark:text-neutral-50 sm:text-[28px]">
               {t.dashboard.title}
             </h1>
-            <Link
+            {seat.role === "OWNER" && <Link
               href="/dashboard/billing"
               className="mt-1 inline-block text-sm text-neutral-500 transition-colors hover:text-neutral-900 dark:text-neutral-400 dark:hover:text-neutral-100"
             >
               {t.dashboard.planBadge(t.pricing.plans[plan === "FREE" ? "free" : "payg"].name)}
-            </Link>
+            </Link>}
           </div>
           <div className="flex items-center gap-4">
             {(showArchived || archivedEvents.length > 0) && (

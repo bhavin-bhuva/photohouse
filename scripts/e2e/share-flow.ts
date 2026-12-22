@@ -154,7 +154,7 @@ async function main() {
           const response = await other.goto(eventUrl + suffix);
           // Streamed Next.js pages may send 200 before rendering the 404 boundary.
           const missing = response?.status() === 404 ||
-            (response?.status() === 200 && await other.getByRole("heading", { name: "404" }).isVisible());
+            (response?.status() === 200 && await other.getByRole("heading", { name: "404" }).waitFor({ timeout: 15_000 }).then(() => true, () => false));
           check(`other studio receives 404 on ${eventPath}${suffix}`, missing);
         }
         const result = await context.request.get(BASE + preview, { maxRedirects: 0 });
@@ -212,6 +212,47 @@ async function main() {
     await stranger.goto(`${BASE}/login`);
     const s = await status(stranger, photoId);
     check("no share cookie is refused (401)", s === 401, `HTTP ${s}`);
+
+    // Team membership and revocation, with a separate session for the invitee.
+    const memberEmail = `e2e-member-${Date.now()}@example.test`;
+    const memberPassword = crypto.randomUUID();
+    const teamUrl = `${BASE}/dashboard/team`;
+    await ph.goto(teamUrl, { waitUntil: "networkidle" });
+    await ph.fill('input[name="email"]', memberEmail);
+    await ph.getByRole("button", { name: "Create invite link" }).click();
+    const invite = await ph.locator("input[readonly]").inputValue();
+    const memberContext = await browser.newContext();
+    try {
+      const member = await memberContext.newPage();
+      await member.goto(invite, { waitUntil: "networkidle" });
+      await member.fill('input[name="name"]', "Studio member");
+      await member.fill('input[name="password"]', memberPassword);
+      await member.click('button[type="submit"]');
+      await member.waitForURL(`${BASE}/login?registered=true`);
+      await member.goto(invite);
+      check("used invite is invalid", await member.getByText(/invite link is invalid/i).isVisible());
+      await member.goto(`${BASE}/login`, { waitUntil: "networkidle" });
+      await member.fill('input[name="email"]', memberEmail);
+      await member.fill('input[name="password"]', memberPassword);
+      await member.click('button[type="submit"]');
+      await member.waitForURL(`${BASE}/dashboard`);
+      const response = await member.goto(eventUrl);
+      check("member opens owner event", response?.status() === 200 && await member.getByText(title).first().isVisible());
+      for (const path of ["billing", "team"]) {
+        const denied = await member.goto(`${BASE}/dashboard/${path}`);
+        check(`member denied ${path}`, denied?.url() === `${BASE}/dashboard?error=access_denied`);
+      }
+      await ph.goto(teamUrl, { waitUntil: "networkidle" });
+      const row = ph.getByText(memberEmail, { exact: true }).locator("../..");
+      await row.getByRole("button", { name: "Remove" }).click();
+      await ph.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
+      // the confirm dialog repeats the email, so wait until no copy is left
+      await ph.getByText(memberEmail, { exact: true }).first().waitFor({ state: "detached" });
+      await member.goto(eventUrl);
+      check("removed member signed out", new URL(member.url()).pathname === "/login");
+    } finally {
+      await memberContext.close();
+    }
   } catch (e) {
     check("flow completed", false, (e as Error).message.split("\n")[0]);
     await ph.screenshot({ path: path.join(OUT, "failure-photographer.png"), fullPage: true }).catch(() => {});

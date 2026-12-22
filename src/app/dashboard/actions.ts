@@ -1,6 +1,6 @@
 "use server";
 
-import { studioIdFor } from "@/lib/studio-access";
+import { studioSeat } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -17,6 +17,8 @@ export async function createEventAction(
 ): Promise<CreateEventState> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const name = (formData.get("name") as string)?.trim();
   const date = (formData.get("date") as string)?.trim();
@@ -26,7 +28,7 @@ export async function createEventAction(
   if (!date) return { error: "Event date is required." };
 
   const user = await db.user.findUnique({
-    where: { id: session.user.id },
+    where: { id: seat.ownerId },
     include: {
       subscription: true,
       _count: { select: { events: true } },
@@ -43,16 +45,13 @@ export async function createEventAction(
     };
   }
 
-  const studioId = await studioIdFor(session.user.id);
-  if (!studioId) return { error: "Your account has no studio. Contact support." };
-
   await db.event.create({
     data: {
       name,
       date: new Date(date),
       description,
-      studioId,
-      userId: session.user.id,
+      studioId: seat.studioId,
+      userId: seat.ownerId,
     },
   });
 

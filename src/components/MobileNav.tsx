@@ -1,4 +1,5 @@
 "use client";
+import { useT } from "@/lib/i18n";
 
 import { Logo } from "@/components/ui/Logo";
 import Link from "next/link";
@@ -56,8 +57,12 @@ const NAV_LINKS = [
   },
 ];
 
-export function MobileNav({ name, email }: { name: string | null; email: string }) {
+export function MobileNav({ name, email, isOwner }: { isOwner: boolean; name: string | null; email: string }) {
   const pathname = usePathname();
+  const t = useT();
+  const links = isOwner
+    ? [...NAV_LINKS, { href: "/dashboard/team", label: t.team.title, icon: <span aria-hidden>♟</span> }]
+    : NAV_LINKS.filter(link => link.href !== "/dashboard/billing");
   const [drawerOpen, setDrawerOpen] = useState(false);
   const initials = getInitials(name, email);
 
@@ -141,7 +146,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
             {/* Nav links */}
             <nav className="flex-1 overflow-y-auto p-3">
               <ul className="space-y-1">
-                {NAV_LINKS.map((link) => {
+                {links.map((link) => {
                   const active = isActive(link);
                   return (
                     <li key={link.label}>
@@ -189,7 +194,7 @@ export function MobileNav({ name, email }: { name: string | null; email: string 
         className="fixed bottom-0 left-0 right-0 z-50 flex border-t border-neutral-200 bg-white dark:border-neutral-800 dark:bg-neutral-900 lg:hidden"
         style={{ paddingBottom: "env(safe-area-inset-bottom)" }}
       >
-        {NAV_LINKS.map((link) => {
+        {links.map((link) => {
           const active = isActive(link);
           return (
             <Link

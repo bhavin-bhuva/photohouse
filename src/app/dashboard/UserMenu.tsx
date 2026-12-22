@@ -195,10 +195,12 @@ const LOCALES: { code: Locale; label: string; flag: string }[] = [
 // ─── UserMenu ─────────────────────────────────────────────────────────────────
 
 export function UserMenu({
+  isOwner,
   name,
   email,
   locale,
 }: {
+  isOwner: boolean;
   name: string | null;
   email: string;
   locale: Locale;
@@ -340,7 +342,14 @@ export function UserMenu({
 
             <div className="my-1 border-t border-neutral-100 dark:border-neutral-800" />
 
-            {/* Billing */}
+            {isOwner && <>
+            <Link
+              href="/dashboard/team"
+              onClick={() => setOpen(false)}
+              className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-sm text-neutral-700 transition-colors hover:bg-neutral-50 dark:text-neutral-300 dark:hover:bg-neutral-800/50"
+            >
+              {t.team.title}
+            </Link>
             <Link
               href="/dashboard/billing"
               onClick={() => setOpen(false)}
@@ -352,6 +361,7 @@ export function UserMenu({
               {t.userMenu.billing}
             </Link>
 
+            </>}
             {/* Change password */}
             <button
               onClick={() => { setOpen(false); setChangePwOpen(true); }}

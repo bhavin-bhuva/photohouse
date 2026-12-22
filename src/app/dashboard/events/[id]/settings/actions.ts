@@ -1,6 +1,6 @@
 "use server";
 
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -335,6 +335,8 @@ export async function deleteEventAction(
 ): Promise<{ error?: string; deleted?: true }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
     where: { id: eventId, ...eventAccess(session.user.id) },
@@ -382,7 +384,7 @@ export async function deleteEventAction(
   // Delete event (cascades: photos, shared links, face data, culling jobs, etc.). Under the user's row
   // lock, like upload completion, and subtracting only finished photos (unfinished uploads were never
   // added to the counter), read inside the lock so an upload finishing now is counted correctly.
-  const userId = session.user.id;
+  const userId = seat.ownerId;
   await db.$transaction(async (tx) => {
     await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${userId} FOR UPDATE`;
     const agg = await tx.photo.aggregate({ where: { eventId, status: "READY" }, _sum: { size: true } });

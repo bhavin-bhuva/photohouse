@@ -1,3 +1,4 @@
+import { studioSeat } from "@/lib/studio-access";
 import Link from "next/link";
 import { redirect } from "next/navigation";
 import { getServerSession } from "next-auth";
@@ -12,6 +13,7 @@ import { ThemeToggle } from "@/components/ui/ThemeToggle";
 export default async function ProfilePage() {
   const [t, session] = await Promise.all([getServerT(), getServerSession(authOptions)]);
   if (!session) redirect("/login");
+  const isOwner = (await studioSeat(session.user.id))?.role === "OWNER";
 
   const user = await db.user.findUnique({
     where: { id: session.user.id },
@@ -60,7 +62,7 @@ export default async function ProfilePage() {
           </section>
 
           {/* Studio branding */}
-          <section className="overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
+          {isOwner && <section className="overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
             <h2 className="mb-6 text-xs font-semibold text-neutral-400 dark:text-neutral-500">
               {t.profile.studio.title}
             </h2>
@@ -78,11 +80,11 @@ export default async function ProfilePage() {
                 watermarkOpacity:  sp?.watermarkOpacity  ?? 55,
               }}
             />
-          </section>
+          </section>}
         </div>
 
         {/* ── Watermark settings — full width ── */}
-        <section className="overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
+        {isOwner && <section className="overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">
           <h2 className="mb-6 text-xs font-semibold text-neutral-400 dark:text-neutral-500">
             {t.profile.watermark.title}
           </h2>
@@ -95,7 +97,7 @@ export default async function ProfilePage() {
               watermarkOpacity:  sp?.watermarkOpacity  ?? 55,
             }}
           />
-        </section>
+        </section>}
 
         {/* ── Appearance ── */}
         <section id="appearance" className="overflow-hidden rounded-2xl bg-white p-6 ring-1 ring-neutral-200 dark:bg-neutral-900 dark:ring-neutral-800">

@@ -1,4 +1,5 @@
 "use server";
+import { studioSeat } from "@/lib/studio-access";
 
 import { revalidatePath } from "next/cache";
 import { getServerSession } from "next-auth";
@@ -32,6 +33,8 @@ export async function updateStudioProfileAction(
 ): Promise<ActionResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (seat?.role !== "OWNER") return { error: "Only the studio owner can change branding." };
 
   const studioName = (formData.get("studioName") as string)?.trim();
   if (!studioName) return { error: "Studio name is required." };
@@ -46,8 +49,8 @@ export async function updateStudioProfileAction(
   };
 
   await db.studioProfile.upsert({
-    where:  { userId: session.user.id },
-    create: { userId: session.user.id, ...data },
+    where:  { userId: seat.ownerId },
+    create: { userId: seat.ownerId, ...data },
     update: data,
   });
 
@@ -61,6 +64,8 @@ export async function updateWatermarkSettingsAction(
 ): Promise<ActionResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (seat?.role !== "OWNER") return { error: "Only the studio owner can change branding." };
 
   const rawOpacity = parseInt(formData.get("watermarkOpacity") as string, 10);
 
@@ -72,8 +77,8 @@ export async function updateWatermarkSettingsAction(
   };
 
   await db.studioProfile.upsert({
-    where:  { userId: session.user.id },
-    create: { userId: session.user.id, studioName: "", ...data },
+    where:  { userId: seat.ownerId },
+    create: { userId: seat.ownerId, studioName: "", ...data },
     update: data,
   });
 
@@ -84,13 +89,15 @@ export async function updateWatermarkSettingsAction(
 export async function saveLogoKeyAction(key: string): Promise<ActionResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (seat?.role !== "OWNER") return { error: "Only the studio owner can change branding." };
   // Only a logo uploaded by this user (getPresignedLogoUploadUrl's prefix): any other key would be signed
   // for viewing and used in watermarks, exposing another user's photo.
-  if (!key.startsWith(`branding/${session.user.id}/logo/`) || key.includes("..")) return { error: "Invalid logo." };
+  if (!key.startsWith(`branding/${seat.ownerId}/logo/`) || key.includes("..")) return { error: "Invalid logo." };
 
   await db.studioProfile.upsert({
-    where:  { userId: session.user.id },
-    create: { userId: session.user.id, studioName: "", logoS3Key: key },
+    where:  { userId: seat.ownerId },
+    create: { userId: seat.ownerId, studioName: "", logoS3Key: key },
     update: { logoS3Key: key },
   });
 

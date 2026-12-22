@@ -38,3 +38,11 @@ Register a second photographer at `/register` on the dev stack. Set `E2E_OTHER_E
 `npm run e2e`. A fresh browser context checks that the second studio cannot list the event,
 open its detail, settings or selections pages, or get a gallery cookie via preview.
 Omit both variables to skip this check.
+
+## Team membership
+
+Use a studio owner for the first login. The run creates a single-use link for a temporary
+member and joins in a separate browser context. It checks link reuse, access to the owner's
+event, and denial of Billing and Team. The owner removes the member (deleting the test login)
+and the next event request must go to login. If interrupted after joining, remove the
+`e2e-member-…@example.test` account from Team.
