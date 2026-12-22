@@ -13,7 +13,7 @@ export function ThemeSwitcher() {
     ['minimal', 'dark', 'cinematic', 'warm', 'ocean', 'forest']
 
   return (
-    <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-6 z-40">
+    <div className="fixed bottom-[calc(1.5rem+env(safe-area-inset-bottom))] right-[calc(1.5rem+env(safe-area-inset-right))] z-40">
 
       {/* Theme picker panel */}
       {open && (

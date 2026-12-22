@@ -9,7 +9,10 @@ export default async function ShareLayout({ children }: { children: React.ReactN
     redirect("/maintenance");
   }
   return (
-    <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+    <div
+      className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]"
+      style={{ backgroundColor: "var(--g-bg)" }}
+    >
       {children}
     </div>
   );
