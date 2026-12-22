@@ -20,7 +20,7 @@ export async function GET(
   { params }: { params: Promise<{ slug: string }> }
 ) {
   const { slug } = await params;
-  const galleryUrl = new URL(`/share/${slug}`, req.url);
+  const galleryUrl = new URL(`/share/${slug}`, process.env.NEXTAUTH_URL ?? req.url);
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const link = await db.sharedLink.findUnique({

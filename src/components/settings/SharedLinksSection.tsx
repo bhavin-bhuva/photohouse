@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, useTransition } from "react";
+import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
 import { useRouter } from "next/navigation";
@@ -59,7 +59,7 @@ export type EventGroupWithCount = {
 type DrawerState =
   | { mode: "closed" }
   | { mode: "create" }
-  | { mode: "edit"; link: SharedLinkRow };
+  | { mode: "edit"; link: SharedLinkRow; focus?: "qr" };
 
 type DrawerForm = {
   accessType: AccessType;
@@ -215,7 +215,7 @@ function LinkCard({
 }: {
   link: SharedLinkRow;
   baseUrl: string;
-  onEdit: (link: SharedLinkRow) => void;
+  onEdit: (link: SharedLinkRow, focus?: "qr") => void;
   onRevoked: (id: string) => void;
 }) {
   const [revoking, setRevoking] = useState(false);
@@ -322,9 +322,7 @@ function LinkCard({
       {/* Action row */}
       <div className="mt-3 flex items-center gap-2">
         <button
-          onClick={() => {
-            window.open(`/api/preview/${link.id}`, "_blank", "noopener,noreferrer");
-          }}
+          onClick={() => onEdit(link, "qr")}
           className="flex items-center gap-1.5 rounded-lg border border-neutral-200 px-3 py-1.5 text-xs font-medium text-neutral-600 transition-colors hover:bg-neutral-50 dark:border-neutral-800 dark:text-neutral-400 dark:hover:bg-neutral-900"
         >
           <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
@@ -402,6 +400,13 @@ function CreateEditDrawer({
   const t = useT();
   const isEdit = drawerState.mode === "edit";
   const editLink = isEdit ? drawerState.link : null;
+  const qrSection = useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    if (drawerState.mode === "edit" && drawerState.focus === "qr") {
+      qrSection.current?.scrollIntoView({ block: "start" });
+    }
+  }, [drawerState]);
 
   const [isPending, startSaveTransition] = useTransition();
   const [formError, setFormError] = useState("");
@@ -837,67 +842,69 @@ function CreateEditDrawer({
 
           {/* ── 7. QR Card (edit mode only) ── */}
           {isEdit && editLink && (
-            <DrawerSection label="QR card">
-              <div className="space-y-4">
-                {/* Scale down the 300×191 card to ~200px wide */}
-                <div className="flex justify-center">
-                  <div style={{ width: 200, height: 127, overflow: "hidden" }}>
-                    <div style={{ transform: "scale(0.667)", transformOrigin: "top left", width: 300, height: 191 }}>
-                      <QRCardPreview
-                        galleryUrl={galleryUrl}
-                        eventTitle={eventTitle}
-                        studioName={studioName}
-                        brandColor={brandColor}
-                        showPin={form.showPinOnCard && editLink.accessType === "PIN"}
-                        pin={editPin ?? undefined}
-                        customMessage={form.cardMessage}
-                      />
+            <div ref={qrSection}>
+              <DrawerSection label="QR card">
+                <div className="space-y-4">
+                  {/* Scale down the 300×191 card to ~200px wide */}
+                  <div className="flex justify-center">
+                    <div style={{ width: 200, height: 127, overflow: "hidden" }}>
+                      <div style={{ transform: "scale(0.667)", transformOrigin: "top left", width: 300, height: 191 }}>
+                        <QRCardPreview
+                          galleryUrl={galleryUrl}
+                          eventTitle={eventTitle}
+                          studioName={studioName}
+                          brandColor={brandColor}
+                          showPin={form.showPinOnCard && editLink.accessType === "PIN"}
+                          pin={editPin ?? undefined}
+                          customMessage={form.cardMessage}
+                        />
+                      </div>
                     </div>
                   </div>
-                </div>
 
-                <div>
-                  <div className="mb-1 flex items-center justify-between">
-                    <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Card message</label>
-                    <span className="text-[11px] text-neutral-400">{form.cardMessage.length}/40</span>
+                  <div>
+                    <div className="mb-1 flex items-center justify-between">
+                      <label className="text-xs font-medium text-neutral-600 dark:text-neutral-400">Card message</label>
+                      <span className="text-[11px] text-neutral-400">{form.cardMessage.length}/40</span>
+                    </div>
+                    <input
+                      type="text"
+                      value={form.cardMessage}
+                      onChange={(e) => setField("cardMessage", e.target.value.slice(0, 40))}
+                      placeholder="Custom message"
+                      className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500"
+                    />
                   </div>
-                  <input
-                    type="text"
-                    value={form.cardMessage}
-                    onChange={(e) => setField("cardMessage", e.target.value.slice(0, 40))}
-                    placeholder="Custom message"
-                    className="w-full rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-sm text-neutral-900 placeholder-neutral-400 focus:border-neutral-500 focus:outline-none dark:border-neutral-700 dark:bg-neutral-900 dark:text-neutral-50 dark:placeholder-neutral-500"
-                  />
-                </div>
 
-                <div className="flex flex-wrap gap-2">
-                  {(["card", "a4", "qr"] as const).map((type) => (
-                    <button
-                      key={type}
-                      onClick={() => handleQrDownload(type)}
-                      disabled={!!qrGenerating}
-                      className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
-                    >
-                      {qrGenerating === type ? (
-                        <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
-                          <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
-                          <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
-                        </svg>
-                      ) : (
-                        <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
-                          <path fillRule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v7.22l2.47-2.47a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0L5.72 9.56a.75.75 0 0 1 1.06-1.06l2.47 2.47V3.75A.75.75 0 0 1 10 3ZM3.75 15a.75.75 0 0 0 0 1.5h12.5a.75.75 0 0 0 0-1.5H3.75Z" clipRule="evenodd" />
-                        </svg>
-                      )}
-                      {qrGenerating === type ? "Generating…" :
-                        type === "card" ? "Download PNG card" :
-                        type === "a4" ? "Download A4 sheet" :
-                        "Download QR Only"}
-                    </button>
-                  ))}
+                  <div className="flex flex-wrap gap-2">
+                    {(["card", "a4", "qr"] as const).map((type) => (
+                      <button
+                        key={type}
+                        onClick={() => handleQrDownload(type)}
+                        disabled={!!qrGenerating}
+                        className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
+                      >
+                        {qrGenerating === type ? (
+                          <svg className="h-3.5 w-3.5 animate-spin" viewBox="0 0 24 24" fill="none">
+                            <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4" />
+                            <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 0 1 8-8v4l3-3-3-3v4a8 8 0 1 0 8 8h-4l3 3 3-3h-4a8 8 0 0 1-8 8A8 8 0 0 1 4 12Z" />
+                          </svg>
+                        ) : (
+                          <svg className="h-3.5 w-3.5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fillRule="evenodd" d="M10 3a.75.75 0 0 1 .75.75v7.22l2.47-2.47a.75.75 0 1 1 1.06 1.06l-3.75 3.75a.75.75 0 0 1-1.06 0L5.72 9.56a.75.75 0 0 1 1.06-1.06l2.47 2.47V3.75A.75.75 0 0 1 10 3ZM3.75 15a.75.75 0 0 0 0 1.5h12.5a.75.75 0 0 0 0-1.5H3.75Z" clipRule="evenodd" />
+                          </svg>
+                        )}
+                        {qrGenerating === type ? "Generating…" :
+                          type === "card" ? "Download PNG card" :
+                          type === "a4" ? "Download A4 sheet" :
+                          "Download QR Only"}
+                      </button>
+                    ))}
+                  </div>
+                  {qrError && <p className="text-xs text-red-500">{qrError}</p>}
                 </div>
-                {qrError && <p className="text-xs text-red-500">{qrError}</p>}
-              </div>
-            </DrawerSection>
+              </DrawerSection>
+            </div>
           )}
 
           {/* ── Error ── */}
@@ -980,9 +987,9 @@ export function SharedLinksSection({
     setDrawerState({ mode: "create" });
   }
 
-  function openEdit(link: SharedLinkRow) {
+  function openEdit(link: SharedLinkRow, focus?: "qr") {
     setForm(formFromLink(link));
-    setDrawerState({ mode: "edit", link });
+    setDrawerState({ mode: "edit", link, focus });
   }
 
   function closeDrawer() {
