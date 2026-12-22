@@ -1,6 +1,6 @@
 /* eslint-disable @next/next/no-img-element */
 // Public home page. Signed-in visitors never see it: proxy.ts sends them to their dashboard.
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import { Gabarito } from "next/font/google";
 import Link from "next/link";
 import { Check, Lock, Search, X } from "lucide-react";
@@ -10,13 +10,15 @@ import s from "@/components/landing/landing.module.css";
 import { Logo } from "@/components/ui/Logo";
 import { billingSettings } from "@/lib/billing";
 import { getServerT } from "@/lib/i18n/server";
-import { getEventLimits, getPlanStorageLimits, getSetting, SETTING_KEYS } from "@/lib/platform-settings";
+import { getEventLimits, getPlanStorageLimits, getSetting, isSignupsEnabled, SETTING_KEYS } from "@/lib/platform-settings";
 import { generateQRCodeDataURL } from "@/lib/qrGenerator";
 import { formatStorageSize } from "@/lib/storage";
 
 const display = Gabarito({ subsets: ["latin"], weight: "800", variable: "--font-display" });
 
 const SITE = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
+
+export const viewport: Viewport = { themeColor: "#0A0A0A" };
 
 export async function generateMetadata(): Promise<Metadata> {
   const { title, description } = (await getServerT()).landing.meta;
@@ -53,18 +55,24 @@ function Thumb({ name, className }: { name: string; className?: string }) {
 }
 
 export default async function HomePage() {
-  const [all, storage, events, billing, support, qr] = await Promise.all([
+  const [all, storage, events, billing, support, signups, qr] = await Promise.all([
     getServerT(),
     getPlanStorageLimits(),
     getEventLimits(),
     billingSettings(),
     getSetting(SETTING_KEYS.SUPPORT_EMAIL),
+    isSignupsEnabled(),
     generateQRCodeDataURL(SITE, { size: 240 }),
   ]);
   const t = all.landing;
   const free = formatStorageSize(storage.FREE);
   const freeEvents = events.FREE ? all.pricing.features.events(String(events.FREE)) : all.pricing.unlimited;
   const email = support.trim();
+
+  // With signups switched off the register form refuses everyone: offer sign-in instead.
+  const action = (
+    <Link href={signups ? "/register" : "/login"} className={s.button}>{signups ? t.start : all.nav.signIn}</Link>
+  );
 
   const visuals = {
     find: (
@@ -116,7 +124,7 @@ export default async function HomePage() {
           <h1><span className={s.srOnly}>{t.hero.title}</span><Lettering /></h1>
           <div className={s.heroFoot}>
             <p>{t.hero.sub(free)}</p>
-            <Link href="/register" className={s.button}>{t.start}</Link>
+            {action}
           </div>
         </section>
 
@@ -211,7 +219,7 @@ export default async function HomePage() {
 
         <section className={`${s.section} ${s.close}`}>
           <h2>{t.close.line1}<br /><span>{t.close.line2}</span></h2>
-          <Link href="/register" className={s.button}>{t.start}</Link>
+          {action}
         </section>
       </main>
 

@@ -7,8 +7,9 @@ import { PREDEFINED_THEMES, themeToCssVars } from "@/lib/gallery-theme";
 import { useT } from "@/lib/i18n";
 import s from "./landing.module.css";
 
-type Theme = keyof typeof PREDEFINED_THEMES;
-const THEMES = Object.keys(PREDEFINED_THEMES) as Theme[];
+// The ready-made themes a photographer can choose in event settings (GALLERY_THEMES in lib/plans.ts).
+const THEMES = ["minimal", "dark", "cinematic", "warm"] as const;
+type Theme = (typeof THEMES)[number];
 
 const COLUMNS = [
   [["bride", 900, 1200], ["hands", 900, 600]],

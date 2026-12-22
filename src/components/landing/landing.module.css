@@ -1,5 +1,5 @@
 /* Public home page. Always the darkroom: near-black, warm white, one amber; the photographs bring the colour. */
-html:has(.page) { background: #0A0A0A; color-scheme: dark; scroll-behavior: smooth; }
+html:has(.page) { background: #0A0A0A; color-scheme: dark; }
 
 .page {
   --ink: #F5F1E8;
@@ -80,13 +80,13 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; scroll-behavior: smoo
 @keyframes slide { to { transform: translateX(-50%); } }
 
 /* ── Sections ── */
-.section { padding: 128px var(--pad); border-bottom: 1px solid var(--line); scroll-margin-top: 0; }
+.section { padding: 128px var(--pad); border-bottom: 1px solid var(--line); }
 .head { display: grid; grid-template-columns: 7fr 5fr; gap: 24px 48px; align-items: end; margin-bottom: 56px; }
 .head p { color: var(--ink-2); text-wrap: pretty; }
 
 /* ── The gallery ── */
 .themes { display: flex; flex-wrap: wrap; gap: 4px 24px; margin-bottom: 24px; }
-.theme { display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; color: var(--ink-2); cursor: pointer; }
+.theme { position: relative; display: inline-flex; align-items: center; gap: 12px; min-height: 44px; font-size: 16px; color: var(--ink-2); cursor: pointer; }
 .theme input { position: absolute; opacity: 0; }
 .swatch { width: 28px; height: 28px; border-radius: 50%; border: 1px solid rgba(245, 241, 232, 0.35); }
 .theme:hover, .theme:has(:checked) { color: var(--ink); }
@@ -101,10 +101,10 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; scroll-behavior: smoo
 .coverTitle { font-size: clamp(32px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
 .meta { margin-top: 8px; font-family: var(--font-geist-mono), monospace; font-size: 14px; font-variant-numeric: tabular-nums; }
 .demoBar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding: 20px 32px; font-size: 16px; color: var(--g-text-2); }
-.zip { display: inline-flex; align-items: center; gap: 8px; flex: none; padding: 10px 16px; border-radius: 8px; background: var(--g-accent); color: var(--g-accent-text); font-size: 14px; font-weight: 500; }
+.zip { display: inline-flex; align-items: center; gap: 8px; }
 .masonry { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; padding: 0 32px 32px; align-items: start; }
 .masonry > div { display: grid; gap: 12px; }
-.photo { position: relative; display: block; width: 100%; overflow: hidden; border-radius: 8px; cursor: pointer; }
+.photo { scroll-margin-block: 24px 96px; position: relative; display: block; width: 100%; overflow: hidden; border-radius: 8px; cursor: pointer; }
 .photo img { display: block; width: 100%; height: auto; transition: transform 400ms var(--ease); }
 .photo:hover img { transform: scale(1.03); }
 .photo[aria-pressed="true"] { box-shadow: 0 0 0 3px var(--g-bg), 0 0 0 6px var(--g-accent); }
@@ -156,7 +156,7 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; scroll-behavior: smoo
 .plans li + li { padding-left: 48px; border-left: 1px solid var(--line); }
 .plans h3 { color: var(--ink-2); }
 .plans p { max-width: 44ch; color: var(--ink-2); }
-.plans .figure { margin: 16px 0 20px; font-size: clamp(48px, 6vw, 88px); line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
+.plans .figure { margin: 16px 0 20px; max-width: none; font-size: clamp(40px, 4.6vw, 68px); line-height: 1; letter-spacing: -0.03em; color: var(--ink); }
 .plans li + li .figure { color: var(--amber); }
 
 /* ── Close ── */
@@ -188,9 +188,8 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; scroll-behavior: smoo
 @keyframes set { from { opacity: 0; transform: translateY(48px); } }
 
 @media (prefers-reduced-motion: reduce) {
-  html:has(.page) { scroll-behavior: auto; }
   .track { animation: none; }
-  .ticker label { display: none; }
+  .ticker label, .ticker input { display: none; }
   .page *, .page *::before { transition: none !important; }
 }
 
