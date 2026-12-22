@@ -52,8 +52,8 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
 
 .hero { flex: 1; display: flex; flex-direction: column; padding: 8px var(--pad) 32px; }
 .hero h1 { flex: 1; display: grid; place-items: center; min-height: 0; }
-.lettering { display: block; width: min(100%, calc((100svh - 330px) * 2.066)); min-width: min(100%, 560px); height: auto; overflow: visible; }
-.word { font-size: 268px; fill: var(--ink); }
+.lettering { display: block; width: min(100%, calc((100svh - 330px) * 1.944)); min-width: min(100%, 560px); height: auto; overflow: visible; }
+.word { font-size: 408px; fill: var(--ink); }
 .heroFoot { display: flex; align-items: center; justify-content: space-between; gap: 48px; margin-top: 32px; }
 .heroFoot p { max-width: 58ch; color: var(--ink-2); text-wrap: pretty; }
 
@@ -63,8 +63,6 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
 .letter:hover .zoom { transform: scale(1.08); }
 .letter:hover .blade { transform: translateY(26px); }
 .letter:hover .tick { transform: scale(1.14); }
-.negative { filter: invert(1) sepia(0.5) saturate(1.4); transition: filter 400ms var(--ease); }
-.letter:hover .negative { filter: none; }
 
 .ticker { position: relative; display: flex; border-block: 1px solid var(--line); overflow: hidden; }
 .track { display: flex; flex: none; animation: slide 48s linear infinite; }
@@ -95,7 +93,7 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
 
 .demo { border-radius: 16px; overflow: clip; border: 1px solid var(--line); background: var(--g-bg); color: var(--g-text); transition: background-color 200ms var(--ease), color 200ms var(--ease); }
 .cover { position: relative; display: flex; align-items: flex-end; height: clamp(300px, 34vw, 460px); color: #FFF; }
-.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 30%; }
+.cover img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; object-position: 50% 75%; }
 .cover::after { content: ""; position: absolute; inset: 30% 0 0; background: linear-gradient(to top, rgba(0, 0, 0, 0.78), transparent); }
 .cover > div { position: relative; z-index: 1; padding: 32px; font-size: 16px; }
 .coverTitle { font-size: clamp(32px, 4vw, 56px); line-height: 1.05; letter-spacing: -0.02em; }
@@ -183,7 +181,7 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
   .letter:nth-of-type(3) { animation-delay: 160ms; }
   .letter:nth-of-type(4) { animation-delay: 240ms; }
   .letter:nth-of-type(5) { animation-delay: 320ms; }
-  .word { animation: set 520ms var(--ease) 440ms backwards; }
+  .letter:nth-of-type(6), .word { animation: set 520ms var(--ease) 440ms backwards; }
 }
 @keyframes set { from { opacity: 0; transform: translateY(48px); } }
 
