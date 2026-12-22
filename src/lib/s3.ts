@@ -19,6 +19,7 @@ const s3 = createS3Client();
 
 // Caps for the small uploads that are not counted against the storage limit
 const MAX_COVER_BYTES = 25 * 1024 * 1024;
+const MAX_QR_BG_BYTES = 10 * 1024 * 1024;
 const MAX_LOGO_BYTES = 5 * 1024 * 1024;
 
 export type PresignedUrlResult =
@@ -169,6 +170,43 @@ export async function getPresignedLogoUploadUrl(
   if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_LOGO_BYTES) {
     return { error: "Logos can be at most 5 MB." };
   }
+  // The size is signed into the link: storage refuses an upload of any other size.
+  const command = new PutObjectCommand({
+    Bucket: bucket,
+    Key: key,
+    ContentType: contentType,
+    ContentLength: fileSizeBytes,
+  });
+
+  const url = await getSignedUrl(s3, command, { expiresIn: 300 });
+  return { url, key };
+}
+
+export async function getPresignedQrBgUploadUrl(
+  sharedLinkId: string,
+  filename: string,
+  contentType: string,
+  fileSizeBytes: number
+): Promise<PresignedUrlResult> {
+  const session = await getServerSession(authOptions);
+  if (!session) return { error: "Unauthorized." };
+  const link = await db.sharedLink.findFirst({
+    where: { id: sharedLinkId, event: eventAccess(session.user.id) },
+    select: { eventId: true, event: { select: { userId: true } } },
+  });
+  if (!link) return { error: "Link not found." };
+  if (!["image/jpeg", "image/png", "image/webp"].includes(contentType)) {
+    return { error: "Use a JPEG, PNG or WebP image." };
+  }
+  if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_QR_BG_BYTES) {
+    return { error: "Backgrounds can be at most 10 MB." };
+  }
+
+  const bucket = process.env.S3_BUCKET;
+  if (!bucket) return { error: "S3 bucket is not configured." };
+  const safeName = filename.replace(/[^a-zA-Z0-9_-]/g, "_").slice(-160);
+  const key = `photographers/${link.event.userId}/events/${link.eventId}/qr-bg/${Date.now()}-${safeName}`;
+
   // The size is signed into the link: storage refuses an upload of any other size.
   const command = new PutObjectCommand({
     Bucket: bucket,

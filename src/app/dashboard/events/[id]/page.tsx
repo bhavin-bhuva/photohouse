@@ -1,6 +1,5 @@
 import { eventAccess, studioSeat } from "@/lib/studio-access";
 import ShareLinksPanel from "./ShareLinksPanel";
-import type { SharedLinkRow } from "@/components/settings/SharedLinksSection";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -96,19 +95,20 @@ export default async function EventPage({
         where: { userId: seat.ownerId },
         select: { planTier: true },
       }),
-      // eslint-disable-next-line @typescript-eslint/no-explicit-any
-      (db.sharedLink.findMany as any)({
+      db.sharedLink.findMany({
         where: { eventId: id },
         orderBy: { createdAt: "desc" as const },
         select: {
           id: true, slug: true, expiresAt: true, createdAt: true,
           accessType: true, faceSearchEnabled: true,
+          showPinOnCard: true, customCardMessage: true, qrCardOrientation: true,
+          qrCardBgColor: true, qrCardBgS3Key: true, qrCardBgBlur: true, qrCardBgOpacity: true,
           downloadsEnabled: true, zipDownloadEnabled: true, selectionEnabled: true,
         },
-      }) as Promise<SharedLinkRow[]>,
+      }),
       db.studioProfile.findUnique({
         where: { userId: seat.ownerId },
-        select: { brandColor: true, studioName: true },
+        select: { brandColor: true, studioName: true, logoS3Key: true },
       }),
     ]);
 
@@ -258,13 +258,17 @@ export default async function EventPage({
   const faceIndexingEnabled = !!((event as any).faceIndexingEnabled as boolean | undefined);
   const shareProps = {
     eventId: id,
-    initialLinks: linksRaw,
+    initialLinks: linksRaw.map(({ qrCardBgS3Key, ...link }) => ({
+      ...link,
+      qrCardBgUrl: qrCardBgS3Key ? getCloudfrontSignedUrl(qrCardBgS3Key) : null,
+    })),
     groups,
     plan,
     faceIndexingEnabled,
     faceIndexingDone: clusters.length > 0,
     peopleIndexed: clusters.length,
     eventTitle: event.name,
+    studioLogoUrl: studioProfile?.logoS3Key ? getCloudfrontSignedUrl(studioProfile.logoS3Key) ?? undefined : undefined,
     studioName: studioProfile?.studioName ?? "PhotoHouse",
     brandColor: studioProfile?.brandColor ?? "#1a1a1a",
   };

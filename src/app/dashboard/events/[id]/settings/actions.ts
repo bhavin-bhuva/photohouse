@@ -4,7 +4,8 @@ import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { deleteS3Objects } from "@/lib/s3";
+import { parseQrCardStyle, type QrCardStyle } from "@/lib/qr-card-style";
+import { deleteS3Object, deleteS3Objects } from "@/lib/s3";
 import { previewKeyFor } from "@/lib/storage-keys";
 import { faceCropKeys } from "@/lib/photo-cleanup";
 import { revalidatePath } from "next/cache";
@@ -138,6 +139,11 @@ export async function updateEventGallery(
 // ─── updateSharedLink ─────────────────────────────────────────────────────────
 
 export interface UpdateSharedLinkData {
+  qrCardOrientation: QrCardStyle["orientation"];
+  qrCardBgColor: string | null;
+  qrCardBgS3Key?: string | null;
+  qrCardBgBlur: number;
+  qrCardBgOpacity: number;
   accessType: "NONE" | "PIN" | "PASSWORD";
   credential: string | null; // new cred; null = keep existing (only valid when accessType unchanged)
   expiresAt: string | null;
@@ -169,7 +175,7 @@ export async function updateSharedLink(
 
   const link = await db.sharedLink.findFirst({
     where: { id: linkId, event: eventAccess(session.user.id) },
-    select: { id: true, accessType: true, event: { select: { id: true } } },
+    select: { id: true, accessType: true, qrCardBgS3Key: true, event: { select: { id: true, userId: true } } },
   });
   if (!link) return { error: "Link not found." };
 
@@ -184,6 +190,14 @@ export async function updateSharedLink(
   if (data.accessType !== "NONE" && data.credential === null && link.accessType !== data.accessType) {
     return { error: "A credential is required when changing protection type." };
   }
+
+  const style = parseQrCardStyle({
+    orientation: data.qrCardOrientation,
+    bgColor: data.qrCardBgColor,
+    bgS3Key: data.qrCardBgS3Key,
+    bgBlur: data.qrCardBgBlur,
+    bgOpacity: data.qrCardBgOpacity,
+  }, { ownerId: link.event.userId, eventId: link.event.id });
 
   // Build auth fields
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -209,6 +223,11 @@ export async function updateSharedLink(
     where: { id: linkId },
     data: {
       ...authFields,
+      qrCardOrientation: style.orientation,
+      qrCardBgColor: style.bgColor,
+      qrCardBgS3Key: data.qrCardBgS3Key === undefined ? undefined : style.bgS3Key,
+      qrCardBgBlur: style.bgBlur,
+      qrCardBgOpacity: style.bgOpacity,
       expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
       faceSearchEnabled: data.faceSearchEnabled,
       downloadsEnabled: data.downloadsEnabled,
@@ -234,6 +253,9 @@ export async function updateSharedLink(
     },
   });
 
+  if (data.qrCardBgS3Key !== undefined && link.qrCardBgS3Key && link.qrCardBgS3Key !== style.bgS3Key) {
+    await deleteS3Object(link.qrCardBgS3Key);
+  }
   revalidatePath(`/dashboard/events/${link.event.id}`);
   revalidatePath(`/dashboard/events/${link.event.id}/settings`);
   return {};
@@ -308,6 +330,11 @@ export async function archiveEvent(
 
 // ─── revokeAllLinksAction ─────────────────────────────────────────────────────
 
+async function backgroundKeys(eventId: string) {
+  const links = await db.sharedLink.findMany({ where: { eventId }, select: { qrCardBgS3Key: true } });
+  return links.flatMap(link => link.qrCardBgS3Key ? [link.qrCardBgS3Key] : []);
+}
+
 export async function revokeAllLinksAction(
   eventId: string,
 ): Promise<{ error?: string; revoked?: number }> {
@@ -320,7 +347,9 @@ export async function revokeAllLinksAction(
   });
   if (!event) return { error: "Event not found." };
 
+  const keys = await backgroundKeys(eventId);
   const result = await db.sharedLink.deleteMany({ where: { eventId } });
+  if (keys.length) await deleteS3Objects(keys).catch(() => undefined);
 
   revalidatePath("/dashboard");
   revalidatePath(`/dashboard/events/${eventId}`);
@@ -365,6 +394,7 @@ export async function deleteEventAction(
     ...crops.map((c) => c.cropS3Key),
     ...clusters.map((c) => c.coverCropS3Key).filter((k): k is string => !!k),
     ...cropsByPath,
+    ...await backgroundKeys(eventId),
   ])];
 
   // Best-effort S3 cleanup

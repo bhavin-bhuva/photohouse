@@ -303,6 +303,11 @@ model SharedLink {
   qrCardS3Key              String?
   showPinOnCard            Boolean              @default(true)
   customCardMessage        String?
+  qrCardOrientation        String   @default("landscape")
+  qrCardBgColor            String?
+  qrCardBgS3Key            String?
+  qrCardBgBlur             Int      @default(0)
+  qrCardBgOpacity          Int      @default(100)
 
   // Gallery display
   showPhotoCount           Boolean              @default(true)

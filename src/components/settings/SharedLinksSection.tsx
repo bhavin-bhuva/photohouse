@@ -1,5 +1,6 @@
 "use client";
 
+import { getPresignedQrBgUploadUrl } from "@/lib/s3";
 import { useEffect, useRef, useState, useTransition } from "react";
 import { createPortal } from "react-dom";
 import { useT } from "@/lib/i18n";
@@ -38,6 +39,13 @@ const QRCardPreview = dynamic(
 type AccessType = "NONE" | "PIN" | "PASSWORD";
 
 export type SharedLinkRow = {
+  showPinOnCard: boolean;
+  customCardMessage: string | null;
+  qrCardOrientation: string;
+  qrCardBgColor: string | null;
+  qrCardBgUrl: string | null;
+  qrCardBgBlur: number;
+  qrCardBgOpacity: number;
   id: string;
   slug: string;
   expiresAt: Date | string | null;
@@ -75,6 +83,12 @@ type DrawerForm = {
   faceSearchEnabled: boolean;
   groupOverrides: Record<string, boolean>;
   defaultGridDensity: GridDensity;
+  orientation: "portrait" | "landscape";
+  bgColor: string | null;
+  bgBlur: number;
+  bgOpacity: number;
+  bgS3Key?: string | null;
+  bgImageUrl?: string | null;
   cardMessage: string;
 };
 
@@ -94,6 +108,10 @@ const DEFAULT_FORM: DrawerForm = {
   faceSearchEnabled: false,
   groupOverrides: {},
   defaultGridDensity: "default",
+  orientation: "landscape",
+  bgColor: null,
+  bgBlur: 0,
+  bgOpacity: 100,
   cardMessage: "Scan to view your photos",
 };
 
@@ -112,7 +130,13 @@ function formFromLink(link: SharedLinkRow): DrawerForm {
     selectionEnabled: link.selectionEnabled,
     faceSearchEnabled: link.faceSearchEnabled,
     groupOverrides: {},
-    cardMessage: "Scan to view your photos",
+    showPinOnCard: link.showPinOnCard,
+    cardMessage: link.customCardMessage ?? DEFAULT_FORM.cardMessage,
+    orientation: link.qrCardOrientation === "portrait" ? "portrait" : "landscape",
+    bgColor: link.qrCardBgColor,
+    bgImageUrl: link.qrCardBgUrl,
+    bgBlur: link.qrCardBgBlur,
+    bgOpacity: link.qrCardBgOpacity,
   };
 }
 
@@ -378,7 +402,7 @@ function CreateEditDrawer({
   faceIndexingDone,
   peopleIndexed,
   eventTitle,
-  studioName,
+  studioName, studioLogoUrl,
   brandColor,
   baseUrl,
 }: {
@@ -394,6 +418,7 @@ function CreateEditDrawer({
   peopleIndexed: number;
   eventTitle: string;
   studioName: string;
+  studioLogoUrl?: string;
   brandColor: string;
   baseUrl: string;
 }) {
@@ -414,6 +439,48 @@ function CreateEditDrawer({
   const [createdId, setCreatedId] = useState<string | null>(null);
   const [createdPin, setCreatedPin] = useState<string | null>(null);
   const [qrGenerating, setQrGenerating] = useState<"card" | "a4" | "qr" | null>(null);
+  const portrait = form.orientation === "portrait";
+  const labels = t.shareModal;
+  const [uploadPreview, setUploadPreview] = useState<string | null>(null);
+  const objectUrl = useRef<string | null>(null);
+  useEffect(() => () => {
+    if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+    objectUrl.current = null;
+  }, []);
+
+  async function uploadBackground(file: File) {
+    if (!editLink) return;
+    if (!["image/jpeg", "image/png", "image/webp"].includes(file.type) || !file.size || file.size > 10 * 1024 * 1024) {
+      setQrError(labels.qrInvalid);
+      return;
+    }
+    setQrError("");
+    const previous = objectUrl.current;
+    const url = URL.createObjectURL(file);
+    objectUrl.current = url;
+    setUploadPreview(url);
+    try {
+      const result = await getPresignedQrBgUploadUrl(editLink.id, file.name, file.type, file.size);
+      if ("error" in result) throw new Error(result.error);
+      const response = await fetch(result.url, { method: "PUT", headers: { "Content-Type": file.type }, body: file });
+      if (!response.ok) throw new Error();
+      if (previous) URL.revokeObjectURL(previous);
+      if (objectUrl.current !== url) return;
+      setField("bgImageUrl", url);
+      setField("bgS3Key", result.key);
+    } catch {
+      URL.revokeObjectURL(url);
+      if (objectUrl.current !== url) {
+        if (previous) URL.revokeObjectURL(previous);
+        return;
+      }
+      objectUrl.current = previous;
+      setQrError(labels.qrFailed);
+    } finally {
+      setUploadPreview(null);
+    }
+  }
+
   const [qrError, setQrError] = useState("");
 
   // PIN state for edit mode QR card
@@ -510,6 +577,11 @@ function CreateEditDrawer({
           selectionEnabled: form.selectionEnabled,
           showPinOnCard: form.showPinOnCard,
           customCardMessage: form.cardMessage,
+          qrCardOrientation: form.orientation,
+          qrCardBgColor: form.bgColor,
+          qrCardBgS3Key: form.bgS3Key,
+          qrCardBgBlur: form.bgBlur,
+          qrCardBgOpacity: form.bgOpacity,
           groupVisibilityOverrides: Object.keys(form.groupOverrides).length > 0 ? form.groupOverrides : null,
           defaultGridDensity: form.defaultGridDensity,
           theme: "minimal",
@@ -544,7 +616,9 @@ function CreateEditDrawer({
     if (!editLink) return;
     setQrGenerating(type);
     setQrError("");
-    const opts = { showPin: form.showPinOnCard && editLink.accessType === "PIN", customMessage: form.cardMessage };
+    const opts = { orientation: form.orientation, bgColor: form.bgColor, bgBlur: form.bgBlur,
+      bgOpacity: form.bgOpacity, bgS3Key: form.bgS3Key,
+      showPin: form.showPinOnCard && editLink.accessType === "PIN", customMessage: form.cardMessage };
     let result: { data: string } | { error: string };
     if (type === "card")      result = await generateQRCardForDownload(editLink.id, opts, baseUrl);
     else if (type === "a4")   result = await generateA4SheetForDownload(editLink.id, opts, baseUrl);
@@ -847,12 +921,17 @@ function CreateEditDrawer({
                 <div className="space-y-4">
                   {/* Scale down the 300×191 card to ~200px wide */}
                   <div className="flex justify-center">
-                    <div style={{ width: 200, height: 127, overflow: "hidden" }}>
-                      <div style={{ transform: "scale(0.667)", transformOrigin: "top left", width: 300, height: 191 }}>
+                    <div style={{ width: portrait ? 127 : 200, height: portrait ? 200 : 127, overflow: "hidden" }}>
+                      <div style={{ transform: "scale(0.667)", transformOrigin: "top left", width: portrait ? 191 : 300, height: portrait ? 300 : 191 }}>
                         <QRCardPreview
+                          orientation={form.orientation}
+                          bgColor={form.bgColor}
+                          bgBlur={form.bgBlur}
+                          bgOpacity={form.bgOpacity}
+                          bgImageUrl={uploadPreview ?? form.bgImageUrl}
                           galleryUrl={galleryUrl}
                           eventTitle={eventTitle}
-                          studioName={studioName}
+                          studioName={studioName} studioLogoUrl={studioLogoUrl}
                           brandColor={brandColor}
                           showPin={form.showPinOnCard && editLink.accessType === "PIN"}
                           pin={editPin ?? undefined}
@@ -876,12 +955,56 @@ function CreateEditDrawer({
                     />
                   </div>
 
+                  <fieldset className="space-y-3 text-xs" disabled={isPending || !!uploadPreview}>
+                    <legend className="mb-2 font-medium">{labels.qrOrientation}</legend>
+                    <div className="flex gap-2">
+                      {(["landscape", "portrait"] as const).map(value => (
+                        <button key={value} type="button" aria-pressed={form.orientation === value}
+                          className="rounded-lg border px-3 py-2 aria-pressed:bg-neutral-800 aria-pressed:text-white"
+                          onClick={() => setField("orientation", value)}>
+                          {value === "portrait" ? labels.qrPortrait : labels.qrLandscape}
+                        </button>
+                      ))}
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <label className="flex items-center gap-2">{labels.qrColor}
+                        <input type="color" value={form.bgColor ?? "#ffffff"} onChange={e => setField("bgColor", e.target.value)} />
+                      </label>
+                      <button type="button" className="underline" onClick={() => setField("bgColor", null)}>{labels.qrWhite}</button>
+                    </div>
+                    <div className="flex items-center gap-3">
+                      <label className="cursor-pointer rounded-lg border px-3 py-2 focus-within:ring">
+                        {uploadPreview ? labels.qrUploading : labels.qrUpload}
+                        <input className="sr-only" type="file" accept="image/jpeg,image/png,image/webp" onChange={e => {
+                          const file = e.target.files?.[0];
+                          e.target.value = "";
+                          if (file) void uploadBackground(file);
+                        }} />
+                      </label>
+                      {form.bgImageUrl && <button type="button" className="underline" onClick={() => {
+                        if (objectUrl.current) URL.revokeObjectURL(objectUrl.current);
+                        objectUrl.current = null;
+                        setField("bgImageUrl", null);
+                        setField("bgS3Key", null);
+                        setQrError("");
+                      }}>{labels.qrRemove}</button>}
+                    </div>
+                    {form.bgImageUrl && (["bgBlur", "bgOpacity"] as const).map(field => (
+                      <label key={field} className="flex items-center justify-between gap-2">
+                        {field === "bgBlur" ? labels.qrBlur : labels.qrOpacity}
+                        <input type="range" min={field === "bgBlur" ? 0 : 10} max={field === "bgBlur" ? 20 : 100}
+                          value={form[field]} onChange={e => setField(field, e.target.valueAsNumber)} />
+                        <span className="w-10 text-right">{form[field]}{field === "bgOpacity" && "%"}</span>
+                      </label>
+                    ))}
+                  </fieldset>
+
                   <div className="flex flex-wrap gap-2">
                     {(["card", "a4", "qr"] as const).map((type) => (
                       <button
                         key={type}
                         onClick={() => handleQrDownload(type)}
-                        disabled={!!qrGenerating}
+                        disabled={!!qrGenerating || !!uploadPreview}
                         className="flex items-center gap-1.5 rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-medium text-neutral-700 transition-colors hover:bg-neutral-50 disabled:opacity-50 dark:border-neutral-800 dark:bg-neutral-900 dark:text-neutral-300"
                       >
                         {qrGenerating === type ? (
@@ -927,7 +1050,7 @@ function CreateEditDrawer({
           <button
             type="button"
             onClick={handleSave}
-            disabled={isPending || !!createdSlug}
+            disabled={isPending || !!uploadPreview || !!createdSlug}
             className="flex items-center gap-2 rounded-lg px-5 py-2 text-sm font-semibold transition-colors disabled:cursor-not-allowed disabled:opacity-50 bg-neutral-900 text-white hover:bg-neutral-700 dark:bg-neutral-50 dark:text-neutral-900 dark:hover:bg-neutral-200"
           >
             {isPending && (
@@ -955,7 +1078,7 @@ export function SharedLinksSection({
   faceIndexingDone,
   peopleIndexed,
   eventTitle,
-  studioName,
+  studioName, studioLogoUrl,
   brandColor,
 }: {
   eventId: string;
@@ -966,6 +1089,7 @@ export function SharedLinksSection({
   peopleIndexed: number;
   eventTitle: string;
   studioName: string;
+  studioLogoUrl?: string;
   brandColor: string;
 }) {
   const router = useRouter();
@@ -1080,7 +1204,7 @@ export function SharedLinksSection({
           faceIndexingDone={faceIndexingDone}
           peopleIndexed={peopleIndexed}
           eventTitle={eventTitle}
-          studioName={studioName}
+          studioName={studioName} studioLogoUrl={studioLogoUrl}
           brandColor={brandColor}
           baseUrl={baseUrl}
         />

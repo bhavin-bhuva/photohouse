@@ -6,6 +6,7 @@ RUN npm ci
 
 # ── Stage 2: development (used by docker-compose) ─────────────────────────────
 FROM node:20-alpine AS dev
+RUN apk add --no-cache fontconfig font-noto font-noto-gujarati
 WORKDIR /app
 COPY --from=deps /app/node_modules ./node_modules
 COPY . .
@@ -24,6 +25,7 @@ RUN npm run build
 
 # ── Stage 4: production runtime ───────────────────────────────────────────────
 FROM node:20-alpine AS runner
+RUN apk add --no-cache fontconfig font-noto font-noto-gujarati
 WORKDIR /app
 ENV NODE_ENV=production
 ENV NEXT_TELEMETRY_DISABLED=1
