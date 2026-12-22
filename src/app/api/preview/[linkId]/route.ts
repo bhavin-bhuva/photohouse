@@ -13,7 +13,7 @@ export async function GET(
 ) {
   const session = await getServerSession(authOptions);
   if (!session) {
-    return NextResponse.redirect(new URL("/login", req.url));
+    return NextResponse.redirect(new URL("/login", process.env.NEXTAUTH_URL ?? req.url));
   }
 
   const { linkId } = await params;
@@ -28,7 +28,7 @@ export async function GET(
   }
 
   const token = signShareToken(link.slug);
-  const dest = new URL(`/share/${link.slug}`, req.url);
+  const dest = new URL(`/share/${link.slug}`, process.env.NEXTAUTH_URL ?? req.url);
 
   const res = NextResponse.redirect(dest);
   res.cookies.set(`share_${link.slug}`, token, {
