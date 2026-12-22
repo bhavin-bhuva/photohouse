@@ -1,3 +1,4 @@
+import type { Metadata } from "next";
 import { cookies } from "next/headers";
 import { notFound, redirect } from "next/navigation";
 import { db } from "@/lib/db";
@@ -14,6 +15,8 @@ import { IconCalendar, IconLock, ICON_COLOR } from "@/components/ui/icons";
 import { GalleryRoot } from "@/components/gallery/GalleryRoot";
 import { ThemeSwitcher } from "@/components/gallery/ThemeSwitcher";
 import { type ThemeKey, type CustomThemeInput } from "@/lib/gallery-theme";
+import { pageMetadata } from "@/lib/seo";
+import { getSharePreview } from "@/lib/share-preview";
 import { hiddenGroupIds, isInGroups } from "@/lib/group-visibility";
 
 // ─── Helpers ──────────────────────────────────────────────────────────────────
@@ -48,6 +51,21 @@ function ExpiredPage({ eventName, t }: { eventName: string; t: Translations }) {
         </p>
       </div>
     </div>
+  );
+}
+
+// ─── Link preview (WhatsApp, Facebook, …) ─────────────────────────────────────
+
+export async function generateMetadata({ params }: { params: Promise<{ slug: string }> }): Promise<Metadata> {
+  const { slug } = await params;
+  const [t, preview] = await Promise.all([getServerT(), getSharePreview(slug)]);
+  if (!preview) return {};
+  const { eventName, studioName, accessType, coverKey } = preview;
+  return pageMetadata(
+    `/share/${slug}`,
+    studioName ? `${eventName} | ${studioName}` : eventName,
+    { NONE: t.sharePage.openSubtitle, PIN: t.sharePage.pinSubtitle, PASSWORD: t.sharePage.passwordSubtitle }[accessType],
+    coverKey ? `/api/share-image/${slug}` : undefined,
   );
 }
 

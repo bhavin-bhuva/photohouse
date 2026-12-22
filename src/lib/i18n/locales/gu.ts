@@ -675,6 +675,7 @@ export const gu: Translations = {
 
   // ─── Public share page ─────────────────────────────────────────────────────
   sharePage: {
+    openSubtitle: "ફોટા જોવા ગૅલેરી ખોલો",
     passwordSubtitle: "ગૅલેરી જોવા પાસવર્ડ દાખલ કરો",
     passwordLabel: "પાસવર્ડ",
     passwordPlaceholder: "પાસવર્ડ દાખલ કરો",

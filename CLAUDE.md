@@ -97,6 +97,7 @@ src/
     api/download/photo/[photoId]/   # Single photo download, optional profile watermark
     api/download/selection/[selectionId]/  # Photographer ZIP of a customer selection
     api/share-grant/[slug]/         # Sets share cookie for NONE-access links, then redirects
+    api/share-image/[slug]/         # Link-preview picture: cover photo for NONE links only (lib/share-preview.ts)
     api/preview/[linkId]/           # Photographer-authenticated: sets share cookie, redirects to gallery
     api/qr/                         # Photographer-only QR code data URL
     api/cron/cleanup-face-sessions/ # Deletes expired FaceSearchSessions + selfies (CRON_SECRET)
