@@ -523,6 +523,10 @@ export const en = {
 
   // ─── Pricing page ──────────────────────────────────────────────────────────
   pricing: {
+    meta: {
+      title: "Pricing: free client galleries for photographers | PhotoHouse",
+      description: "Share client photo galleries for free, with face search, watermarks and ZIP downloads. Pay-as-you-go adds AI culling and bills only extra storage.",
+    },
     title: "Plans",
     subtitle: "Share galleries for free or choose Pay-as-you-go for AI culling.",
     currentPlan: "Current plan",
@@ -618,6 +622,58 @@ export const en = {
     close: { line1: "share your", line2: "next shoot" },
     credits: "Photo credits",
     creditsNote: "Photographs are public domain (CC0), from Wikimedia Commons, cropped. The people shown have no link to PhotoHouse. Studio and event names are examples.",
+  },
+
+  // ─── Public feature pages ──────────────────────────────────────────────────
+  features: {
+    how: "How it works",
+    questions: "Questions",
+    selfie: {
+      link: "Selfie search",
+      meta: {
+        title: "Find event photos with a selfie | PhotoHouse",
+        description: "Guests take a selfie and see every photo they are in. Face search for event photographers, free to start, with no app or guest account.",
+      },
+      title: "Find event photos with a selfie",
+      sub: "Stop answering “can you send me mine?”. Guests open your gallery, take a selfie and see the photos they are in. It works in the phone’s browser, with no app and no guest account.",
+      heroAlt: "Six event photos with the two that show the same bride highlighted",
+      steps: [
+        { title: "Switch on face detection", body: "Upload the shoot and turn on face detection for the event. PhotoHouse finds the faces and groups them into people." },
+        { title: "A guest takes a selfie", body: "Allow selfie search on the link you share. The guest agrees to how the selfie is used, then takes one or uploads one." },
+        { title: "They see their photos", body: "The gallery shows the photos that match. Guests can go back to all photos whenever they like, and download if you allow it." },
+      ],
+      questions: [
+        { q: "What happens to the selfie?", a: "It is used only to find photos in that gallery. It is deleted automatically after about 24 hours and is never shown to other guests." },
+        { q: "Do guests need an app or an account?", a: "No. The link opens in the browser on their phone." },
+        { q: "Can I turn it off?", a: "Yes. Selfie search is off until you allow it on a link, and you can delete all face data for an event at any time." },
+        { q: "Does it find every photo?", a: "Not always. Faces that are blurred, turned away or covered can be missed. A clear, well-lit, front-facing selfie works best." },
+        { q: "What does it cost?", a: "Selfie search is part of the Free plan and of Pay-as-you-go." },
+        { q: "Which events is it good for?", a: "Any event with many guests: concerts, weddings, races, conferences, graduations and festivals." },
+      ],
+    },
+    qr: {
+      link: "QR code sharing",
+      meta: {
+        title: "Share event photos with a QR code | PhotoHouse",
+        description: "Print a QR card for your event gallery. Guests scan it with their phone and see the photos, with an optional PIN. Free for photographers to start.",
+      },
+      title: "Share event photos with a QR code",
+      sub: "Put a card on the tables or a sign at the entrance. Guests scan it with their phone camera and your gallery opens, with your studio name on it. No app, no typing, no collecting phone numbers.",
+      heroAlt: "Printed gallery card with studio name, event title, PIN and a QR code",
+      steps: [
+        { title: "Create the gallery link", body: "Make a link for the event. Leave it open, or protect it with a password or a four-digit PIN." },
+        { title: "Print the card", body: "Download a business-size card, an A4 sheet with six cards, or only the QR code for your own design." },
+        { title: "Guests scan and look", body: "The gallery opens in the phone’s browser. Photos you upload later appear behind the same code." },
+      ],
+      questions: [
+        { q: "Can I print the card before the event?", a: "Yes. The code belongs to the link, not to the photos, so you can print first and upload afterwards." },
+        { q: "What is on the card?", a: "Your studio name and logo, the event title, the QR code and, if you like, a short message and the PIN." },
+        { q: "Is the gallery private?", a: "You decide. Protect the link with a password or PIN, and set a date when it expires. Gallery pages ask search engines not to list them." },
+        { q: "Do guests need an app?", a: "No. The camera on most phones reads QR codes, and the gallery opens in the browser." },
+        { q: "Can guests find only their own photos?", a: "Yes, if you allow selfie search on the link. They take a selfie and see the photos they are in." },
+        { q: "What does it cost?", a: "QR codes and cards are part of the Free plan and of Pay-as-you-go." },
+      ],
+    },
   },
 
   // ─── Public share page ─────────────────────────────────────────────────────

@@ -1,9 +1,10 @@
 /* eslint-disable @next/next/no-img-element */
 // Public home page. Signed-in visitors never see it: proxy.ts sends them to their dashboard.
-import type { Metadata, Viewport } from "next";
-import { Gabarito } from "next/font/google";
+import type { Viewport } from "next";
 import Link from "next/link";
 import { Check, Lock, Search, X } from "lucide-react";
+import { display } from "@/components/landing/font";
+import { Footer } from "@/components/landing/Footer";
 import { GalleryDemo } from "@/components/landing/GalleryDemo";
 import { Lettering } from "@/components/landing/Lettering";
 import s from "@/components/landing/landing.module.css";
@@ -12,44 +13,15 @@ import { billingSettings } from "@/lib/billing";
 import { getServerT } from "@/lib/i18n/server";
 import { getEventLimits, getPlanStorageLimits, getSetting, isSignupsEnabled, SETTING_KEYS } from "@/lib/platform-settings";
 import { generateQRCodeDataURL } from "@/lib/qrGenerator";
+import { pageMetadata, SITE_URL } from "@/lib/seo";
 import { formatStorageSize } from "@/lib/storage";
-
-const display = Gabarito({ subsets: ["latin"], weight: "800", variable: "--font-display" });
-
-const SITE = process.env.NEXTAUTH_URL ?? "http://localhost:3000";
 
 export const viewport: Viewport = { themeColor: "#0A0A0A" };
 
-export async function generateMetadata(): Promise<Metadata> {
+export async function generateMetadata() {
   const { title, description } = (await getServerT()).landing.meta;
-  return {
-    metadataBase: new URL(SITE),
-    title,
-    description,
-    openGraph: { title, description, url: "/", siteName: "PhotoHouse", images: ["/landing/share.jpg"] },
-    twitter: { card: "summary_large_image" },
-  };
+  return pageMetadata("/", title, description);
 }
-
-// Every photo is CC0 (public domain). The credits are a courtesy.
-const COMMONS = "https://commons.wikimedia.org/wiki/File:";
-const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
-const CREDITS = [
-  ["Ezra Jeffrey", "Cheering_concertgoers_(Unsplash).jpg"],
-  ["Matty Adame", "Dance_club_(Unsplash).jpg"],
-  ["Keith Johnston", "Sherman,_United_States_(Unsplash).jpg"],
-  ["Keith Johnston", "Returning_a_kick_(Unsplash).jpg"],
-  ["Brooke Cagle", "Groom_follows_behind_bride_(Unsplash).jpg"],
-  ["Brooke Cagle", "Bride_leans_into_husband_(Unsplash).jpg"],
-  ["Adam Whitlock", "Adam_Whitlock_2017-05-28_(Unsplash).jpg"],
-  ["Sergei Solovev", "Happy_Birthday!_(Unsplash).jpg"],
-  ["Autumn Goodman", "Mother_Nature,_Summer_(Unsplash).jpg"],
-  ["Allef Vinicius", "Smiling_woman_(Unsplash).jpg"],
-  ["Michael Dam", "Happy_daughter_(Unsplash).jpg"],
-  ["Aziz Acharki", "Happy_(Unsplash).jpg"],
-  ["rawpixel.com", "Smiling_businessman_on_a_phone_(Unsplash).jpg"],
-  ["rawpixel.com", "Smiling_woman_with_a_phone_(Unsplash).jpg"],
-] as const;
 
 function Thumb({ name, className }: { name: string; className?: string }) {
   return <img src={`/landing/${name}.webp`} alt="" width={96} height={96} loading="lazy" className={className} />;
@@ -63,7 +35,7 @@ export default async function HomePage() {
     billingSettings(),
     getSetting(SETTING_KEYS.SUPPORT_EMAIL),
     isSignupsEnabled(),
-    generateQRCodeDataURL(SITE, { size: 240 }),
+    generateQRCodeDataURL(SITE_URL, { size: 240 }),
   ]);
   const t = all.landing;
   const free = formatStorageSize(storage.FREE);
@@ -100,6 +72,27 @@ export default async function HomePage() {
     scan: <img src={qr} alt="" width={120} height={120} loading="lazy" className={s.qr} />,
   };
 
+  // Rows with a page of their own.
+  const more = { find: "/find-event-photos-with-selfie", scan: "/share-event-photos-qr-code" };
+
+  // What search engines should know: the site's name, and that PhotoHouse is software with a free plan.
+  const facts = {
+    "@context": "https://schema.org",
+    "@graph": [
+      { "@type": "WebSite", name: "PhotoHouse", url: SITE_URL },
+      { "@type": "Organization", name: "PhotoHouse", url: SITE_URL, logo: new URL("/apple-icon.png", SITE_URL).href },
+      {
+        "@type": "SoftwareApplication",
+        name: "PhotoHouse",
+        url: SITE_URL,
+        description: t.meta.description,
+        applicationCategory: "MultimediaApplication",
+        operatingSystem: "Web",
+        offers: { "@type": "Offer", price: "0", priceCurrency: "INR" },
+      },
+    ],
+  };
+
   const burst = [
     { cls: s.soft, keep: false },
     { cls: s.left, keep: false },
@@ -109,6 +102,7 @@ export default async function HomePage() {
 
   return (
     <div className={`${s.page} ${display.variable}`} data-theme="dark">
+      <script type="application/ld+json" dangerouslySetInnerHTML={{ __html: JSON.stringify(facts).replace(/</g, "\\u003c") }} />
       <a href="#main" className={s.skip}>{t.skip}</a>
 
       <div className={s.first}>
@@ -166,7 +160,7 @@ export default async function HomePage() {
             {(["find", "pick", "open", "scan"] as const).map((key) => (
               <li key={key}>
                 <div>
-                  <h3>{t.client.rows[key].title}</h3>
+                  <h3>{key in more ? <Link href={more[key as keyof typeof more]}>{t.client.rows[key].title}</Link> : t.client.rows[key].title}</h3>
                   <p>{t.client.rows[key].body}</p>
                 </div>
                 <div className={s.visual} aria-hidden="true">{visuals[key]}</div>
@@ -225,28 +219,7 @@ export default async function HomePage() {
         </section>
       </main>
 
-      <footer className={s.footer}>
-        <div>
-          <p>© {new Date().getFullYear()} PhotoHouse</p>
-          <nav aria-label={t.footerLabel}>
-            <Link href="/pricing">{t.nav.plans}</Link>
-            <Link href="/login">{all.nav.signIn}</Link>
-            {email && <a href={`mailto:${email}`}>{email}</a>}
-          </nav>
-        </div>
-        <details>
-          <summary>{t.credits}</summary>
-          <ul>
-            {CREDITS.map(([by, file]) => (
-              <li key={file}>
-                <a href={COMMONS + encodeURIComponent(file)}>{file.replace(/\.jpg$/, "").replaceAll("_", " ")}</a>, {by},{" "}
-                <a href={CC0}>CC0</a>
-              </li>
-            ))}
-          </ul>
-          <p>{t.creditsNote}</p>
-        </details>
-      </footer>
+      <Footer t={all} email={email} />
     </div>
   );
 }

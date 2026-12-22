@@ -119,7 +119,7 @@ function buildCardSvg(params: QRCardParams, logoRenderedHeight: number): Buffer 
     x="${CARD_W / 2}" y="${CARD_H - 20}"
     font-family="Arial, Helvetica, sans-serif"
     font-size="14" fill="#d1d5db" text-anchor="middle"
-  >photohouse.in</text>
+  >photohouse.co.in</text>
 
   <!-- QR panel label -->
   <text
