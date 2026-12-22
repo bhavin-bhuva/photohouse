@@ -12,17 +12,17 @@ const THEMES = ["minimal", "dark", "cinematic", "warm"] as const;
 type Theme = (typeof THEMES)[number];
 
 const COLUMNS = [
-  [["bride", 900, 1200], ["hands", 900, 600]],
-  [["rings", 900, 600], ["chuda", 900, 1200]],
-  [["earring", 900, 1200], ["sofa", 900, 601]],
-  [["fire", 900, 675], ["palms", 900, 1200]],
+  [["red", 900, 1200], ["rally", 900, 600]],
+  [["club", 900, 600], ["embrace", 900, 1200]],
+  [["crown", 900, 1200], ["candles", 900, 600]],
+  [["colour", 900, 675], ["hat", 900, 1200]],
 ] as const;
 type Photo = (typeof COLUMNS)[number][number][0];
 
 export function GalleryDemo() {
   const t = useT().landing.gallery;
   const [theme, setTheme] = useState<Theme>("cinematic");
-  const [picked, setPicked] = useState<Photo[]>(["rings", "earring"]);
+  const [picked, setPicked] = useState<Photo[]>(["club", "crown"]);
   const toggle = (p: Photo) => setPicked((now) => (now.includes(p) ? now.filter((x) => x !== p) : [...now, p]));
 
   return (
@@ -43,10 +43,10 @@ export function GalleryDemo() {
 
       <div className={s.demo} style={themeToCssVars(PREDEFINED_THEMES[theme])}>
         <div className={s.cover}>
-          <img src="/landing/garlands.webp" alt={t.photos.garlands} width={1920} height={1002} loading="lazy" />
+          <img src="/landing/crowd.webp" alt={t.photos.crowd} width={1920} height={1002} loading="lazy" />
           <div>
             <p>{t.studio}</p>
-            <p className={s.coverTitle}>{t.couple}</p>
+            <p className={s.coverTitle}>{t.event}</p>
             <p className={s.meta}>{t.meta}</p>
           </div>
         </div>

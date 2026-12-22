@@ -546,7 +546,7 @@ export const en = {
   // ─── Public home page ──────────────────────────────────────────────────────
   landing: {
     meta: {
-      title: "PhotoHouse: photo galleries for wedding photographers",
+      title: "PhotoHouse: photo galleries for event photographers",
       description: "Upload a shoot and send one link. Clients find themselves with a selfie, pick favourites and download their photos.",
     },
     skip: "Skip to content",
@@ -555,10 +555,10 @@ export const en = {
     nav: { gallery: "Gallery", clients: "For clients", plans: "Plans" },
     start: "Create a free account",
     hero: {
-      title: "Photo galleries for wedding photographers",
-      sub: (free: string) => `Upload the shoot and send one link. Your clients find themselves with a selfie, pick favourites and download. Your first ${free} is free.`,
+      title: "PhotoHouse, photo galleries for event photographers",
+      sub: (free: string) => `Photo galleries for event photographers. Upload the shoot and send one link: guests find themselves with a selfie, pick favourites and download. Your first ${free} is free.`,
     },
-    ticker: ["Haldi", "Mehndi", "Sangeet", "Baraat", "Pheras", "Vidaai", "Reception"],
+    ticker: ["Concerts", "Weddings", "Sports", "Conferences", "Birthdays", "Graduations", "Festivals", "Portraits"],
     pause: "Pause the moving words",
     gallery: {
       title: "The gallery your client opens",
@@ -566,31 +566,31 @@ export const en = {
       themeLabel: "Gallery theme",
       themes: { minimal: "Minimal", dark: "Dark", cinematic: "Cinematic", warm: "Warm" },
       studio: "Studio Aangan",
-      couple: "Meera & Kabir",
-      meta: "6 December 2026 · 486 photos",
+      event: "Highlights 2026",
+      meta: "2026 · 486 photos",
       hint: "Tap a photo to pick it",
       downloadAll: "Or download everything as a ZIP",
       selected: (n: number) => `${n} photo${n !== 1 ? "s" : ""} picked`,
       photos: {
-        garlands: "A couple’s hands beneath flower garlands",
-        bride: "Bride in a gold sari, hands folded over gold bangles",
-        hands: "Bride and groom holding hands",
-        rings: "Hennaed hands with wedding rings",
-        chuda: "Red and white bridal bangles",
-        earring: "Blue and gold jhumka earring",
-        sofa: "Cream sofa on a floral wedding stage",
-        fire: "The sacred wedding fire",
-        palms: "Open palms reddened with alta",
+        crowd: "Concert crowd clapping under hundreds of lights",
+        red: "Woman laughing in a red top",
+        rally: "Three football players at the kick-off",
+        club: "DJ playing to a packed club",
+        embrace: "Newlyweds hugging outdoors",
+        crown: "Woman smiling under a crown of flowers",
+        candles: "Birthday cake with lit candles",
+        colour: "Festival crowd in clouds of coloured powder",
+        hat: "Smiling woman in a black hat",
       },
     },
     client: {
       title: "What clients do with one link",
-      note: "“This one on the album cover, please”",
+      note: "“This one for the poster, please”",
       rows: {
         find: { title: "Find themselves", body: "A guest takes a selfie and sees the photos they are in. The selfie is deleted within about a day." },
         pick: { title: "Pick favourites", body: "They tick photos, add a note to any of them and send you the list. You download the picks as one ZIP." },
         open: { title: "Open it privately", body: "Lock a link with a password or a four-digit PIN, or leave it open. Set the day it expires." },
-        scan: { title: "Scan a card", body: "Print the gallery’s QR code on a card and leave it on the tables at the reception." },
+        scan: { title: "Scan a card", body: "Print the gallery’s QR code on a card and leave it at the entrance or on the tables." },
       },
     },
     studio: {
@@ -613,7 +613,7 @@ export const en = {
     },
     close: { line1: "share your", line2: "next shoot" },
     credits: "Photo credits",
-    creditsNote: "Photographs from Wikimedia Commons, cropped. Studio and couple names are examples.",
+    creditsNote: "Photographs are public domain (CC0), from Wikimedia Commons, cropped. The people shown have no link to PhotoHouse. Studio and event names are examples.",
   },
 
   // ─── Public share page ─────────────────────────────────────────────────────

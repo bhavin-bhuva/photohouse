@@ -31,23 +31,24 @@ export async function generateMetadata(): Promise<Metadata> {
   };
 }
 
-// Attribution the photo licences ask for (Wikimedia Commons).
+// Every photo is CC0 (public domain). The credits are a courtesy.
 const COMMONS = "https://commons.wikimedia.org/wiki/File:";
-const BY_SA = ["CC BY-SA 4.0", "https://creativecommons.org/licenses/by-sa/4.0/"];
-const BY_2 = ["CC BY 2.0", "https://creativecommons.org/licenses/by/2.0/"];
+const CC0 = "https://creativecommons.org/publicdomain/zero/1.0/";
 const CREDITS = [
-  ["Praveen", "A_wedding_Hindu_culture_religion_rites_rituals_sights.jpg", BY_2],
-  ["Symphoney Symphoney", "(A)_Hindu_wedding,_Saptapadi_ritual_before_Agni_Yajna.jpg", BY_2],
-  ["Syed Haad", "A_traditional_bride.jpg", BY_SA],
-  ["Yugaljoshi", "Ear_ring_for_Indian_Wedding_3.jpg", BY_SA],
-  ["Yugaljoshi", "Hand_Art_for_Indian_Wedding.jpg", BY_SA],
-  ["Wikilover90", "A_bride_and_groom_greeting_for_the_first_time_in_wedding_ceremony.jpg", BY_SA],
-  ["Wikilover90", "A_bride_and_groom_greeting_in_wedding_ceremony.jpg", BY_SA],
-  ["Wikilover90", "Indian_wedding_139.jpg", BY_SA],
-  ["Wikilover90", "Indian_wedding_148.jpg", BY_SA],
-  ["Kashish1711", "Engagement_ceremony.jpg", BY_SA],
-  ["Kashish1711", "Chuda_and_kalire_ceremony.jpg", BY_SA],
-  ["Gkm563", "Marigold_flower_garlands_decorating_night_festival_stall,_India.jpg", ["CC0", "https://creativecommons.org/publicdomain/zero/1.0/"]],
+  ["Ezra Jeffrey", "Cheering_concertgoers_(Unsplash).jpg"],
+  ["Matty Adame", "Dance_club_(Unsplash).jpg"],
+  ["Keith Johnston", "Sherman,_United_States_(Unsplash).jpg"],
+  ["Keith Johnston", "Returning_a_kick_(Unsplash).jpg"],
+  ["Brooke Cagle", "Groom_follows_behind_bride_(Unsplash).jpg"],
+  ["Brooke Cagle", "Bride_leans_into_husband_(Unsplash).jpg"],
+  ["Adam Whitlock", "Adam_Whitlock_2017-05-28_(Unsplash).jpg"],
+  ["Sergei Solovev", "Happy_Birthday!_(Unsplash).jpg"],
+  ["Autumn Goodman", "Mother_Nature,_Summer_(Unsplash).jpg"],
+  ["Allef Vinicius", "Smiling_woman_(Unsplash).jpg"],
+  ["Michael Dam", "Happy_daughter_(Unsplash).jpg"],
+  ["Aziz Acharki", "Happy_(Unsplash).jpg"],
+  ["rawpixel.com", "Smiling_businessman_on_a_phone_(Unsplash).jpg"],
+  ["rawpixel.com", "Smiling_woman_with_a_phone_(Unsplash).jpg"],
 ] as const;
 
 function Thumb({ name, className }: { name: string; className?: string }) {
@@ -78,12 +79,13 @@ export default async function HomePage() {
     find: (
       <div className={s.finder}>
         <Search size={20} strokeWidth={1.5} />
-        {["sofa", "ring", "puja", "hands", "rings"].map((n) => <Thumb key={n} name={n} className={["sofa", "puja"].includes(n) ? s.dim : s.match} />)}
+        {/* 2 and 4 are the same person at the same event */}
+        {[1, 2, 3, 4, 5].map((n) => <Thumb key={n} name={`face-${n}`} className={n % 2 ? s.dim : s.match} />)}
       </div>
     ),
     pick: (
       <div className={s.note}>
-        <Thumb name="earring" />
+        <Thumb name="club" />
         <span className={s.badge}><Check size={16} strokeWidth={2.5} /></span>
         <p>{t.client.note}</p>
       </div>
@@ -181,7 +183,7 @@ export default async function HomePage() {
           <ol className={s.burst}>
             {burst.map((frame, i) => (
               <li key={i} className={frame.keep ? s.kept : undefined}>
-                <div><img src="/landing/ring.webp" alt="" width={900} height={600} loading="lazy" className={frame.cls} /></div>
+                <div><img src="/landing/runner.webp" alt="" width={900} height={600} loading="lazy" className={frame.cls} /></div>
                 <p>
                   {frame.keep ? <Check size={18} strokeWidth={2} aria-hidden="true" /> : <X size={18} strokeWidth={2} aria-hidden="true" />}
                   {t.studio.frames[i]}
@@ -235,10 +237,10 @@ export default async function HomePage() {
         <details>
           <summary>{t.credits}</summary>
           <ul>
-            {CREDITS.map(([by, file, [licence, url]]) => (
+            {CREDITS.map(([by, file]) => (
               <li key={file}>
                 <a href={COMMONS + encodeURIComponent(file)}>{file.replace(/\.jpg$/, "").replaceAll("_", " ")}</a>, {by},{" "}
-                <a href={url}>{licence}</a>
+                <a href={CC0}>CC0</a>
               </li>
             ))}
           </ul>
