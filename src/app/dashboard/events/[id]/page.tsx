@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import ShareLinksPanel from "./ShareLinksPanel";
 import type { SharedLinkRow } from "@/components/settings/SharedLinksSection";
 import { getServerSession } from "next-auth";
@@ -45,7 +46,7 @@ export default async function EventPage({
   const [event, pendingSelectionsCount, photos, totalSizeAgg, groups, ungroupedCount, clusters, activeJob, photosAnalyzed, subscription, linksRaw, studioProfile] =
     await Promise.all([
       db.event.findUnique({
-        where: { id },
+        where: { id, ...eventAccess(session.user.id) },
         include: { _count: { select: { photos: { where: { status: "READY" } }, sharedLinks: true } } },
       }),
       db.photoSelection.count({
@@ -109,7 +110,7 @@ export default async function EventPage({
       }),
     ]);
 
-  if (!event || event.userId !== session.user.id) notFound();
+  if (!event) notFound();
 
   const plan = subscription?.planTier ?? "FREE";
 

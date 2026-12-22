@@ -89,7 +89,30 @@ enum CullingTrigger {
 
 // ─── Models ───────────────────────────────────────────────────────────────────
 
+enum StudioRole {
+  OWNER
+  MEMBER
+}
+
+model Studio {
+  id        String         @id @default(cuid())
+  createdAt DateTime       @default(now())
+  members   StudioMember[]
+  events    Event[]
+}
+
+model StudioMember {
+  id        String     @id @default(cuid())
+  studioId  String
+  userId    String     @unique            // one studio per person (Bhavin, 2026-12-18)
+  role      StudioRole
+  createdAt DateTime   @default(now())
+  studio    Studio     @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+}
+
 model User {
+  studioMember StudioMember?
   storageSnapshots StorageSnapshot[]
   usageInvoices UsageInvoice[]
   id            String         @id @default(cuid())
@@ -133,6 +156,11 @@ model StudioProfile {
 }
 
 model Event {
+  studioId          String
+  studio            Studio      @relation(fields: [studioId], references: [id], onDelete: Restrict)
+
+  @@index([studioId])
+
   id                String      @id @default(cuid())
   name              String
   date              DateTime

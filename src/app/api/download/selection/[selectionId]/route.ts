@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -32,7 +33,7 @@ export async function GET(
 
   // 2. Load the selection with ownership path: PhotoSelection → SharedLink → Event → User
   const selection = await db.photoSelection.findUnique({
-    where: { id: selectionId },
+    where: { id: selectionId, sharedLink: { event: eventAccess(session.user.id) } },
     include: {
       sharedLink: {
         include: {
@@ -64,14 +65,17 @@ export async function GET(
   });
 
   if (!selection) {
-    return NextResponse.json({ error: "Selection not found" }, { status: 404 });
+    // Preserve the distinction between a missing selection and a forbidden one.
+    const exists = await db.photoSelection.findUnique({
+      where: { id: selectionId },
+      select: { id: true },
+    });
+    return exists
+      ? NextResponse.json({ error: "Forbidden" }, { status: 403 })
+      : NextResponse.json({ error: "Selection not found" }, { status: 404 });
   }
 
-  // 3. Verify ownership — the event must belong to the authenticated photographer
   const event = selection.sharedLink.event;
-  if (event.userId !== session.user.id) {
-    return NextResponse.json({ error: "Forbidden" }, { status: 403 });
-  }
 
   const bucket = process.env.S3_BUCKET!;
   const sp = event.user.studioProfile;

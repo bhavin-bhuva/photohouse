@@ -1,5 +1,6 @@
 "use server";
 
+import { studioIdFor } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -42,11 +43,15 @@ export async function createEventAction(
     };
   }
 
+  const studioId = await studioIdFor(session.user.id);
+  if (!studioId) return { error: "Your account has no studio. Contact support." };
+
   await db.event.create({
     data: {
       name,
       date: new Date(date),
       description,
+      studioId,
       userId: session.user.id,
     },
   });

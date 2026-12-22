@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -14,7 +15,7 @@ import { revalidatePath } from "next/cache";
 
 async function requireOwnership(sharedLinkId: string, userId: string) {
   const link = await db.sharedLink.findFirst({
-    where: { id: sharedLinkId, event: { userId } },
+    where: { id: sharedLinkId, event: eventAccess(userId) },
     select: { id: true, event: { select: { userId: true } } },
   });
   if (!link) throw new Error("Link not found or access denied.");
@@ -70,7 +71,7 @@ export async function updateGalleryCustomisation(
     const photo = await db.photo.findFirst({
       where: {
         id: data.welcomeHeroPhotoId,
-        event: { userId: session.user.id },
+        event: eventAccess(session.user.id),
       },
       select: { id: true },
     });
@@ -107,7 +108,7 @@ export async function previewGalleryExperience(
   if (!session) return { error: "Unauthorized." };
 
   const link = await db.sharedLink.findFirst({
-    where: { id: sharedLinkId, event: { userId: session.user.id } },
+    where: { id: sharedLinkId, event: eventAccess(session.user.id) },
     select: { slug: true },
   });
   if (!link) return { error: "Link not found or access denied." };

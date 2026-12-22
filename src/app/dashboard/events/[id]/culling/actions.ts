@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -14,7 +15,7 @@ async function requireEventOwner(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true, userId: true },
   });
   if (!event) return { error: "Event not found." };
@@ -40,7 +41,7 @@ export async function updateCullStatus(
   if (!session) return { error: "Unauthorized." };
 
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     select: { id: true, eventId: true },
   });
   if (!photo) return { error: "Photo not found." };
@@ -115,10 +116,10 @@ export async function acceptBurstBest(
   if (!session) return { error: "Unauthorized." };
 
   const cluster = await db.burstCluster.findUnique({
-    where: { id: clusterId },
+    where: { id: clusterId, event: eventAccess(session.user.id) },
     select: { eventId: true, event: { select: { userId: true } } },
   });
-  if (!cluster || cluster.event.userId !== session.user.id) {
+  if (!cluster) {
     return { error: "Cluster not found." };
   }
 

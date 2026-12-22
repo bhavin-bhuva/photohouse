@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import { resolveEventLimit } from "@/lib/plans";
 import { Logo } from "@/components/ui/Logo";
 import { getServerSession } from "next-auth";
@@ -40,29 +41,30 @@ export default async function DashboardPage({
   ]);
   if (!session) redirect("/login");
 
-  const [user, eventLimits] = await Promise.all([
+  const [user, studioEvents, eventLimits] = await Promise.all([
     db.user.findUnique({
       where: { id: session.user.id },
       include: {
         subscription: true,
-        events: {
-          orderBy: { date: "desc" },
-          include: {
-            _count: { select: { photos: { where: { status: "READY" } } } },
-            // eslint-disable-next-line @typescript-eslint/no-explicit-any
-            sharedLinks: { select: { accessType: true, expiresAt: true } as any },
-            photoGroups: {
-              orderBy: { sortOrder: "asc" as const },
-              select: { id: true, name: true, color: true },
-            },
-            // First frames: the card shows them as a contact strip when there is no cover
-            photos: {
-              where: { status: "READY" },
-              orderBy: { createdAt: "asc" as const },
-              take: 3,
-              select: { id: true, s3Key: true, thumbS3Key: true },
-            },
-          },
+      },
+    }),
+    db.event.findMany({
+      where: eventAccess(session.user.id),
+      orderBy: { date: "desc" },
+      include: {
+        _count: { select: { photos: { where: { status: "READY" } } } },
+        // eslint-disable-next-line @typescript-eslint/no-explicit-any
+        sharedLinks: { select: { accessType: true, expiresAt: true } as any },
+        photoGroups: {
+          orderBy: { sortOrder: "asc" as const },
+          select: { id: true, name: true, color: true },
+        },
+        // First frames: the card shows them as a contact strip when there is no cover
+        photos: {
+          where: { status: "READY" },
+          orderBy: { createdAt: "asc" as const },
+          take: 3,
+          select: { id: true, s3Key: true, thumbS3Key: true },
         },
       },
     }),
@@ -80,10 +82,10 @@ export default async function DashboardPage({
     await checkStorageLimit(session.user.id, 0);
 
   // Archived events still count toward the plan's event limit, but are hidden from the list
-  const atEventLimit = eventLimit !== null && user.events.length >= eventLimit;
+  const atEventLimit = eventLimit !== null && studioEvents.length >= eventLimit;
   const customEventLimit = plan !== "FREE" || user.maxEventsOverride !== null;
-  const events = user.events.filter((e) => !e.isArchived);
-  const archivedEvents = user.events.filter((e) => e.isArchived);
+  const events = studioEvents.filter((e) => !e.isArchived);
+  const archivedEvents = studioEvents.filter((e) => e.isArchived);
   const listedEvents = showArchived ? archivedEvents : events;
 
   // Count active shared links across all events

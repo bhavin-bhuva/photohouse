@@ -30,3 +30,11 @@ Use `localhost`, not `127.0.0.1`: the bucket CORS policy allows `http://localhos
 | `E2E_KEEP` | unset | `1` keeps the test event for a look |
 
 Never point it at production: it creates and deletes a real event every run.
+
+## Two-studio isolation
+
+Register a second photographer at `/register` on the dev stack. Set `E2E_OTHER_EMAIL` and
+`E2E_OTHER_PASSWORD` to that account's credentials alongside the usual login before running
+`npm run e2e`. A fresh browser context checks that the second studio cannot list the event,
+open its detail, settings or selections pages, or get a gallery cookie via preview.
+Omit both variables to skip this check.

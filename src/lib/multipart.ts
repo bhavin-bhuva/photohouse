@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerT } from "@/lib/i18n/server";
 import {
   CreateMultipartUploadCommand,
@@ -66,7 +67,7 @@ export async function createMultipartUpload(
 
   // Verify the event belongs to this user
   const event = await db.event.findFirst({
-    where: { id: eventId, userId },
+    where: { id: eventId, ...eventAccess(userId) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -158,7 +159,7 @@ export async function completeMultipartUpload(
   // Also fetch eventId, groupId, and faceIndexingEnabled so we can trigger
   // group count update and face indexing below.
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     select: {
       id: true,
       status: true,
@@ -338,7 +339,7 @@ export async function abortMultipartUpload(
   // Verify ownership before touching anything; only unfinished uploads can be aborted (a finished photo
   // is removed through the normal delete, which also frees its storage and files)
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id }, status: "UPLOADING" },
+    where: { id: photoId, event: eventAccess(session.user.id), status: "UPLOADING" },
     select: { id: true, s3Key: true },
   });
   if (!photo) return { error: "Photo not found." };

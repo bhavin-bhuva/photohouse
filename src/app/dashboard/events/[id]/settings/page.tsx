@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -60,7 +61,7 @@ export default async function EventSettingsPage({
   ] = await Promise.all([
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     (db.event.findUnique as any)({
-      where: { id: eventId },
+      where: { id: eventId, ...eventAccess(session.user.id) },
       select: {
         id: true, name: true, date: true, description: true,
         coverPhotoKey: true, faceIndexingEnabled: true, userId: true,
@@ -122,7 +123,7 @@ export default async function EventSettingsPage({
     }),
   ]);
 
-  if (!event || event.userId !== session.user.id) notFound();
+  if (!event) notFound();
 
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const ev = event as any;
