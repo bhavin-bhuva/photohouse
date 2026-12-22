@@ -270,7 +270,7 @@ export function WelcomeScreen({
       <style>{CSS_KEYFRAMES}</style>
 
       <div
-        className="fixed inset-x-0 top-0 h-[100dvh] z-50 overflow-hidden bg-black"
+        className="fixed inset-0 h-[100dvh] z-50 overflow-hidden bg-black"
         style={{
           ...themeBackground,
           opacity: phase === "exiting" ? 0 : 1,
@@ -305,7 +305,7 @@ export function WelcomeScreen({
           </>
         )}
 
-        <div className="relative z-10 h-full w-full overflow-y-auto overscroll-contain">
+        <div className="relative z-10 h-full w-full overflow-y-auto overscroll-contain pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
           <div className="flex min-h-full flex-col items-center justify-between px-6 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:py-20">
             {/* ── Top: Studio branding — delay 0ms ── */}
             <div

@@ -8,5 +8,9 @@ export default async function ShareLayout({ children }: { children: React.ReactN
   if (await isMaintenanceMode()) {
     redirect("/maintenance");
   }
-  return <>{children}</>;
+  return (
+    <div className="pl-[env(safe-area-inset-left)] pr-[env(safe-area-inset-right)]">
+      {children}
+    </div>
+  );
 }
