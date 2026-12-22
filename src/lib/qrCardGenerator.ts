@@ -85,7 +85,7 @@ function buildCardSvg(params: QRCardParams, logoRenderedHeight: number): Buffer 
     showPin && pin
       ? `<rect x="${portrait ? 215 : 60}" y="${pinY}" width="208" height="48" rx="24" fill="${brandColor}"/>
          <text text-anchor="${portrait ? 'middle' : 'start'}" y="${pinY + 31}" font-family="'Noto Sans', Arial, Helvetica, sans-serif" font-size="18" fill="white">
-           <tspan x="${portrait ? 319 : 80}" font-size="13" fill-opacity="0.8">PIN </tspan><tspan font-family="'Noto Sans Mono', monospace" font-size="22" font-weight="700">${x(pin)}</tspan>
+           <tspan x="${portrait ? 319 : 80}" font-size="13" fill-opacity="0.8">PIN</tspan><tspan dx="6" font-family="'Noto Sans Mono', monospace" font-size="22" font-weight="700">${x(pin)}</tspan>
          </text>`
       : "";
 
@@ -166,7 +166,17 @@ export async function generateQRCard(params: QRCardParams): Promise<Buffer> {
     try {
       const image = sharp(params.bgImage).rotate().resize(CARD_W, CARD_H, { fit: "cover" });
       if (params.bgBlur > 0) image.blur(params.bgBlur);
-      const input = await image.ensureAlpha().linear([1, 1, 1, params.bgOpacity / 100], [0, 0, 0, 0]).png().toBuffer();
+      // Decode to RGBA before scaling opacity so RGB and grayscale inputs have an alpha channel.
+      const { data, info } = await image
+        .toColourspace("srgb")
+        .ensureAlpha()
+        .raw()
+        .toBuffer({ resolveWithObject: true });
+      const alphaScale = params.bgOpacity / 100;
+      for (let i = 3; i < data.length; i += 4) {
+        data[i] = Math.round(data[i] * alphaScale);
+      }
+      const input = await sharp(data, { raw: info }).png().toBuffer();
       composites.push({ input, top: 0, left: 0 });
     } catch {
       // Keep the colour fill if the uploaded file cannot be decoded.

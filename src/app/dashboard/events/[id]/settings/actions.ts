@@ -199,6 +199,9 @@ export async function updateSharedLink(
     bgOpacity: data.qrCardBgOpacity,
   }, { ownerId: link.event.userId, eventId: link.event.id });
 
+  // Only an explicit null removes the saved image. Ignore rejected keys.
+  const nextBgKey = data.qrCardBgS3Key === null ? null : style.bgS3Key ?? undefined;
+
   // Build auth fields
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const authFields: any = { accessType: data.accessType };
@@ -225,7 +228,7 @@ export async function updateSharedLink(
       ...authFields,
       qrCardOrientation: style.orientation,
       qrCardBgColor: style.bgColor,
-      qrCardBgS3Key: data.qrCardBgS3Key === undefined ? undefined : style.bgS3Key,
+      qrCardBgS3Key: nextBgKey,
       qrCardBgBlur: style.bgBlur,
       qrCardBgOpacity: style.bgOpacity,
       expiresAt: data.expiresAt ? new Date(data.expiresAt) : null,
@@ -253,7 +256,7 @@ export async function updateSharedLink(
     },
   });
 
-  if (data.qrCardBgS3Key !== undefined && link.qrCardBgS3Key && link.qrCardBgS3Key !== style.bgS3Key) {
+  if (nextBgKey !== undefined && link.qrCardBgS3Key && link.qrCardBgS3Key !== nextBgKey) {
     await deleteS3Object(link.qrCardBgS3Key);
   }
   revalidatePath(`/dashboard/events/${link.event.id}`);
