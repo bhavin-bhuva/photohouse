@@ -1,6 +1,35 @@
 import type { Translations } from "./en";
 
 export const ja: Translations = {
+  team: {
+    title: "チーム",
+    invite: "メンバーを招待",
+    email: "メールアドレス",
+    create: "招待リンクを作成",
+    note: "このリンクをご自身で送信してください。1回のみ使用でき、7日後に失効します。",
+    copy: "コピー",
+    copied: "コピーしました",
+    copyFailed: "リンクを選択して手動でコピーしてください。",
+    pending: "招待中",
+    expires: "有効期限",
+    cancel: "キャンセル",
+    members: "スタジオのメンバー",
+    owner: "オーナー",
+    member: "メンバー",
+    joined: "参加日",
+    remove: "削除",
+    confirm: "このアカウントを削除して、すぐにアクセスを停止しますか？イベントと写真はスタジオに残ります。",
+    invalid: "有効なメールアドレスを入力してください。",
+    exists: "この方は既にPhotoHouseアカウントをお持ちです。",
+    missing: "この項目は既に削除されています。",
+  },
+  join: {
+    title: "スタジオに参加",
+    name: "名前",
+    password: "パスワード（8文字以上）",
+    required: "名前と8文字以上のパスワードを入力してください。",
+    invalid: "招待リンクが無効か、有効期限が切れています。スタジオのオーナーに新しいリンクを依頼してください。",
+  },
   // ─── App-wide ──────────────────────────────────────────────────────────────
   app: {
     name: "PhotoHouse",

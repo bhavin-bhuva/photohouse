@@ -6,10 +6,18 @@ export function eventAccess(userId: string) {
   return { studio: { members: { some: { userId } } } } satisfies Prisma.EventWhereInput;
 }
 
-export async function studioIdFor(userId: string): Promise<string | null> {
+/** Resolve current membership and payer together. Ownerless studios have no usable seat. */
+export async function studioSeat(userId: string) {
   const member = await db.studioMember.findUnique({
     where: { userId },
-    select: { studioId: true },
+    select: {
+      studioId: true,
+      role: true,
+      studio: { select: {
+        members: { where: { role: "OWNER" }, select: { userId: true }, take: 1 },
+      } },
+    },
   });
-  return member?.studioId ?? null;
+  const ownerId = member?.studio.members[0]?.userId;
+  return member && ownerId ? { studioId: member.studioId, role: member.role, ownerId } : null;
 }

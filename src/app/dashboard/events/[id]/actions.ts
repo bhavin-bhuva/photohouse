@@ -1,6 +1,6 @@
 "use server";
 
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -45,7 +45,9 @@ export async function getStorageStatus(): Promise<
 > {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized" };
-  const { percentUsed, customStorageLimit, used, limit } = await checkStorageLimit(session.user.id, 0);
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized" };
+  const { percentUsed, customStorageLimit, used, limit } = await checkStorageLimit(seat.ownerId, 0);
   return { percentUsed, customStorageLimit, availableBytes: Number(limit - used) };
 }
 
@@ -57,6 +59,8 @@ export async function savePhotoRecord(
 ): Promise<{ error?: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   // Verify event belongs to this user before writing
   const event = await db.event.findFirst({
@@ -102,7 +106,7 @@ export async function savePhotoRecord(
       },
     }),
     db.user.update({
-      where: { id: session.user.id },
+      where: { id: seat.ownerId },
       data: { storageUsedBytes: { increment: BigInt(size) } },
     }),
   ]);
@@ -148,6 +152,8 @@ export async function deletePhotoAction(
 ): Promise<{ error?: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   // Fetch photo + verify ownership via the event relationship
   const photo = await db.photo.findFirst({
@@ -177,7 +183,7 @@ export async function deletePhotoAction(
     ...cropsByPath,
   ])]).catch(() => undefined);
 
-  const { clusterIds } = await deletePhotoRowsCounted(session.user.id, { id: photoId });
+  const { clusterIds } = await deletePhotoRowsCounted(seat.ownerId, { id: photoId });
   await refreshFaceClusters(clusterIds).catch((e) => console.error("[deletePhoto] cluster refresh:", e));
 
   revalidatePath(`/dashboard/events/${photo.event.id}`);
@@ -190,6 +196,8 @@ export async function bulkDeletePhotosAction(
 ): Promise<{ deleted: number; error?: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { deleted: 0, error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { deleted: 0, error: "Unauthorized." };
   if (photoIds.length === 0) return { deleted: 0 };
 
   type PhotoRow = { id: string; s3Key: string; thumbS3Key?: string | null; size: number; status: string; event: { id: string } };
@@ -223,7 +231,7 @@ export async function bulkDeletePhotosAction(
   ];
   if (keys.length > 0) await deleteS3Objects([...new Set(keys)]).catch(() => undefined);
 
-  const { clusterIds } = await deletePhotoRowsCounted(session.user.id, { id: { in: ids } });
+  const { clusterIds } = await deletePhotoRowsCounted(seat.ownerId, { id: { in: ids } });
   await refreshFaceClusters(clusterIds).catch((e) => console.error("[bulkDeletePhotos] cluster refresh:", e));
 
   const eventIds = [...new Set(photos.map((p) => p.event.id))];
@@ -241,6 +249,8 @@ export async function setCoverPhotoAction(
 ): Promise<{ error?: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
     where: { id: eventId, ...eventAccess(session.user.id) },
@@ -250,7 +260,7 @@ export async function setCoverPhotoAction(
 
   // Only a cover uploaded for this event (getPresignedCoverUploadUrl's prefix): any other key would let a
   // photographer view another user's photo through the signed cover URL, and delete it with the event.
-  const coverPrefix = `photographers/${session.user.id}/events/${eventId}/cover/`;
+  const coverPrefix = `photographers/${seat.ownerId}/events/${eventId}/cover/`;
   if (!s3Key.startsWith(coverPrefix) || s3Key.includes("..")) return { error: "Invalid cover photo." };
 
   await db.event.update({
@@ -825,6 +835,8 @@ export async function triggerManualCulling(
 ): Promise<{ jobId?: string; error?: string; limit?: number }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const [event, subscription] = await Promise.all([
     db.event.findFirst({
@@ -832,7 +844,7 @@ export async function triggerManualCulling(
       select: { id: true, cullingSensitivity: true, rejectBurstDups: true },
     }),
     db.subscription.findFirst({
-      where: { userId: session.user.id },
+      where: { userId: seat.ownerId },
       select: { planTier: true },
     }),
   ]);

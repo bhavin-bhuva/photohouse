@@ -1,4 +1,33 @@
 export const en = {
+  team: {
+    title: "Team",
+    invite: "Invite a member",
+    email: "Email address",
+    create: "Create invite link",
+    note: "Send this link yourself. It works once and expires in 7 days.",
+    copy: "Copy",
+    copied: "Copied",
+    copyFailed: "Select the link and copy it manually.",
+    pending: "Pending invitations",
+    expires: "Expires",
+    cancel: "Cancel",
+    members: "Studio members",
+    owner: "Owner",
+    member: "Member",
+    joined: "Joined",
+    remove: "Remove",
+    confirm: "Delete this login and end access immediately? Events and photos will stay in the studio.",
+    invalid: "Enter a valid email address.",
+    exists: "This person already has a PhotoHouse account.",
+    missing: "This entry is no longer available.",
+  },
+  join: {
+    title: "Join studio",
+    name: "Name",
+    password: "Password (at least 8 characters)",
+    required: "Enter your name and a password of at least 8 characters.",
+    invalid: "This invite link is invalid or has expired. Ask the studio owner for a new one.",
+  },
   // ─── App-wide ──────────────────────────────────────────────────────────────
   app: {
     name: "PhotoHouse",

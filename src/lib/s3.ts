@@ -1,6 +1,6 @@
 "use server";
 
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerT } from "@/lib/i18n/server";
 import {
@@ -39,6 +39,8 @@ export async function getPresignedUploadUrl(
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
     where: { id: eventId, ...eventAccess(session.user.id) },
@@ -49,7 +51,7 @@ export async function getPresignedUploadUrl(
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
 
-  const { allowed, overdue, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  const { allowed, overdue, used, limit } = await checkStorageLimit(seat.ownerId, fileSizeBytes);
   if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "STORAGE_LIMIT_REACHED", used, limit };
 
@@ -59,7 +61,7 @@ export async function getPresignedUploadUrl(
     .replace(/\s+/g, "_")
     .toLowerCase();
 
-  const key = `photographers/${session.user.id}/events/${eventId}/${Date.now()}-${safeName}`;
+  const key = `photographers/${seat.ownerId}/events/${eventId}/${Date.now()}-${safeName}`;
 
   const command = new PutObjectCommand({
     Bucket: bucket,
@@ -84,6 +86,8 @@ export async function getPresignedCoverUploadUrl(
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
     where: { id: eventId, ...eventAccess(session.user.id) },
@@ -97,7 +101,7 @@ export async function getPresignedCoverUploadUrl(
   if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_COVER_BYTES) {
     return { error: "Cover photos can be at most 25 MB." };
   }
-  const { allowed, overdue, used, limit } = await checkStorageLimit(session.user.id, fileSizeBytes);
+  const { allowed, overdue, used, limit } = await checkStorageLimit(seat.ownerId, fileSizeBytes);
   if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "STORAGE_LIMIT_REACHED", used, limit };
 
@@ -106,7 +110,7 @@ export async function getPresignedCoverUploadUrl(
     .replace(/\s+/g, "_")
     .toLowerCase();
 
-  const key = `photographers/${session.user.id}/events/${eventId}/cover/${Date.now()}-${safeName}`;
+  const key = `photographers/${seat.ownerId}/events/${eventId}/cover/${Date.now()}-${safeName}`;
 
   // The size is signed into the link: storage refuses an upload of any other size.
   const command = new PutObjectCommand({
@@ -149,6 +153,8 @@ export async function getPresignedLogoUploadUrl(
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (seat?.role !== "OWNER") return { error: "Only the studio owner can change branding." };
 
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
@@ -158,7 +164,7 @@ export async function getPresignedLogoUploadUrl(
     .replace(/\s+/g, "_")
     .toLowerCase();
 
-  const key = `branding/${session.user.id}/logo/${Date.now()}-${safeName}`;
+  const key = `branding/${seat.ownerId}/logo/${Date.now()}-${safeName}`;
 
   if (!Number.isSafeInteger(fileSizeBytes) || fileSizeBytes <= 0 || fileSizeBytes > MAX_LOGO_BYTES) {
     return { error: "Logos can be at most 5 MB." };

@@ -1,3 +1,4 @@
+import { studioSeat } from "@/lib/studio-access";
 import { getToken } from "next-auth/jwt";
 import { NextResponse } from "next/server";
 import type { NextRequest } from "next/server";
@@ -19,6 +20,13 @@ export async function proxy(request: NextRequest) {
       // browser kept the cookie); everywhere else the cookies are cleared first.
       if (authRoutes.includes(pathname)) return NextResponse.next();
       return NextResponse.redirect(new URL("/api/auth/force-signout", request.url));
+    }
+    if (pathname.startsWith("/dashboard/billing") || pathname.startsWith("/dashboard/team")) {
+      const id = decoded.id ?? decoded.sub;
+      const seat = id && await studioSeat(id);
+      if (!seat || seat.role !== "OWNER") {
+        return NextResponse.redirect(new URL("/dashboard?error=access_denied", request.url));
+      }
     }
     token = { ...decoded, role: account.role };
   }

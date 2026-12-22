@@ -1,3 +1,4 @@
+import { studioSeat } from "@/lib/studio-access";
 import { redirect } from "next/navigation";
 import { ImpersonationBanner } from "./ImpersonationBanner";
 import { isMaintenanceMode } from "@/lib/platform-settings";
@@ -15,11 +16,12 @@ export default async function DashboardLayout({ children }: { children: React.Re
     redirect("/maintenance");
   }
 
+  const seat = session && await studioSeat(session.user.id);
   return (
     <>
       <ImpersonationBanner />
       {session && (
-        <MobileNav name={session.user.name ?? null} email={session.user.email} />
+        <MobileNav isOwner={seat?.role === "OWNER"} name={session.user.name ?? null} email={session.user.email} />
       )}
       {/* Bottom padding on mobile to clear the fixed tab bar (56px + safe area) */}
       <div className="pb-[calc(56px+env(safe-area-inset-bottom))] lg:pb-0">

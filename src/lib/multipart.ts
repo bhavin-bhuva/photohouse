@@ -1,6 +1,6 @@
 "use server";
 
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { getServerT } from "@/lib/i18n/server";
 import {
   CreateMultipartUploadCommand,
@@ -62,12 +62,13 @@ export async function createMultipartUpload(
 > {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
-  const userId = session.user.id;
 
   // Verify the event belongs to this user
   const event = await db.event.findFirst({
-    where: { id: eventId, ...eventAccess(userId) },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -75,12 +76,12 @@ export async function createMultipartUpload(
 
   // Check storage capacity before allocating anything in S3 (the size is the browser's claim: it only
   // reserves space; completeMultipartUpload checks the real size of the stored object)
-  const { allowed, overdue } = await checkStorageLimit(userId, fileSize);
+  const { allowed, overdue } = await checkStorageLimit(seat.ownerId, fileSize);
   if (overdue) return { error: (await getServerT()).billing.paymentOverdue };
   if (!allowed) return { error: "Storage limit reached." };
 
   const safeName = sanitizeFilename(filename);
-  const s3Key = `photographers/${userId}/events/${eventId}/${crypto.randomUUID()}-${safeName}`;
+  const s3Key = `photographers/${seat.ownerId}/events/${eventId}/${crypto.randomUUID()}-${safeName}`;
 
   // Initiate the S3 multipart upload
   const { UploadId: uploadId } = await s3.send(
@@ -120,10 +121,12 @@ export async function getChunkPresignedUrl(
 ): Promise<{ presignedUrl: string } | { error: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   // Verify the key belongs to the authenticated user by checking the path prefix.
   // Key format: photographers/{userId}/events/{eventId}/...
-  const expectedPrefix = `photographers/${session.user.id}/`;
+  const expectedPrefix = `photographers/${seat.ownerId}/`;
   if (!s3Key.startsWith(expectedPrefix)) return { error: "Forbidden." };
 
   const presignedUrl = await getSignedUrl(
@@ -154,6 +157,8 @@ export async function completeMultipartUpload(
 ): Promise<{ success: true; photoId: string } | { error: string }> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+  const seat = await studioSeat(session.user.id);
+  if (!seat) return { error: "Unauthorized." };
 
   // Verify the photo belongs to the authenticated user.
   // Also fetch eventId, groupId, and faceIndexingEnabled so we can trigger
@@ -216,13 +221,13 @@ export async function completeMultipartUpload(
     // Check and count in one transaction holding a lock on the user's row: uploads finished at the same
     // moment run one after another, and each sees the others' real sizes.
     const done = await db.$transaction(async (tx) => {
-      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${session.user.id} FOR UPDATE`;
+      await tx.$queryRaw`SELECT id FROM "User" WHERE id = ${seat.ownerId} FOR UPDATE`;
       const [user, others] = await Promise.all([
-        tx.user.findUniqueOrThrow({ where: { id: session.user.id }, select: { storageLimit: true, storageLimitOverride: true } }),
+        tx.user.findUniqueOrThrow({ where: { id: seat.ownerId }, select: { storageLimit: true, storageLimitOverride: true } }),
         // Same total as checkStorageLimit, without this photo (its real size is added instead)
         tx.photo.aggregate({
           where: {
-            event: { userId: session.user.id },
+            event: { userId: seat.ownerId },
             id: { not: photoId },
             OR: [
               { status: "READY" },
@@ -246,7 +251,7 @@ export async function completeMultipartUpload(
         throw new GoneError();
       }
       await tx.user.update({
-        where: { id: session.user.id },
+        where: { id: seat.ownerId },
         data: { storageUsedBytes: { increment: BigInt(realSize) } },
       });
       return true;

@@ -1,4 +1,4 @@
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -39,6 +39,8 @@ export default async function EventSettingsPage({
   const { id: eventId } = await params;
   const session = await getServerSession(authOptions);
   if (!session) redirect("/login");
+  const seat = await studioSeat(session.user.id);
+  if (!seat) redirect("/api/auth/force-signout");
 
   const [
     event,
@@ -87,11 +89,11 @@ export default async function EventSettingsPage({
       select: { id: true, name: true, color: true, photoCount: true, isVisible: true, description: true, sortOrder: true },
     }),
     db.studioProfile.findUnique({
-      where: { userId: session.user.id },
+      where: { userId: seat.ownerId },
       select: { brandColor: true, watermarkEnabled: true, watermarkPosition: true, watermarkOpacity: true, studioName: true, logoS3Key: true },
     }),
     db.subscription.findFirst({
-      where: { userId: session.user.id },
+      where: { userId: seat.ownerId },
       select: { planTier: true },
     }),
     db.photo.findMany({

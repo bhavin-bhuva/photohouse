@@ -1,4 +1,4 @@
-import { eventAccess } from "@/lib/studio-access";
+import { eventAccess, studioSeat } from "@/lib/studio-access";
 import ShareLinksPanel from "./ShareLinksPanel";
 import type { SharedLinkRow } from "@/components/settings/SharedLinksSection";
 import { getServerSession } from "next-auth";
@@ -42,6 +42,8 @@ export default async function EventPage({
   const activeTab = tab === "people" ? "people" : tab === "culling" ? "culling" : "photos";
   const [t, session] = await Promise.all([getServerT(), getServerSession(authOptions)]);
   if (!session) redirect("/login");
+  const seat = await studioSeat(session.user.id);
+  if (!seat) redirect("/api/auth/force-signout");
 
   const [event, pendingSelectionsCount, photos, totalSizeAgg, groups, ungroupedCount, clusters, activeJob, photosAnalyzed, subscription, linksRaw, studioProfile] =
     await Promise.all([
@@ -91,7 +93,7 @@ export default async function EventPage({
         where: { eventId: id },
       }).then((rows) => rows.length),
       db.subscription.findFirst({
-        where: { userId: session.user.id },
+        where: { userId: seat.ownerId },
         select: { planTier: true },
       }),
       // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -105,7 +107,7 @@ export default async function EventPage({
         },
       }) as Promise<SharedLinkRow[]>,
       db.studioProfile.findUnique({
-        where: { userId: session.user.id },
+        where: { userId: seat.ownerId },
         select: { brandColor: true, studioName: true },
       }),
     ]);

@@ -131,8 +131,11 @@ src/
 
 ### Key architectural decisions
 
-**Studios** — Each account has one studio through a `StudioMember` with role `OWNER`. Events belong to a studio via `Event.studioId`.
+**Studios** — Each login has one studio through a `StudioMember` with role `OWNER` or `MEMBER`. Events belong to a studio via `Event.studioId`.
 `Event.userId` identifies the paying owner for storage, plan and S3 paths.
+Owners invite members from `/dashboard/team` using hashed, single-use `/join` links valid for seven days. Members work on the same events.
+Use `studioSeat(...).ownerId` for storage, plan, S3 paths and counters, never `session.user.id`. Billing and Team are owner-only
+(`src/proxy.ts` guards both and Team checks the owner again on its page and actions).
 Use `eventAccess()` from `src/lib/studio-access.ts` for every dashboard event check. Never compare `event.userId` with the session.
 
 **S3 key structure**

@@ -95,6 +95,7 @@ enum StudioRole {
 }
 
 model Studio {
+  invites   StudioInvite[]
   id        String         @id @default(cuid())
   createdAt DateTime       @default(now())
   members   StudioMember[]
@@ -588,4 +589,15 @@ model UsageInvoice {
   createdAt       DateTime @default(now())
   user            User     @relation(fields: [userId], references: [id], onDelete: Cascade)
   @@unique([userId, month])
+}
+
+model StudioInvite {
+  id        String   @id @default(cuid())
+  studioId  String
+  email     String                      // lowercased
+  tokenHash String   @unique            // sha256 hex of the link token; the token itself is never stored
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+  studio    Studio   @relation(fields: [studioId], references: [id], onDelete: Cascade)
+  @@unique([studioId, email])
 }
