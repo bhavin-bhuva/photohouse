@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -20,7 +21,7 @@ async function requireEventOwner(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
 
@@ -34,7 +35,7 @@ async function requireClusterOwner(
   if (!session) return { error: "Unauthorized." };
 
   const cluster = await db.faceCluster.findFirst({
-    where: { id: clusterId, event: { userId: session.user.id } },
+    where: { id: clusterId, event: eventAccess(session.user.id) },
     select: { id: true, isHidden: true },
   });
 
@@ -341,7 +342,7 @@ export async function getIndexingJobProgress(
 
   // Ownership check — never leak job info for events the user doesn't own
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { job: null, error: "Event not found." };

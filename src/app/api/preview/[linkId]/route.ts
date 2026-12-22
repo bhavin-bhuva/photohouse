@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import { NextRequest, NextResponse } from "next/server";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -18,7 +19,7 @@ export async function GET(
   const { linkId } = await params;
 
   const link = await db.sharedLink.findFirst({
-    where: { id: linkId, event: { userId: session.user.id } },
+    where: { id: linkId, event: eventAccess(session.user.id) },
     select: { slug: true },
   });
 

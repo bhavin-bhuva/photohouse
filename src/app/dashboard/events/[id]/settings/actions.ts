@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -29,7 +30,7 @@ export async function updateEventDetails(
   if (!data.date) return { error: "Event date is required." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -37,7 +38,7 @@ export async function updateEventDetails(
   let newCoverPhotoKey: string | undefined;
   if (data.coverPhotoId !== null) {
     const photo = await db.photo.findFirst({
-      where: { id: data.coverPhotoId, eventId, event: { userId: session.user.id } },
+      where: { id: data.coverPhotoId, eventId, event: eventAccess(session.user.id) },
       select: { s3Key: true },
     });
     if (!photo) return { error: "Selected cover photo not found." };
@@ -99,7 +100,7 @@ export async function updateEventGallery(
     return { error: `Animation "${data.introAnimation}" is invalid.` };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -167,7 +168,7 @@ export async function updateSharedLink(
   if (!session) return { error: "Unauthorized." };
 
   const link = await db.sharedLink.findFirst({
-    where: { id: linkId, event: { userId: session.user.id } },
+    where: { id: linkId, event: eventAccess(session.user.id) },
     select: { id: true, accessType: true, event: { select: { id: true } } },
   });
   if (!link) return { error: "Link not found." };
@@ -256,7 +257,7 @@ export async function saveEventWatermark(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -289,7 +290,7 @@ export async function archiveEvent(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -314,7 +315,7 @@ export async function revokeAllLinksAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -336,7 +337,7 @@ export async function deleteEventAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };

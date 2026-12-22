@@ -131,6 +131,10 @@ src/
 
 ### Key architectural decisions
 
+**Studios** — Each account has one studio through a `StudioMember` with role `OWNER`. Events belong to a studio via `Event.studioId`.
+`Event.userId` identifies the paying owner for storage, plan and S3 paths.
+Use `eventAccess()` from `src/lib/studio-access.ts` for every dashboard event check. Never compare `event.userId` with the session.
+
 **S3 key structure**
 - Event photos: `photographers/{userId}/events/{eventId}/{timestamp}-{filename}` (multipart uploads use `{uuid}-{filename}`)
 - Thumbnails: derived from the photo key via `thumbKeyFor(s3Key)`, stored in `Photo.thumbS3Key`

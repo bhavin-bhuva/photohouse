@@ -1,3 +1,4 @@
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -17,11 +18,11 @@ export default async function SelectionsPage({
   if (!session) redirect("/login");
 
   const event = await db.event.findUnique({
-    where: { id },
+    where: { id, ...eventAccess(session.user.id) },
     select: { id: true, name: true, userId: true },
   });
 
-  if (!event || event.userId !== session.user.id) notFound();
+  if (!event) notFound();
 
   const sharedLinks = await db.sharedLink.findMany({
     where: { eventId: id },

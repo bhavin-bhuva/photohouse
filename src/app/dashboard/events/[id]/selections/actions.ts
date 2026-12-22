@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -14,12 +15,18 @@ export async function updateSelectionStatusAction(
 
   // Verify ownership via the relation chain
   const selection = await db.photoSelection.findUnique({
-    where: { id: selectionId },
+    where: { id: selectionId, sharedLink: { event: eventAccess(session.user.id) } },
     select: { sharedLink: { select: { event: { select: { id: true, userId: true } } } } },
   });
 
-  if (!selection) return { error: "Not found" };
-  if (selection.sharedLink.event.userId !== session.user.id) return { error: "Forbidden" };
+  if (!selection) {
+    // Preserve the distinction between a missing selection and a forbidden one.
+    const exists = await db.photoSelection.findUnique({
+      where: { id: selectionId },
+      select: { id: true },
+    });
+    return { error: exists ? "Forbidden" : "Not found" };
+  }
 
   await db.photoSelection.update({ where: { id: selectionId }, data: { status } });
 

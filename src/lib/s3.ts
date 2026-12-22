@@ -1,5 +1,7 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
+import { db } from "@/lib/db";
 import { getServerT } from "@/lib/i18n/server";
 import {
   PutObjectCommand,
@@ -37,6 +39,12 @@ export async function getPresignedUploadUrl(
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+
+  const event = await db.event.findFirst({
+    where: { id: eventId, ...eventAccess(session.user.id) },
+    select: { id: true },
+  });
+  if (!event) return { error: "Event not found." };
 
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };
@@ -76,6 +84,12 @@ export async function getPresignedCoverUploadUrl(
 ): Promise<PresignedUrlResult> {
   const session = await getServerSession(authOptions);
   if (!session) return { error: "Unauthorized." };
+
+  const event = await db.event.findFirst({
+    where: { id: eventId, ...eventAccess(session.user.id) },
+    select: { id: true },
+  });
+  if (!event) return { error: "Event not found." };
 
   const bucket = process.env.S3_BUCKET;
   if (!bucket) return { error: "S3 bucket is not configured." };

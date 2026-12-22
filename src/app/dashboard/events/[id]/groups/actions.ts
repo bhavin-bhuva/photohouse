@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -14,7 +15,7 @@ async function requireEventOwner(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
 
@@ -28,7 +29,7 @@ async function requireGroupOwner(
   if (!session) return { error: "Unauthorized." };
 
   const group = await db.photoGroup.findFirst({
-    where: { id: groupId, event: { userId: session.user.id } },
+    where: { id: groupId, event: eventAccess(session.user.id) },
     select: { id: true, eventId: true, name: true },
   });
 
@@ -183,7 +184,7 @@ export async function assignPhotosToGroup(
 
   // Verify the photographer owns every photo in the list
   const ownedCount = await db.photo.count({
-    where: { id: { in: photoIds }, event: { userId: session.user.id } },
+    where: { id: { in: photoIds }, event: eventAccess(session.user.id) },
   });
   if (ownedCount !== photoIds.length)
     return { error: "One or more photos not found." };
@@ -275,7 +276,7 @@ export async function recalculateGroupPhotoCounts(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };

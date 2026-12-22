@@ -136,6 +136,39 @@ async function main() {
     const slug = (await ph.content()).match(/\/share\/([A-Za-z0-9_-]{6,})/)?.[1];
     check("public share link created", Boolean(slug));
     if (!slug) throw new Error("no share link in the share panel");
+    const { E2E_OTHER_EMAIL: otherEmail, E2E_OTHER_PASSWORD: otherPassword } = process.env;
+    if (otherEmail && otherPassword) {
+      const preview = await ph.locator('a[href^="/api/preview/"]').first().getAttribute("href");
+      if (!preview) throw new Error("missing preview link");
+      const context = await browser.newContext();
+      try {
+        const other = await context.newPage();
+        await other.goto(`${BASE}/login`);
+        await other.fill('input[name="email"]', otherEmail);
+        await other.fill('input[name="password"]', otherPassword);
+        await Promise.all([other.waitForURL(`${BASE}/dashboard`), other.click('button[type="submit"]')]);
+        await other.getByRole("button", { name: /new event/i }).first().waitFor();
+        const eventPath = new URL(eventUrl).pathname;
+        check("other studio cannot list event", await other.locator(`a[href="${eventPath}"]`).count() === 0);
+        for (const suffix of ["", "/settings", "/selections"]) {
+          const response = await other.goto(eventUrl + suffix);
+          // Streamed Next.js pages may send 200 before rendering the 404 boundary.
+          const missing = response?.status() === 404 ||
+            (response?.status() === 200 && await other.getByRole("heading", { name: "404" }).isVisible());
+          check(`other studio receives 404 on ${eventPath}${suffix}`, missing);
+        }
+        const result = await context.request.get(BASE + preview, { maxRedirects: 0 });
+        check("other studio cannot preview gallery", result.status() === 404);
+        check("preview grants no share cookie", !(await context.cookies()).some(c => c.name === `share_${slug}`));
+      } finally {
+        await context.close();
+      }
+    } else if (otherEmail || otherPassword) {
+      throw new Error("Set both E2E_OTHER_EMAIL and E2E_OTHER_PASSWORD");
+    } else {
+      console.log("two-studio check skipped");
+    }
+
     const shareUrl = `${BASE}/share/${slug}`;
 
     // ── Visitor: fresh browser context, never signed in ──────────────────────

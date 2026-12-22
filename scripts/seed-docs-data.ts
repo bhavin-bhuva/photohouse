@@ -105,6 +105,12 @@ async function main() {
     include: { subscription: true, studioProfile: true },
   });
 
+  const { studioId } = await db.studioMember.upsert({
+    where: { userId: user.id },
+    update: {},
+    create: { user: { connect: { id: user.id } }, role: "OWNER", studio: { create: {} } },
+  });
+
   // Upsert doesn't create nested relations — ensure studioProfile exists
   if (!user.studioProfile) {
     await db.studioProfile.upsert({
@@ -167,6 +173,7 @@ async function main() {
       name:   "Sharma Wedding 2024",
       date:   new Date("2024-12-14"),
       userId: user.id,
+      studioId,
     },
   });
   console.log(`\n✓ Event 1:      ${event1.name}`);
@@ -262,6 +269,7 @@ async function main() {
       name:   "Corporate Headshots — TechCorp",
       date:   new Date("2024-11-20"),
       userId: user.id,
+      studioId,
     },
   });
   console.log(`\n✓ Event 2:      ${event2.name}`);
@@ -300,6 +308,7 @@ async function main() {
       name:   "Patel Family Portrait",
       date:   new Date("2024-12-01"),
       userId: user.id,
+      studioId,
     },
   });
   console.log(`\n✓ Event 3:      ${event3.name}`);
@@ -328,6 +337,12 @@ async function main() {
       name:         "Docs Admin",
       role:         "SUPER_ADMIN",
     },
+  });
+
+  await db.studioMember.upsert({
+    where: { userId: docsAdmin.id },
+    update: {},
+    create: { user: { connect: { id: docsAdmin.id } }, role: "OWNER", studio: { create: {} } },
   });
   console.log(`\n✓ Docs admin:   ${docsAdmin.email} (${docsAdmin.id})`);
 

@@ -36,6 +36,7 @@ export async function registerAction(
 
   await db.user.create({
     data: {
+      studioMember: { create: { role: "OWNER", studio: { create: {} } } },
       storageLimit: (await getPlanStorageLimits()).FREE,
       name,
       email,

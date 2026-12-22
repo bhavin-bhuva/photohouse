@@ -26,6 +26,12 @@ async function main() {
     include: { subscription: true },
   });
 
+  await db.studioMember.upsert({
+    where: { userId: user.id },
+    update: {},
+    create: { user: { connect: { id: user.id } }, role: "OWNER", studio: { create: {} } },
+  });
+
   console.log(`Seeded user: ${user.email} (id: ${user.id})`);
   console.log(`Plan: ${user.subscription?.planTier}`);
 
@@ -40,6 +46,12 @@ async function main() {
       name: "Super Admin",
       role: "SUPER_ADMIN",
     },
+  });
+
+  await db.studioMember.upsert({
+    where: { userId: admin.id },
+    update: {},
+    create: { user: { connect: { id: admin.id } }, role: "OWNER", studio: { create: {} } },
   });
 
   console.log(`Seeded admin: ${admin.email} (id: ${admin.id})`);

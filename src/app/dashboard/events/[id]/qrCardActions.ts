@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
@@ -15,7 +16,7 @@ function getS3() {
 
 async function fetchLinkCardData(sharedLinkId: string, userId: string) {
   return db.sharedLink.findFirst({
-    where: { id: sharedLinkId, event: { userId } },
+    where: { id: sharedLinkId, event: eventAccess(userId) },
     select: {
       slug: true,
       accessType: true,
@@ -115,7 +116,7 @@ export async function generateQROnlyForDownload(
   if (!session) return { error: "Unauthorized." };
 
   const link = await db.sharedLink.findFirst({
-    where: { id: sharedLinkId, event: { userId: session.user.id } },
+    where: { id: sharedLinkId, event: eventAccess(session.user.id) },
     select: { slug: true },
   });
   if (!link) return { error: "Link not found." };

@@ -1,5 +1,6 @@
 "use server";
 
+import { eventAccess } from "@/lib/studio-access";
 import { db } from "@/lib/db";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
@@ -30,7 +31,7 @@ export async function getPhotoLightboxUrl(
   if (!session) return { error: "Unauthorized." };
 
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     select: { s3Key: true },
   });
   if (!photo) return { error: "Photo not found." };
@@ -59,7 +60,7 @@ export async function savePhotoRecord(
 
   // Verify event belongs to this user before writing
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: {
       id: true, cullingEnabled: true, autoCullOnUpload: true, cullingSensitivity: true,
       user: { select: { subscription: { select: { planTier: true } } } },
@@ -150,7 +151,7 @@ export async function deletePhotoAction(
 
   // Fetch photo + verify ownership via the event relationship
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     include: { event: { select: { id: true } } },
   });
   if (!photo) return { error: "Photo not found." };
@@ -195,7 +196,7 @@ export async function bulkDeletePhotosAction(
   // Verify ownership of all photos in a single query
   // eslint-disable-next-line @typescript-eslint/no-explicit-any
   const photos = (await db.photo.findMany({
-    where: { id: { in: photoIds }, event: { userId: session.user.id } },
+    where: { id: { in: photoIds }, event: eventAccess(session.user.id) },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     include: { event: { select: { id: true } } } as any,
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
@@ -242,7 +243,7 @@ export async function setCoverPhotoAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -299,7 +300,7 @@ export async function createSharedLinkAction(
   }
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -354,7 +355,7 @@ export async function getSharedLinkPin(
   if (!session) return { error: "Unauthorized." };
 
   const link = await db.sharedLink.findFirst({
-    where: { id: linkId, event: { userId: session.user.id } },
+    where: { id: linkId, event: eventAccess(session.user.id) },
     // eslint-disable-next-line @typescript-eslint/no-explicit-any
     select: { pinPlain: true } as any,
   }) as { pinPlain: string | null } | null;
@@ -371,7 +372,7 @@ export async function revokeSharedLinkAction(
   if (!session) return { error: "Unauthorized." };
 
   const link = await db.sharedLink.findFirst({
-    where: { id: linkId, event: { userId: session.user.id } },
+    where: { id: linkId, event: eventAccess(session.user.id) },
     include: { event: { select: { id: true } } },
   });
   if (!link) return { error: "Link not found." };
@@ -391,7 +392,7 @@ export async function enableFaceIndexingAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -425,7 +426,7 @@ export async function startRescanAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true, faceIndexingEnabled: true },
   });
   if (!event) return { error: "Event not found." };
@@ -465,7 +466,7 @@ export async function pollJobProgressAction(eventId: string): Promise<{
 
   // Verify ownership without throwing — polling must never break the UI
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { job: null };
@@ -488,7 +489,7 @@ export async function setClusterLabelAction(
   if (!session) return { error: "Unauthorized." };
 
   const cluster = await db.faceCluster.findFirst({
-    where: { id: clusterId, event: { userId: session.user.id } },
+    where: { id: clusterId, event: eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!cluster) return { error: "Cluster not found." };
@@ -508,7 +509,7 @@ export async function toggleClusterHiddenAction(
   if (!session) return { error: "Unauthorized." };
 
   const cluster = await db.faceCluster.findFirst({
-    where: { id: clusterId, event: { userId: session.user.id } },
+    where: { id: clusterId, event: eventAccess(session.user.id) },
     select: { id: true, isHidden: true },
   });
   if (!cluster) return { error: "Cluster not found." };
@@ -530,7 +531,7 @@ export async function getClusterPhotosAction(clusterId: string): Promise<{
   if (!session) return { photos: [], error: "Unauthorized." };
 
   const cluster = await db.faceCluster.findFirst({
-    where: { id: clusterId, event: { userId: session.user.id } },
+    where: { id: clusterId, event: eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!cluster) return { photos: [], error: "Cluster not found." };
@@ -572,7 +573,7 @@ export async function indexSinglePhotoAction(
   if (!session) return { error: "Unauthorized." };
 
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     select: { id: true, s3Key: true, eventId: true },
   });
   if (!photo) return { error: "Photo not found." };
@@ -607,7 +608,7 @@ export async function deleteEventFaceDataAction(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -827,7 +828,7 @@ export async function triggerManualCulling(
 
   const [event, subscription] = await Promise.all([
     db.event.findFirst({
-      where: { id: eventId, userId: session.user.id },
+      where: { id: eventId, ...eventAccess(session.user.id) },
       select: { id: true, cullingSensitivity: true, rejectBurstDups: true },
     }),
     db.subscription.findFirst({
@@ -903,7 +904,7 @@ export async function updateCullingSettings(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -927,7 +928,7 @@ export async function setCullDecision(
   if (!session) return { error: "Unauthorized." };
 
   const photo = await db.photo.findFirst({
-    where: { id: photoId, event: { userId: session.user.id } },
+    where: { id: photoId, event: eventAccess(session.user.id) },
     select: { id: true, eventId: true },
   });
   if (!photo) return { error: "Photo not found." };
@@ -954,7 +955,7 @@ export async function bulkApplyAutoSuggestions(
   if (!session) return { error: "Unauthorized." };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { error: "Event not found." };
@@ -984,7 +985,7 @@ export async function getCullingProgress(eventId: string): Promise<{
   if (!session) return { job: null };
 
   const event = await db.event.findFirst({
-    where: { id: eventId, userId: session.user.id },
+    where: { id: eventId, ...eventAccess(session.user.id) },
     select: { id: true },
   });
   if (!event) return { job: null };
