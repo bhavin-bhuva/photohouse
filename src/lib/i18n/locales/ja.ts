@@ -675,6 +675,7 @@ export const ja: Translations = {
 
   // ─── Public share page ─────────────────────────────────────────────────────
   sharePage: {
+    openSubtitle: "ギャラリーを開いて写真をご覧ください",
     passwordSubtitle: "パスワードを入力してギャラリーを表示してください",
     passwordLabel: "パスワード",
     passwordPlaceholder: "パスワードを入力",

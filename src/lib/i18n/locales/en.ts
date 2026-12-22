@@ -678,6 +678,7 @@ export const en = {
 
   // ─── Public share page ─────────────────────────────────────────────────────
   sharePage: {
+    openSubtitle: "Open the gallery to see the photos",
     passwordSubtitle: "Enter the password your photographer sent you",
     passwordLabel: "Password",
     passwordPlaceholder: "Enter password",
