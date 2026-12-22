@@ -154,7 +154,7 @@ async function main() {
           const response = await other.goto(eventUrl + suffix);
           // Streamed Next.js pages may send 200 before rendering the 404 boundary.
           const missing = response?.status() === 404 ||
-            (response?.status() === 200 && await other.getByRole("heading", { name: "404" }).isVisible());
+            (response?.status() === 200 && await other.getByRole("heading", { name: "404" }).waitFor({ timeout: 15_000 }).then(() => true, () => false));
           check(`other studio receives 404 on ${eventPath}${suffix}`, missing);
         }
         const result = await context.request.get(BASE + preview, { maxRedirects: 0 });
@@ -246,7 +246,8 @@ async function main() {
       const row = ph.getByText(memberEmail, { exact: true }).locator("../..");
       await row.getByRole("button", { name: "Remove" }).click();
       await ph.getByRole("dialog").getByRole("button", { name: "Remove" }).click();
-      await row.waitFor({ state: "detached" });
+      // the confirm dialog repeats the email, so wait until no copy is left
+      await ph.getByText(memberEmail, { exact: true }).first().waitFor({ state: "detached" });
       await member.goto(eventUrl);
       check("removed member signed out", new URL(member.url()).pathname === "/login");
     } finally {
