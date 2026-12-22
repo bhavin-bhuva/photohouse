@@ -1,5 +1,8 @@
+import type { Viewport } from "next";
 import { redirect } from "next/navigation";
 import { isMaintenanceMode } from "@/lib/platform-settings";
+
+export const viewport: Viewport = { width: "device-width", initialScale: 1, viewportFit: "cover" };
 
 export default async function ShareLayout({ children }: { children: React.ReactNode }) {
   if (await isMaintenanceMode()) {

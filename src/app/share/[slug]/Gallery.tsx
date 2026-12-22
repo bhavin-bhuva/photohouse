@@ -998,10 +998,10 @@ export function Gallery({
           {selectionEnabled && !submitted && mode === "view" && (
             <button
               onClick={() => switchMode("select")}
-              className="hidden sm:flex h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors"
+              className="flex h-11 sm:h-9 items-center gap-2 rounded-lg px-3 text-sm font-medium transition-colors"
               style={{ background: "var(--theme-surface)", border: "1px solid var(--theme-border)", color: "var(--theme-text)" }}
             >
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
               </svg>
               {t.gallery.modeSelect}
@@ -1015,7 +1015,7 @@ export function Gallery({
           {mode === "select" && (
             <button
               onClick={() => switchMode("view")}
-              className="hidden sm:flex h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors"
+              className="flex h-11 sm:h-9 items-center rounded-lg px-3 text-sm font-medium transition-colors"
               style={{ background: "var(--theme-text)", color: "var(--theme-bg)" }}
             >
               {t.gallery.modeView}
@@ -1047,9 +1047,9 @@ export function Gallery({
           {faceSearchEnabled && (
             <button
               onClick={() => setShowFaceSearch(true)}
-              className="hidden min-h-[48px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:flex sm:min-h-0 g-accent-bg g-on-accent hover:opacity-90"
+              className="flex justify-center min-h-[48px] items-center gap-2 rounded-lg px-4 py-2 text-sm font-medium transition-colors sm:min-h-0 max-sm:inset-ring max-sm:inset-ring-current/60 g-accent-bg g-on-accent hover:opacity-90"
             >
-              <svg className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
+              <svg aria-hidden="true" className="h-4 w-4" viewBox="0 0 20 20" fill="currentColor">
                 <path fillRule="evenodd" d="M9 3.5a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11ZM2 9a7 7 0 1 1 12.452 4.391l3.328 3.329a.75.75 0 1 1-1.06 1.06l-3.329-3.328A7 7 0 0 1 2 9Z" clipRule="evenodd" />
               </svg>
               {t.faceSearch.buttonLabel}
@@ -1094,44 +1094,6 @@ export function Gallery({
             </button>
           )}
         </div>
-      )}
-
-      {/* ── Find My Photos FAB (mobile only, bottom-right) ── */}
-      {faceSearchEnabled && mode === "view" && (
-        <button
-          onClick={() => setShowFaceSearch(true)}
-          aria-label={t.faceSearch.buttonLabel}
-          style={{
-            backgroundColor: brandColor ?? "#2563eb",
-            bottom: "calc(16px + env(safe-area-inset-bottom))",
-            right: "16px",
-          }}
-          className="fixed z-30 flex h-14 w-14 items-center justify-center rounded-full text-white shadow-lg transition-opacity hover:opacity-90 sm:hidden"
-        >
-          <svg className="h-6 w-6" viewBox="0 0 24 24" fill="currentColor">
-            <path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 3c1.66 0 3 1.34 3 3s-1.34 3-3 3-3-1.34-3-3 1.34-3 3-3zm0 14.2c-2.5 0-4.71-1.28-6-3.22.03-1.99 4-3.08 6-3.08 1.99 0 5.97 1.09 6 3.08-1.29 1.94-3.5 3.22-6 3.22z" />
-          </svg>
-        </button>
-      )}
-
-      {/* ── Select Photos FAB (mobile only, bottom-left) ── */}
-      {selectionEnabled && !submitted && mode === "view" && (
-        <button
-          onClick={() => switchMode("select")}
-          aria-label={t.gallery.modeSelect}
-          style={{ bottom: "calc(16px + env(safe-area-inset-bottom))", left: "16px", background: 'var(--g-text)', color: 'var(--g-bg)' }}
-          className="fixed z-30 flex h-14 items-center gap-2 rounded-full px-5 text-sm font-semibold shadow-lg transition-opacity hover:opacity-90 sm:hidden"
-        >
-          <svg className="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
-            <path fillRule="evenodd" d="M16.704 4.153a.75.75 0 0 1 .143 1.052l-8 10.5a.75.75 0 0 1-1.127.075l-4.5-4.5a.75.75 0 0 1 1.06-1.06l3.894 3.893 7.48-9.817a.75.75 0 0 1 1.05-.143Z" clipRule="evenodd" />
-          </svg>
-          {t.gallery.modeSelect}
-          {selectedIds.size > 0 && (
-            <span className="flex h-5 min-w-5 items-center justify-center rounded-full g-accent-bg g-on-accent px-1 text-[11px] font-semibold">
-              {selectedIds.size}
-            </span>
-          )}
-        </button>
       )}
 
       {/* Photo grid */}

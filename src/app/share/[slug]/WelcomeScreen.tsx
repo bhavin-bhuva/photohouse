@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
+import { useT } from "@/lib/i18n";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
@@ -128,6 +129,7 @@ export function WelcomeScreen({
   filmstripPhotos = [],
   onContinue,
 }: WelcomeScreenProps) {
+  const t = useT();
   const isPlayfair = theme === "cinematic" || theme === "warm";
   const isDark = theme === "dark" || theme === "cinematic";
   const textColor = isDark || heroPhotoUrl ? "#ffffff" : (theme === "warm" ? "#2C1810" : "#0A0A0A");
@@ -268,7 +270,7 @@ export function WelcomeScreen({
       <style>{CSS_KEYFRAMES}</style>
 
       <div
-        className="fixed inset-0 z-50 flex flex-col items-center justify-between overflow-hidden px-6 py-16 sm:py-20"
+        className="fixed inset-x-0 top-0 h-[100dvh] bg-black z-50 flex flex-col items-center justify-between overflow-y-auto overscroll-contain px-6 pt-[calc(3rem+env(safe-area-inset-top))] pb-[calc(2rem+env(safe-area-inset-bottom))] sm:py-20"
         style={{
           ...themeBackground,
           opacity: phase === "exiting" ? 0 : 1,
@@ -342,7 +344,7 @@ export function WelcomeScreen({
 
         {/* ── Center: Welcome message — delay 240ms ── */}
         <div
-          className="relative z-10 max-w-xl text-center"
+          className="relative z-10 my-8 sm:my-0 max-w-xl wrap-anywhere text-center"
           style={fadeStyle(240)}
         >
           {displayMessage && (
@@ -389,7 +391,7 @@ export function WelcomeScreen({
           {/* CTA button */}
           <button
             onClick={handleContinue}
-            className="group flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
+            className="group max-sm:inset-ring max-sm:inset-ring-current/60 flex items-center gap-2 rounded-full px-8 py-3.5 text-sm font-semibold tracking-wide shadow-lg transition duration-200 active:scale-95"
             style={{
               background: `var(--theme-accent, ${brandColor ?? "#d99a4e"})`,
               color: `var(--theme-accent-text, ${getContrastText(brandColor ?? "#d99a4e")})`,
@@ -398,8 +400,9 @@ export function WelcomeScreen({
               justifyContent: "center",
             }}
           >
-            View your photos
+            {t.welcomeScreen.viewPhotos}
             <svg
+              aria-hidden="true"
               className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
               viewBox="0 0 20 20"
               fill="currentColor"
@@ -414,7 +417,7 @@ export function WelcomeScreen({
 
           {/* Powered-by footer */}
           <p className="text-xs" style={{ color: mutedColor }}>
-            Powered by PhotoHouse
+            {t.welcomeScreen.poweredBy}
           </p>
         </div>
       </div>

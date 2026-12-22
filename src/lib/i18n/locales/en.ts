@@ -386,6 +386,10 @@ export const en = {
   },
 
   // ─── Find My Photos (face search on share page) ───────────────────────────
+  welcomeScreen: {
+    viewPhotos: "View your photos",
+    poweredBy: "Powered by PhotoHouse",
+  },
   faceSearch: {
     buttonLabel: "Find my photos",
     modalTitle: "Find your photos",
