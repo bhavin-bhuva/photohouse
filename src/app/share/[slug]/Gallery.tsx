@@ -1006,7 +1006,7 @@ export function Gallery({
               </svg>
               {t.gallery.modeSelect}
               {selectedIds.size > 0 && (
-                <span className="flex h-5 min-w-5 items-center justify-center rounded-full g-accent-bg g-on-accent px-1 text-[11px] font-semibold">
+                <span className="flex h-5 min-w-5 items-center justify-center rounded-full max-sm:inset-ring max-sm:inset-ring-current/60 g-accent-bg g-on-accent px-1 text-[11px] font-semibold">
                   {selectedIds.size}
                 </span>
               )}
