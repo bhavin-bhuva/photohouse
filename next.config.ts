@@ -12,6 +12,13 @@ const nextConfig: NextConfig = {
       permanent: false,
     }));
   },
+  // Client galleries (open ones pass through /api/share-grant) and team invites never belong in search results.
+  async headers() {
+    return ["/share/:path*", "/join/:path*", "/api/:path*"].map((source) => ({
+      source,
+      headers: [{ key: "X-Robots-Tag", value: "noindex, nofollow" }],
+    }));
+  },
   experimental: {
     workerThreads: false,
     cpus: 1,
