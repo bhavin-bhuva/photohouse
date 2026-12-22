@@ -9,6 +9,7 @@ import { getServerT } from "@/lib/i18n/server";
 import { formatStorageSize } from "@/lib/storage";
 import { getEventLimits, getPlanStorageLimits, getSetting, SETTING_KEYS } from "@/lib/platform-settings";
 import type { PlanTier } from "@/generated/prisma/client";
+import { pageMetadata } from "@/lib/seo";
 
 
 // ─── Icons ────────────────────────────────────────────────────────────────────
@@ -30,6 +31,11 @@ function MinusIcon() {
 }
 
 // ─── Page ─────────────────────────────────────────────────────────────────────
+
+export async function generateMetadata() {
+  const { title, description } = (await getServerT()).pricing.meta;
+  return pageMetadata("/pricing", title, description);
+}
 
 export default async function PricingPage() {
   const t = await getServerT();

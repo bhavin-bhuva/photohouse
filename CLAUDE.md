@@ -62,7 +62,7 @@ name; commit, push and open PRs only when asked; no force-push or history rewrit
 
 docker-compose runs three services: `db` (5432), `face-service` (8000), `app` (3000, `dev` Dockerfile target, runs `migrate deploy` + `generate` + `db seed` on start).
 
-**Production** (server, `app.photohouse.co.in`): `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
+**Production** (server, `photohouse.co.in`; `app.` and `www.` forward there): `docker compose -f docker-compose.prod.yml --env-file .env.production up -d --build`
 (project `photohouse-prod`; `runner` target, `migrate deploy` only, **never seeded**; app on `127.0.0.1:3100`, reached via a
 Cloudflare Tunnel; secrets in git-ignored `.env.production`). The Stripe client is created lazily, so the build needs no
 Stripe key. The dev compose has no `CRON_SECRET` default: set it in `.env.local`.
@@ -90,6 +90,8 @@ src/
     maintenance/         # Shown when maintenance mode is on (dashboard + share layouts check it)
     page.tsx             # Public home page (parts in src/components/landing/, photos in public/landing/)
     pricing/             # Plan comparison and support contact
+    find-event-photos-with-selfie/, share-event-photos-qr-code/  # Public feature pages (FeaturePage in components/landing/)
+    sitemap.ts, robots.ts  # Listed pages come from PUBLIC_PATHS in lib/seo.ts; add new public pages there
     api/auth/                       # NextAuth handler + force-signout (clears stale JWT cookies)
     api/download/[slug]/            # Streaming ZIP for customers
     api/download/photo/[photoId]/   # Single photo download, optional profile watermark

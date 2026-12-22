@@ -13,7 +13,7 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
   line-height: 1.5;
   overflow-x: clip;
 }
-.page h2, .page h3, .word, .track, .figure, .coverTitle {
+.page h1, .page h2, .page h3, .word, .track, .figure, .coverTitle {
   font-family: var(--font-display), var(--font-geist-sans), sans-serif;
   font-weight: 800;
 }
@@ -171,8 +171,26 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
 .footer details li { padding-block: 4px; overflow-wrap: anywhere; }
 .footer details p { margin-top: 12px; }
 
+/* ── Feature pages ── */
+.featureHero { display: grid; grid-template-columns: 1fr 1fr; gap: 64px; align-items: center; padding-block: 64px 96px; }
+.featureHero h1 { font-size: clamp(44px, 5.4vw, 80px); line-height: 0.98; letter-spacing: -0.03em; text-transform: lowercase; text-wrap: balance; }
+.featureHero p { max-width: 48ch; margin: 28px 0 36px; color: var(--ink-2); text-wrap: pretty; }
+.nav nav a[aria-current] { color: var(--amber); }
+.found { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; }
+.found img { width: 100%; height: auto; aspect-ratio: 3 / 2; object-fit: cover; object-position: 50% 45%; border-radius: 8px; }
+.found .dim { opacity: 0.25; }
+.found .match { outline: 3px solid var(--amber); outline-offset: 4px; }
+.card { width: 100%; height: auto; border-radius: 12px; }
+.visual .selfie img { width: 112px; height: 112px; border-radius: 50%; }
+.visual .sheet { width: 113px; height: 160px; border-radius: 4px; }
+.questions { display: grid; grid-template-columns: 1fr 1fr; gap: 48px 64px; }
+.questions dt { font-weight: 500; font-size: 20px; }
+.questions dd { max-width: 56ch; margin-top: 12px; color: var(--ink-2); text-wrap: pretty; }
+.rows h3 a { text-decoration: underline; text-decoration-thickness: 2px; text-underline-offset: 6px; text-decoration-color: var(--line); }
+.rows h3 a:hover { text-decoration-color: var(--amber); }
+
 /* Gujarati and Japanese stack marks above and below the line: no tight setting */
-.page:is(:lang(gu), :lang(ja)) :is(h2, h3, .figure) { letter-spacing: 0; line-height: 1.2; }
+.page:is(:lang(gu), :lang(ja)) :is(h1, h2, h3, .figure) { letter-spacing: 0; line-height: 1.2; }
 
 /* ── Entrance: the letters are set one by one, once ── */
 @media (prefers-reduced-motion: no-preference) {
@@ -213,7 +231,9 @@ html:has(.page) { background: #0A0A0A; color-scheme: dark; }
   .visual .finder img { width: 44px; height: 44px; }
   .burst { grid-template-columns: 1fr 1fr; gap: 24px 16px; }
   .facts { grid-template-columns: 1fr; gap: 32px; margin-top: 56px; }
-  .plans { grid-template-columns: 1fr; }
+  .plans, .featureHero, .questions { grid-template-columns: 1fr; }
+  .featureHero { padding-block: 40px 80px; gap: 56px; }
+  .featureHero .button { width: 100%; }
   .plans li { padding: 32px 0; }
   .plans li + li { padding: 32px 0 0; border-left: 0; border-top: 1px solid var(--line); }
   .close { padding-block: 96px; }
