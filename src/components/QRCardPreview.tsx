@@ -2,18 +2,7 @@
 
 import { useEffect, useState, memo } from "react";
 
-// ─── Helpers ──────────────────────────────────────────────────────────────────
-
-function hexToRgba(hex: string, alpha: number): string {
-  const c = hex.replace("#", "");
-  const full = c.length === 3 ? c.split("").map((x) => x + x).join("") : c;
-  const r = parseInt(full.slice(0, 2), 16);
-  const g = parseInt(full.slice(2, 4), 16);
-  const b = parseInt(full.slice(4, 6), 16);
-  return `rgba(${r},${g},${b},${alpha})`;
-}
-
-// ─── Component ────────────────────────────────────────────────────────────────
+import { cardLayout, darkBackground, type QrCardStyle } from "@/lib/qr-card-style";
 
 function QRCardPreviewInner({
   galleryUrl,
@@ -23,8 +12,9 @@ function QRCardPreviewInner({
   brandColor,
   pin,
   showPin,
-  customMessage,
-}: {
+  customMessage, orientation, bgColor, bgImageUrl, bgBlur, bgOpacity,
+}: Omit<QrCardStyle, "bgS3Key"> & {
+  bgImageUrl?: string | null;
   galleryUrl: string;
   eventTitle: string;
   studioName: string;
@@ -61,209 +51,42 @@ function QRCardPreviewInner({
     };
   }, [galleryUrl, brandColor]);
 
-  // ── Card dimensions ──────────────────────────────────────────────────────────
-  // 300 × 191 px (business card proportions at screen resolution)
-  // Left content panel: 155px | 1px divider | Right QR panel: remaining | 6px strip
-  const CARD_W = 300;
-  const CARD_H = 191;
-  const STRIP_H = 6;
-  const LEFT_W = 155;
-  const DIVIDER_W = 1;
+  const layout = cardLayout(orientation, studioLogoUrl ? 120 : 0, !!customMessage);
+  const { width, height, portrait, qrLeft, qrTop } = layout;
+  const scale = 300 / 1004;
+  const ink = (color: string) => darkBackground(bgColor ?? undefined) ? "white" : color;
+  const align = { x: portrait ? width / 2 : 60, textAnchor: portrait ? "middle" : "start" } as const;
 
   return (
-    <div
-      style={{
-        width: CARD_W,
-        height: CARD_H,
-        borderRadius: 8,
-        overflow: "hidden",
-        boxShadow: "0 4px 20px rgba(0,0,0,0.15)",
-        display: "flex",
-        flexDirection: "column",
-        fontFamily: "Inter, system-ui, sans-serif",
-        userSelect: "none",
-      }}
-    >
-      {/* ── Main row ── */}
-      <div style={{ display: "flex", flex: 1, overflow: "hidden" }}>
-
-        {/* ── Left: branding + text ── */}
-        {/* QR print card — always white for printing, intentionally not theme-aware */}
-        <div
-          style={{
-            width: LEFT_W,
-            flexShrink: 0,
-            background: "#ffffff",
-            padding: "14px 14px 10px",
-            display: "flex",
-            flexDirection: "column",
-            overflow: "hidden",
-          }}
-        >
-          {/* Studio mark */}
-          {studioLogoUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={studioLogoUrl}
-              alt={studioName}
-              style={{
-                height: 32,
-                maxWidth: 80,
-                objectFit: "contain",
-                objectPosition: "left center",
-                flexShrink: 0,
-              }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 32,
-                height: 32,
-                borderRadius: "50%",
-                background: brandColor,
-                color: "#ffffff",
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 13,
-                fontWeight: 700,
-                flexShrink: 0,
-              }}
-            >
-              {studioName.slice(0, 1).toUpperCase()}
-            </div>
-          )}
-
-          {/* Studio name */}
-          <p
-            style={{
-              marginTop: 8,
-              fontSize: 11,
-              fontWeight: 700,
-              color: "#0a0a0a",
-              overflow: "hidden",
-              whiteSpace: "nowrap",
-              textOverflow: "ellipsis",
-              lineHeight: 1.2,
-            }}
-          >
-            {studioName}
-          </p>
-
-          {/* Event title */}
-          <p
-            style={
-              {
-                marginTop: 4,
-                fontSize: 14,
-                fontWeight: 600,
-                color: "#1a1a1a",
-                fontFamily: "Georgia, 'Times New Roman', serif",
-                lineHeight: 1.3,
-                overflow: "hidden",
-                display: "-webkit-box",
-                WebkitLineClamp: 2,
-                WebkitBoxOrient: "vertical",
-              } as React.CSSProperties
-            }
-          >
-            {eventTitle}
-          </p>
-
-          {/* Custom message */}
-          {customMessage && (
-            <p
-              style={{
-                marginTop: 6,
-                fontSize: 9,
-                color: "#71717a",
-                overflow: "hidden",
-                whiteSpace: "nowrap",
-                textOverflow: "ellipsis",
-                lineHeight: 1.3,
-              }}
-            >
-              {customMessage}
-            </p>
-          )}
-
-          {/* Push PIN pill to bottom */}
-          <div style={{ flex: 1 }} />
-
-          {/* PIN pill */}
-          {showPin && pin && (
-            <div
-              style={{
-                display: "inline-flex",
-                alignItems: "center",
-                alignSelf: "flex-start",
-                padding: "3px 8px",
-                borderRadius: 100,
-                border: `1px solid ${brandColor}`,
-                background: hexToRgba(brandColor, 0.1),
-                fontSize: 9,
-                fontWeight: 700,
-                color: brandColor,
-                letterSpacing: "0.05em",
-                whiteSpace: "nowrap",
-              }}
-            >
-              PIN: {pin}
-            </div>
-          )}
-        </div>
-
-        {/* ── Divider ── */}
-        <div
-          style={{
-            width: DIVIDER_W,
-            flexShrink: 0,
-            background: hexToRgba(brandColor, 0.2),
-          }}
-        />
-
-        {/* ── Right: QR code ── */}
-        <div
-          style={{
-            flex: 1,
-            background: hexToRgba(brandColor, 0.05),
-            display: "flex",
-            flexDirection: "column",
-            alignItems: "center",
-            justifyContent: "center",
-            gap: 4,
-          }}
-        >
-          {qrDataUrl ? (
-            // eslint-disable-next-line @next/next/no-img-element
-            <img
-              src={qrDataUrl}
-              alt="Gallery QR code"
-              style={{ width: 100, height: 100, display: "block" }}
-            />
-          ) : (
-            <div
-              style={{
-                width: 100,
-                height: 100,
-                background: "#f4f4f5",
-                borderRadius: 4,
-                display: "flex",
-                alignItems: "center",
-                justifyContent: "center",
-                fontSize: 9,
-                color: "#a1a1aa",
-                textAlign: "center",
-              }}
-            >
-              Generating…
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* ── Bottom brand strip ── */}
-      <div style={{ height: STRIP_H, background: brandColor, flexShrink: 0 }} />
+    <div style={{ position: "relative", overflow: "hidden", borderRadius: 8,
+      width: portrait ? 191 : 300, height: portrait ? 300 : 191,
+      background: bgColor ?? "#ffffff", boxShadow: "0 4px 20px rgba(0,0,0,0.15)" }}>
+      {bgImageUrl && (
+        // eslint-disable-next-line @next/next/no-img-element
+        <img src={bgImageUrl} alt="" style={{ position: "absolute", inset: 0, width: "100%", height: "100%",
+          objectFit: "cover", filter: `blur(${bgBlur * scale}px)`, opacity: bgOpacity / 100 }} />
+      )}
+      <svg viewBox={`0 0 ${width} ${height}`} width="100%" height="100%" style={{ position: "relative" }}
+        fontFamily="Noto Sans, sans-serif">
+        {!portrait && <path d="M580 40V598" stroke={brandColor} strokeOpacity=".3" strokeWidth="1.5" />}
+        {studioLogoUrl && <image href={studioLogoUrl} x={portrait ? 0 : 60} y={80} width={portrait ? width : 500}
+          height={120} preserveAspectRatio={portrait ? "xMidYMid meet" : "xMinYMid meet"} />}
+        <text {...align} y={layout.studioY} fontSize={26} fontWeight="bold" fill={ink("#111827")}>{studioName}</text>
+        <text {...align} y={layout.titleY} fontSize={38} fontWeight="bold" fontFamily="Noto Serif, serif"
+          fill={ink("#1f2937")}>{eventTitle}</text>
+        <text {...align} y={layout.messageY} fontSize={18} fill={ink("#6b7280")}>{customMessage}</text>
+        {showPin && pin && <>
+          <rect x={portrait ? 215 : 60} y={layout.pinY} width={208} height={48} rx={24} fill={brandColor} />
+          <text {...align} x={portrait ? 319 : 80} y={layout.pinY + 31} fill="white" fontSize={13}>
+            PIN <tspan fontFamily="monospace" fontSize={22} fontWeight="bold">{pin}</tspan>
+          </text>
+        </>}
+        {qrDataUrl && <image href={qrDataUrl} x={qrLeft} y={qrTop} width={320} height={320} />}
+        <text {...align} y={height - 88} fontSize={18} fill={ink("#9ca3af")}>Scan to view your photos</text>
+        <text x={width / 2} y={height - 20} textAnchor="middle" fontSize={14} fill={ink("#d1d5db")}>photohouse.co.in</text>
+        {!portrait && <text x={792} y={height - 20} textAnchor="middle" fontSize={13} fill={ink("#9ca3af")}>Your Gallery</text>}
+        <rect y={height - 8} width={width} height={8} fill={brandColor} />
+      </svg>
     </div>
   );
 }

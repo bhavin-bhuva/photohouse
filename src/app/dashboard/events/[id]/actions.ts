@@ -388,6 +388,7 @@ export async function revokeSharedLinkAction(
   if (!link) return { error: "Link not found." };
 
   await db.sharedLink.delete({ where: { id: linkId } });
+  if (link.qrCardBgS3Key) await deleteS3Object(link.qrCardBgS3Key);
   revalidatePath(`/dashboard/events/${link.event.id}`);
   return {};
 }

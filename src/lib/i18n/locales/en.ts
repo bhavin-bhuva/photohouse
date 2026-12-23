@@ -221,6 +221,18 @@ export const en = {
 
   // ─── Share modal ───────────────────────────────────────────────────────────
   shareModal: {
+    qrOrientation: "Orientation",
+    qrLandscape: "Landscape",
+    qrPortrait: "Portrait",
+    qrColor: "Background colour",
+    qrWhite: "White",
+    qrUpload: "Upload image",
+    qrUploading: "Uploading…",
+    qrRemove: "Remove",
+    qrBlur: "Blur",
+    qrOpacity: "Opacity",
+    qrInvalid: "Choose a JPEG, PNG or WebP image up to 10 MB.",
+    qrFailed: "Upload failed. Try again.",
     title: "Share event",
     createSectionTitle: "Create new link",
     linkCreatedMessage: "Link created. Send this address to your client",

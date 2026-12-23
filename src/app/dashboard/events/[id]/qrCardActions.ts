@@ -4,7 +4,8 @@ import { eventAccess } from "@/lib/studio-access";
 import { getServerSession } from "next-auth";
 import { authOptions } from "@/lib/auth";
 import { db } from "@/lib/db";
-import { PutObjectCommand } from "@aws-sdk/client-s3";
+import { parseQrCardStyle, type QrCardStyle } from "@/lib/qr-card-style";
+import { GetObjectCommand, PutObjectCommand } from "@aws-sdk/client-s3";
 import { generateQRCode } from "@/lib/qrGenerator";
 import { generateQRCard, generateA4Sheet } from "@/lib/qrCardGenerator";
 import { createS3Client } from "@/lib/storage-client";
@@ -18,12 +19,13 @@ async function fetchLinkCardData(sharedLinkId: string, userId: string) {
   return db.sharedLink.findFirst({
     where: { id: sharedLinkId, event: eventAccess(userId) },
     select: {
+      qrCardBgS3Key: true,
       slug: true,
       accessType: true,
       pinPlain: true,
       event: {
         select: {
-          name: true,
+          id: true, userId: true, name: true,
           user: {
             select: {
               studioProfile: {
@@ -37,13 +39,27 @@ async function fetchLinkCardData(sharedLinkId: string, userId: string) {
   });
 }
 
-function buildCardParams(
+async function buildCardParams(
   link: NonNullable<Awaited<ReturnType<typeof fetchLinkCardData>>>,
-  opts: { showPin: boolean; customMessage?: string },
+  opts: QrCardStyle & { showPin: boolean; customMessage?: string },
   baseUrl: string
 ) {
+  const { orientation, bgColor, bgBlur, bgOpacity, bgS3Key } = parseQrCardStyle({
+    ...opts,
+    bgS3Key: opts.bgS3Key === undefined ? link.qrCardBgS3Key : opts.bgS3Key,
+  }, { ownerId: link.event.userId, eventId: link.event.id });
+  let bgImage: Buffer | undefined;
+  if (bgS3Key) {
+    try {
+      const { Body } = await getS3().send(new GetObjectCommand({ Bucket: process.env.S3_BUCKET!, Key: bgS3Key }));
+      if (Body) bgImage = Buffer.from(await Body.transformToByteArray());
+    } catch {
+      // A missing background should not prevent a download.
+    }
+  }
   const studio = link.event.user.studioProfile;
   return {
+    orientation, bgColor: bgColor ?? undefined, bgBlur, bgOpacity, bgImage,
     galleryUrl: `${baseUrl}/share/${link.slug}`,
     eventTitle: link.event.name,
     studioName: studio?.studioName ?? "PhotoHouse",
@@ -68,7 +84,7 @@ async function uploadToS3(key: string, buf: Buffer) {
 
 export async function generateQRCardForDownload(
   sharedLinkId: string,
-  opts: { showPin: boolean; customMessage?: string },
+  opts: QrCardStyle & { showPin: boolean; customMessage?: string },
   baseUrl: string
 ): Promise<{ data: string } | { error: string }> {
   const session = await getServerSession(authOptions);
@@ -78,7 +94,7 @@ export async function generateQRCardForDownload(
   if (!link) return { error: "Link not found." };
 
   try {
-    const params = buildCardParams(link, opts, baseUrl);
+    const params = await buildCardParams(link, opts, baseUrl);
     const buf = await generateQRCard(params);
     await uploadToS3(`qr-cards/${sharedLinkId}.png`, buf);
     return { data: buf.toString("base64") };
@@ -89,7 +105,7 @@ export async function generateQRCardForDownload(
 
 export async function generateA4SheetForDownload(
   sharedLinkId: string,
-  opts: { showPin: boolean; customMessage?: string },
+  opts: QrCardStyle & { showPin: boolean; customMessage?: string },
   baseUrl: string
 ): Promise<{ data: string } | { error: string }> {
   const session = await getServerSession(authOptions);
@@ -99,8 +115,8 @@ export async function generateA4SheetForDownload(
   if (!link) return { error: "Link not found." };
 
   try {
-    const params = buildCardParams(link, opts, baseUrl);
-    const buf = await generateA4Sheet([params, params, params, params, params, params]);
+    const params = await buildCardParams(link, opts, baseUrl);
+    const buf = await generateA4Sheet(Array(9).fill(params));
     await uploadToS3(`qr-cards/${sharedLinkId}-a4.png`, buf);
     return { data: buf.toString("base64") };
   } catch (err) {

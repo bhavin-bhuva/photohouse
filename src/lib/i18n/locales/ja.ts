@@ -218,6 +218,18 @@ export const ja: Translations = {
 
   // ─── Share modal ───────────────────────────────────────────────────────────
   shareModal: {
+    qrOrientation: "向き",
+    qrLandscape: "横向き",
+    qrPortrait: "縦向き",
+    qrColor: "背景色",
+    qrWhite: "白",
+    qrUpload: "画像をアップロード",
+    qrUploading: "アップロード中…",
+    qrRemove: "削除",
+    qrBlur: "ぼかし",
+    qrOpacity: "不透明度",
+    qrInvalid: "10 MB以下のJPEG、PNG、WebP画像を選択してください。",
+    qrFailed: "アップロードに失敗しました。再試行してください。",
     title: "イベントを共有",
     createSectionTitle: "新しいリンクを作成",
     linkCreatedMessage: "リンクが作成されました。クライアントにこの URL を共有してください：",

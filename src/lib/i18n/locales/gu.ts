@@ -218,6 +218,18 @@ export const gu: Translations = {
 
   // ─── Share modal ───────────────────────────────────────────────────────────
   shareModal: {
+    qrOrientation: "દિશા",
+    qrLandscape: "આડું",
+    qrPortrait: "ઊભું",
+    qrColor: "પૃષ્ઠભૂમિનો રંગ",
+    qrWhite: "સફેદ",
+    qrUpload: "છબી અપલોડ કરો",
+    qrUploading: "અપલોડ થઈ રહ્યું છે…",
+    qrRemove: "દૂર કરો",
+    qrBlur: "ઝાંખપ",
+    qrOpacity: "અપારદર્શિતા",
+    qrInvalid: "10 MB સુધીની JPEG, PNG અથવા WebP છબી પસંદ કરો.",
+    qrFailed: "અપલોડ નિષ્ફળ થયું. ફરી પ્રયાસ કરો.",
     title: "ઇવેન્ટ શેર કરો",
     createSectionTitle: "નવી લિંક બનાવો",
     linkCreatedMessage: "લિંક બની ગઈ. ક્લાઇન્ટ સાથે આ URL શેર કરો:",
