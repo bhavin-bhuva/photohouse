@@ -7,11 +7,14 @@
 
 ## Goal
 "Find my photos" on a share link matches with one selfie, so a guest is found only in photos where they face the
-camera the same way. When done, the guest does a short guided camera scan (straight, left, right, up, down), all
-frames go to one search, and a gallery face counts as a match when it is close to **any** of the scanned angles.
+camera the same way. When done, the guest does a guided camera scan that **checks the head angle live** (straight,
+left, right, up, down) and captures each frame only when the face is really at that angle. All frames go to one search, and a gallery face counts as a match when it is close to **any** of the scanned angles.
 Results are steadier and find side-on and tilted photos. Uploading photos still works (1 to 5 pictures).
 
-No schema change, no migration, no payment code.
+No schema change, no migration, no payment code. One new npm dependency: `@mediapipe/tasks-vision` (Apache-2.0,
+runs in the browser; the camera video never leaves the device, only the 5 captured frames are uploaded, as today).
+Out of scope (Bhavin, 2026-12-30, follow-up card): saving a guest's face to an account so they can log in and skip
+the scan next time.
 
 ## Context
 - Flow today: `src/app/share/[slug]/FindMyPhotosModal.tsx:113-145` `handleSearch` sends one `File` to
@@ -31,6 +34,11 @@ No schema change, no migration, no payment code.
   cron unchanged.
 - `runFaceSearch` (`actions.ts:289-373`) and `searchFaceInEvent` (`src/lib/faceService.ts:111`) still send the old
   single `selfie_s3_key`; `runFaceSearch` has no caller. Keep the old field working so they are not broken.
+- Live head angle: `@mediapipe/tasks-vision` `FaceLandmarker` with `outputFacialTransformationMatrixes: true` gives a
+  4x4 head pose matrix per video frame (`detectForVideo`), runs on the guest's phone in real time (WASM, GPU when
+  available). Yaw/pitch come from the rotation part of that matrix. Its WASM files and the
+  `face_landmarker.task` model (~3.7 MB) are served from our own `public/` folder, never a third-party CDN, so the
+  scan does not depend on or leak to another site.
 - Consent: today the guest picks a file, then ticks the privacy box. A live camera must open only **after** the box
   is ticked.
 - `next.config.ts` sends no `Permissions-Policy`, so `getUserMedia` is allowed on the HTTPS site. It is not
@@ -43,7 +51,16 @@ No schema change, no migration, no payment code.
 - `services/face-service/tests/test_similarity.py` - new, small assert test for that function.
 - `services/face-service/main.py` - `/search` accepts several selfie keys, embeds each, matches on the best angle.
 - `src/app/share/[slug]/actions.ts` - `searchFaceInGallery(slug, selfieFiles: File[])`.
-- `src/app/share/[slug]/FindMyPhotosModal.tsx` - guided camera scan + multi-photo upload fallback.
+- `src/app/share/[slug]/FindMyPhotosModal.tsx` - scan step + multi-photo upload fallback.
+- `src/app/share/[slug]/FaceScan.tsx` - new client component: camera, live angle check, frame capture.
+- `src/lib/headPose.ts` - new, pure: yaw/pitch from the 4x4 matrix + `poseMatches(target, yaw, pitch)`.
+- `scripts/check-head-pose.ts` - new assert self-check for `headPose.ts` (run with `npx tsx`).
+- `package.json`, `package-lock.json` - add `@mediapipe/tasks-vision` (pin the exact version), and `predev` +
+  `prebuild` scripts, both:
+  `node -e "require('fs').cpSync('node_modules/@mediapipe/tasks-vision/wasm','public/mediapipe/wasm',{recursive:true})"`
+  (the Docker builder runs `npm run build`, so the runner's copied `public/` has them; Dockerfile unchanged).
+- `public/mediapipe/face_landmarker.task` - the model file, committed (float16 model from the MediaPipe docs).
+- `.gitignore` - ignore `public/mediapipe/wasm/` (copied at build).
 - `src/lib/i18n/locales/en.ts`, `gu.ts`, `ja.ts` - new `faceSearch` keys.
 
 ## Steps
@@ -78,19 +95,38 @@ No schema change, no migration, no payment code.
 5. **`FindMyPhotosModal.tsx`**:
    - Capture step order: privacy notice + checkbox first. Then two buttons, both disabled until agreed:
      **Scan my face** (primary) and **Upload photos** (file input with `multiple`, keep the first 5).
-   - Scan: `navigator.mediaDevices.getUserMedia({ video: { facingMode: "user" } })` into a muted, `playsInline`,
-     mirrored `<video>`. Five poses in order: straight, turn left, turn right, chin up, chin down. Each pose shows its
-     prompt and a short countdown (about 1.5 s), then grabs a frame to a canvas (longest side <= 1280) and
-     `canvas.toBlob(..., "image/jpeg", 0.9)` -> `File`. A progress line "Angle n of 5". Cancel button.
-   - Stop all tracks when the scan ends, on cancel, on error and on unmount (no camera light left on).
-   - `getUserMedia` missing or rejected: show a short message and the upload button (no dead end).
+   - **Scan my face** renders `<FaceScan onDone={(files) => ...} onCancel onUnavailable />` (step 5b).
    - After the scan or upload: preview step shows the frames as small thumbnails (object URLs, revoked on reset and
      unmount), then **Search** sends `searchFaceInGallery(slug, files)`. Keep the existing try/catch, error, no-face
      and results steps.
    - Remove the old single-file `capture="user"` input; the scan replaces it.
+5b. **`src/lib/headPose.ts`** (pure, no React): `yawPitchFromMatrix(m: number[] /* 16, column-major */)` -> degrees,
+   and `poseMatches(target, yaw, pitch)` with these windows (tune on a real phone, keep them in one const):
+   straight |yaw| <= 10 and |pitch| <= 10; left / right yaw 20 to 45 one side or the other, |pitch| <= 15; up / down
+   pitch 15 to 35, |yaw| <= 15. "Left" means the guest's own left on the mirrored preview: check the sign on a device
+   and comment it. `scripts/check-head-pose.ts`: asserts for an identity matrix (straight), a 30 degree yaw matrix
+   (left or right), a 25 degree pitch matrix (up or down).
+5c. **`FaceScan.tsx`** (client):
+   - Lazy-load `@mediapipe/tasks-vision` with `await import(...)` only when the scan starts, so the gallery bundle
+     does not grow. `FilesetResolver.forVisionTasks("/mediapipe/wasm")`,
+     `FaceLandmarker.createFromOptions(..., { baseOptions: { modelAssetPath: "/mediapipe/face_landmarker.task",
+     delegate: "GPU" }, runningMode: "VIDEO", numFaces: 2, outputFacialTransformationMatrixes: true })`. GPU init
+     fails on some phones: retry once with `delegate: "CPU"`.
+   - `getUserMedia({ video: { facingMode: "user" } })` into a muted, `playsInline`, mirrored `<video>`;
+     `requestAnimationFrame` loop calls `detectForVideo(video, now)`.
+   - Five targets in order: straight, left, right, up, down. Each shows its prompt and a live hint
+     ("turn a little more" / "hold still"). A frame is captured only when **exactly one face** is seen and
+     `poseMatches` holds for about 400 ms in a row; then grab the frame to a canvas (longest side <= 1280),
+     `toBlob("image/jpeg", 0.9)` -> `File`, short tick, next target. Two faces: "Only you in the frame". No face:
+     "Move your face into the circle".
+   - Progress "Angle n of 5" with the done angles ticked. After 20 s on one angle show **Skip this angle**; straight
+     cannot be skipped; at least 3 angles are needed to finish (else offer retry or upload).
+   - Stop all camera tracks and `landmarker.close()` when done, on cancel, on error and on unmount (no camera light
+     left on). `getUserMedia`/model load missing or rejected -> `onUnavailable()` (modal shows the upload path).
 6. **i18n**: add to `faceSearch` in all three locales: `scanButton`, `uploadPhotosButton`, `scanPoseStraight`,
    `scanPoseLeft`, `scanPoseRight`, `scanPoseUp`, `scanPoseDown`, `scanProgress: (n, total) => string`,
-   `scanCancel`, `cameraUnavailable`, `previewHintMulti`. Update `noFaceBody` and `resultsSubtitle(0)` wording to fit
+   `scanCancel`, `cameraUnavailable`, `previewHintMulti`, `scanLoading`, `scanHintMore`, `scanHintHold`,
+   `scanNoFace`, `scanTwoFaces`, `scanSkip`, `scanNeedMore`. Update `noFaceBody` and `resultsSubtitle(0)` wording to fit
    a scan ("Try the scan again in good light"). gu/ja: translate (short, plain); no English left in them.
    Privacy copy: change "selfie" to "selfie photos" only where it reads wrong; meaning (24 h deletion, not shared)
    must not change.
@@ -108,8 +144,13 @@ No schema change, no migration, no payment code.
   `docker run --rm -v "$PWD/services/face-service:/s" -w /s python:3.12-slim sh -c "pip -q install numpy && python tests/test_similarity.py"`
 - `grep -n "capture=\"user\"" src/app/share/[slug]/FindMyPhotosModal.tsx` returns nothing; `grep -n getTracks`
   shows the tracks being stopped.
-- Manual (dev stack on :3000 if it is up, phone or laptop with camera, link with face search on): scan runs 5
-  poses, camera light goes off after, search returns matches; denying camera shows the upload path; uploading 3
+- `npx tsx scripts/check-head-pose.ts` passes.
+- After `npm run build`: `ls public/mediapipe/wasm` lists the WASM files; `git status` does not show them.
+- The share page JS does not load MediaPipe until **Scan my face** is pressed (DevTools Network, or grep the
+  build output: the tasks-vision chunk is a separate lazy chunk).
+- Manual (dev stack on :3000 if it is up, phone or laptop with camera, link with face search on): scan waits on
+  each angle until the head is really turned (holding straight on "turn left" never captures), two faces in view
+  blocks capture, skip appears after 20 s, camera light goes off after, search returns matches; denying camera shows the upload path; uploading 3
   photos works; 6 files keeps 5; DB has one `FaceSearchSession` row per frame with its `selfieS3Key`.
 - Release (DevOps): the face-service image must be rebuilt as well as the app (both changed). After deploy, a scan
   on a share link returns results; `docker logs` of the face service shows no 4xx/5xx on `/search`.
