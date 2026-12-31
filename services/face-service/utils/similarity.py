@@ -90,3 +90,10 @@ def most_central(emb_normed: np.ndarray) -> int:
     sim = emb_normed @ emb_normed.T
     avg = (sim.sum(axis=1) - np.diag(sim)) / (k - 1)
     return int(np.argmax(avg))
+
+
+def max_cosine_over_queries(queries: np.ndarray, candidates: np.ndarray) -> np.ndarray:
+    """Return each candidate's best cosine across the retained angles."""
+    if not len(candidates):
+        return np.zeros(0, dtype=np.float32)
+    return (l2_normalize(candidates) @ l2_normalize(queries).T).max(axis=1)
