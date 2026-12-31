@@ -403,6 +403,7 @@ export const gu: Translations = {
     buttonLabel: "મારા ફોટો શોધો",
     modalTitle: "તમારા ફોટો શોધો",
     scanButton: "મારો ચહેરો સ્કૅન કરો",
+    uploadSizeError: "ખાલી ફાઇલો પસંદ ન કરો. દરેક ફોટો ૧૦ મેબિબાઇટ અને બધા ફોટા મળીને ૪૫ મેબિબાઇટ સુધીના હોવા જોઈએ.",
     uploadPhotosButton: "ફોટા અપલોડ કરો",
     scanPoseStraight: "સીધું સામે જુઓ",
     scanPoseLeft: "તમારી ડાબી તરફ વળો",

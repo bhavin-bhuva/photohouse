@@ -81,15 +81,19 @@ export default function FaceScan({ onDone, onUnavailable, onCancel }: Props) {
       }
       setIndex(current);
       setHint("scanHintMore");
-      timer = window.setTimeout(() => setCanSkip(true), 20000);
+      timer = window.setTimeout(() => {
+        skip.current = skipAngle;
+        setCanSkip(true);
+      }, 20000);
       frame = requestAnimationFrame(detect);
     }
 
-    skip.current = () => {
+    function skipAngle() {
+      skip.current = null;
       cancelAnimationFrame(frame);
       setCanSkip(false);
       advance();
-    };
+    }
 
     function detect(now: number) {
       try {
@@ -110,11 +114,12 @@ export default function FaceScan({ onDone, onUnavailable, onCancel }: Props) {
           else if (!heldSince) heldSince = now;
           else if (now - heldSince >= 400) {
             window.clearTimeout(timer);
+            skip.current = null;
             setCanSkip(false);
-            capture(video, poses[current]).then(file => {
-              if (stopped) return;
+            const captured = current;
+            capture(video, poses[captured]).then(file => {
+              if (stopped || captured !== current) return;
               files.push(file);
-              const captured = current;
               setDone(previous => [...previous, captured]);
               timer = window.setTimeout(advance, 350);
             }).catch(fail);

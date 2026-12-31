@@ -17,7 +17,7 @@ import psutil
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from insightface.app import FaceAnalysis
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 from sklearn.cluster import DBSCAN
 
@@ -519,7 +519,10 @@ async def search_faces(body: SearchRequest, request: Request):
             raw = await run_io(download_image_bytes, key, bucket=body.selfie_s3_bucket)
         except FileNotFoundError:
             raise HTTPException(status_code=404, detail=f"S3 key not found: {key}")
-        best = await run_cpu(_detect_query_face, raw, face_app)
+        try:
+            best = await run_cpu(_detect_query_face, raw, face_app)
+        except (UnidentifiedImageError, OSError):
+            best = None
         del raw
         if best is not None:
             faces.append(best)

@@ -406,6 +406,7 @@ export const en = {
     buttonLabel: "Find my photos",
     modalTitle: "Find your photos",
     scanButton: "Scan my face",
+    uploadSizeError: "Choose non-empty images up to 10 MiB each and 45 MiB total.",
     uploadPhotosButton: "Upload photos",
     scanPoseStraight: "Look straight ahead",
     scanPoseLeft: "Turn to your left",

@@ -408,8 +408,9 @@ export async function searchFaceInGallery(
 }> {
   if (!Array.isArray(selfieFiles) || selfieFiles.length < 1 || selfieFiles.length > 5 ||
       Array.from(selfieFiles).some(file => !(file instanceof File) ||
-        !file.type.startsWith("image/") || file.size > 10 * 1024 * 1024)) {
-    return { error: "Choose 1 to 5 images, up to 10 MB each." };
+        !file.type.startsWith("image/") || file.size === 0 || file.size > 10 * 1024 * 1024) ||
+      selfieFiles.reduce((total, file) => total + file.size, 0) > 45 * 1024 * 1024) {
+    return { error: "Choose 1 to 5 non-empty images, up to 10 MiB each and 45 MiB total." };
   }
 
   // ── 1. Cookie gate ─────────────────────────────────────────────────────────

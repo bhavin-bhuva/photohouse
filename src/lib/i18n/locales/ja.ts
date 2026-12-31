@@ -403,6 +403,7 @@ export const ja: Translations = {
     buttonLabel: "自分の写真を探す",
     modalTitle: "あなたの写真を見つける",
     scanButton: "顔をスキャン",
+    uploadSizeError: "空のファイルは選べません。写真は1枚10MiB以内、合計45MiB以内にしてください。",
     uploadPhotosButton: "写真をアップロード",
     scanPoseStraight: "正面を向いてください",
     scanPoseLeft: "左を向いてください",

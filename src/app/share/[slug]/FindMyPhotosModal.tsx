@@ -96,6 +96,12 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
 
   function showPreview(selected: File[]) {
     if (!selected.length || !agreed) return;
+    // Leave multipart overhead below the server action request limit.
+    if (selected.some(file => !file.size || file.size > 10 * 1024 * 1024) ||
+        selected.reduce((total, file) => total + file.size, 0) > 45 * 1024 * 1024) {
+      setError(fs.uploadSizeError);
+      return;
+    }
     setFiles(selected);
     setPreviewUrls(selected.map(file => URL.createObjectURL(file)));
     setError(null);
@@ -160,7 +166,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
       />
 
       {/* Panel — bottom sheet on mobile (90vh), centered modal on sm+ */}
-      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)' }}>
+      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)', color: 'var(--theme-text)' }}>
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--theme-border)' }}>
           <h2 className="text-base font-semibold" style={{ color: 'var(--theme-text)' }}>
@@ -189,6 +195,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
                 <CameraIcon />{fs.scanButton}
               </button>
               <button disabled={!agreed} onClick={() => fileInputRef.current?.click()}
+                style={{ borderColor: 'var(--theme-border)' }}
                 className="flex w-full items-center justify-center gap-2 rounded-xl border py-3 disabled:opacity-40">
                 <UploadIcon />{fs.uploadPhotosButton}
               </button>
