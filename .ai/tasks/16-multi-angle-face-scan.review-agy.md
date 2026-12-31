@@ -66,3 +66,23 @@ What this change does: Adds a consent-gated, five-angle guided camera scan (Medi
 
 Verdict: fix 1, 2, 3, and 4 first.
 Not checked: live camera capture, mirrored left/right sign on a real device, camera light shutdown in a real browser, real-world match accuracy, S3 upload/session rows end to end, and running the real `face-service` container (no camera or dev gallery available in this environment).
+
+## Re-review (`8d03341`)
+
+All 4 must-fix/should-fix findings from the first review are resolved cleanly:
+1. `FindMyPhotosModal.tsx:169` sets `color: 'var(--theme-text)'` on the portaled panel and `:198` sets `borderColor: 'var(--theme-border)'` on the Upload photos button.
+2. `FindMyPhotosModal.tsx:99-104` and `actions.ts:411-413` reject empty files and enforce 10 MiB per image and 45 MiB total (with localized `uploadSizeError` in `en`, `gu`, and `ja`), leaving headroom under the 50 MB server action limit without touching `next.config.ts`.
+3. `services/face-service/main.py:20`, `:522-525` catches `(UnidentifiedImageError, OSError)` per frame and skips unreadable/HEIC/SVG images instead of returning HTTP 500.
+4. `FaceScan.tsx:84-96`, `:117-125` attaches `skipAngle` only after the 20 s timeout, clears `skip.current = null` on capture/skip, and guards the `capture().then()` callback with `if (stopped || captured !== current) return;`.
+
+### Re-review checks
+- `npx tsc --noEmit`: passed
+- `npx eslint` on all changed TS/TSX files: passed (0 errors, 0 warnings)
+- `npm run lint`: 43 problems (19 errors, 24 warnings) — below baseline 51
+- `npm run build`: passed (`Route (app)` present); `git status --short` clean
+- `npx tsx scripts/check-head-pose.ts`: passed
+- `python3 -m py_compile services/face-service/main.py services/face-service/utils/similarity.py`: passed
+- Scope check: still only files in the brief; nothing on the Do not touch list modified
+
+Looks good. Ship.
+Not checked: live camera capture, mirrored left/right sign on a real device, camera light shutdown in a real browser, real-world match accuracy, S3 upload/session rows end to end, and the running `face-service` container.
