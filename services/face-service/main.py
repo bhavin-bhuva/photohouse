@@ -17,7 +17,7 @@ import psutil
 from fastapi import FastAPI, HTTPException, Request, status
 from fastapi.responses import JSONResponse
 from insightface.app import FaceAnalysis
-from PIL import Image
+from PIL import Image, UnidentifiedImageError
 from pydantic import BaseModel
 from sklearn.cluster import DBSCAN
 
@@ -32,8 +32,9 @@ from utils.image import (
 from utils.preprocess import clip_preprocess, nima_preprocess
 from utils.s3 import S3_CONFIG, download_image_bytes, upload_image_bytes
 from utils.similarity import (
+    max_cosine_over_queries,
     chinese_whispers,
-    cosine_to_many,
+    consistent_queries,
     l2_normalize,
     most_central,
     neighbour_lists,
@@ -456,7 +457,8 @@ class EmbeddingRecord(BaseModel):
 
 
 class SearchRequest(BaseModel):
-    selfie_s3_key: str
+    selfie_s3_key: str | None = None
+    selfie_s3_keys: list[str] = []
     selfie_s3_bucket: str
     event_id: str
     embeddings: list[EmbeddingRecord]
@@ -471,6 +473,7 @@ class MatchResult(BaseModel):
 
 class SearchResponse(BaseModel):
     matches: list[MatchResult]
+    query_faces_used: int = 0
     query_face_detected: bool
     total_compared: int
     processing_ms: int
@@ -488,7 +491,7 @@ def _match_embeddings(
     if not records:
         return []
     candidates = np.array([r.embedding for r in records], dtype=np.float32)
-    sims = cosine_to_many(query, candidates)
+    sims = max_cosine_over_queries(query, candidates)
     hits = np.flatnonzero(sims >= threshold)
     hits = hits[np.argsort(-sims[hits], kind="stable")]
     return [
@@ -506,20 +509,25 @@ async def search_faces(body: SearchRequest, request: Request):
     face_app: FaceAnalysis = request.app.state.face_app
     started = time.monotonic()
 
-    # 1. Download selfie from S3 into memory
-    try:
-        raw = await run_io(download_image_bytes, body.selfie_s3_key, bucket=body.selfie_s3_bucket)
-    except FileNotFoundError:
-        raise HTTPException(
-            status_code=404,
-            detail=f"S3 key not found: {body.selfie_s3_key}",
-        )
+    keys = body.selfie_s3_keys or ([body.selfie_s3_key] if body.selfie_s3_key else [])
+    if not 1 <= len(keys) <= 5 or not all(keys):
+        raise HTTPException(status_code=400, detail="Provide 1 to 5 selfie keys.")
 
-    # 2. Decode, downscale, detect; pick the best face (CPU, in a worker thread)
-    best = await run_cpu(_detect_query_face, raw, face_app)
-    del raw
+    faces = []
+    for key in keys:
+        try:
+            raw = await run_io(download_image_bytes, key, bucket=body.selfie_s3_bucket)
+        except FileNotFoundError:
+            raise HTTPException(status_code=404, detail=f"S3 key not found: {key}")
+        try:
+            best = await run_cpu(_detect_query_face, raw, face_app)
+        except (UnidentifiedImageError, OSError):
+            best = None
+        del raw
+        if best is not None:
+            faces.append(best)
 
-    if best is None:
+    if not faces:
         elapsed_ms = int((time.monotonic() - started) * 1000)
         return SearchResponse(
             matches=[],
@@ -529,7 +537,8 @@ async def search_faces(body: SearchRequest, request: Request):
         )
 
     # 3. Cosine similarity against every record (vectorised), filter, sort descending
-    query_emb = np.asarray(best.embedding, dtype=np.float32)
+    embeddings = np.asarray([face.embedding for face in faces], dtype=np.float32)
+    query_emb = consistent_queries(embeddings, [face.det_score for face in faces])
     matches = await run_cpu(_match_embeddings, query_emb, body.embeddings, body.threshold)
 
     elapsed_ms = int((time.monotonic() - started) * 1000)
@@ -537,6 +546,7 @@ async def search_faces(body: SearchRequest, request: Request):
     return SearchResponse(
         matches=matches,
         query_face_detected=True,
+        query_faces_used=len(query_emb),
         total_compared=len(body.embeddings),
         processing_ms=elapsed_ms,
     )

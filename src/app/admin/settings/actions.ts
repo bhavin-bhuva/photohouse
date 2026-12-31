@@ -311,7 +311,7 @@ export async function getFaceUsageStatsAction(): Promise<{ stats?: FaceUsageStat
     const [totalFacesIndexed, searchesToday, selfiesPendingDeletion, eventsWithIndexing] =
       await Promise.all([
         db.faceRecord.count(),
-        db.faceSearchSession.count({ where: { createdAt: { gte: todayStart } } }),
+        db.faceSearchSession.count({ where: { createdAt: { gte: todayStart }, status: { not: "PENDING" } } }),
         db.faceSearchSession.count({ where: { selfieS3Key: { not: null }, expiresAt: { gt: now } } }),
         db.event.count({ where: { faceIndexingEnabled: true } }),
       ]);

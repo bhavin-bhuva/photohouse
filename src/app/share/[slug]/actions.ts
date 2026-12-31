@@ -399,13 +399,20 @@ type LinkForFaceSearch = {
  */
 export async function searchFaceInGallery(
   slug: string,
-  selfieFile: File
+  selfieFiles: File[]
 ): Promise<{
   matchedPhotoIds?: string[];
   matchedCount?: number;
   clustersFound?: number;
   error?: string;
 }> {
+  if (!Array.isArray(selfieFiles) || selfieFiles.length < 1 || selfieFiles.length > 5 ||
+      Array.from(selfieFiles).some(file => !(file instanceof File) ||
+        (file.type !== "" && !file.type.startsWith("image/")) || file.size === 0 || file.size > 10 * 1024 * 1024) ||
+      selfieFiles.reduce((total, file) => total + file.size, 0) > 45 * 1024 * 1024) {
+    return { error: "Choose 1 to 5 non-empty images, up to 10 MiB each and 45 MiB total." };
+  }
+
   // ── 1. Cookie gate ─────────────────────────────────────────────────────────
   const cookieStore = await cookies();
   const token = cookieStore.get(`share_${slug}`)?.value;
@@ -445,35 +452,28 @@ export async function searchFaceInGallery(
   // ── 5. Selfie key ──────────────────────────────────────────────────────────
   // Key under selfies/ prefix — removed with its FaceSearchSession by the hourly
   // cleanup-face-sessions cron after 24 h, honouring the 24-hour privacy promise.
-  const ext = selfieFile.type === "image/png" ? "png" : "jpg";
-  const s3Key = `selfies/${slug}/${randomUUID()}.${ext}`;
-  const fileBuffer = Buffer.from(await selfieFile.arrayBuffer());
+  const keys = selfieFiles.map(file => {
+    const ext = file.type === "image/png" ? "png" : "jpg";
+    return `selfies/${slug}/${randomUUID()}.${ext}`;
+  });
 
-  // ── 6. Record the session (and its selfie key) BEFORE uploading ────────────
-  // The hourly cleanup-face-sessions cron deletes selfies through these rows, so
-  // a selfie must never exist in storage without one.
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  const session = await (db as any).faceSearchSession.create({
-    data: {
-      slug,
-      eventId,
-      selfieS3Key: s3Key,
-      status: "SEARCHING",
-      expiresAt: new Date(Date.now() + 24 * 60 * 60 * 1000),
-    },
-    select: { id: true },
-  }) as { id: string };
+  // Record every key before uploading. Only the first row owns the results.
+  const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
+  const rows = keys.map((selfieS3Key, index) => ({
+    id: randomUUID(), slug, eventId, selfieS3Key, expiresAt,
+    status: index === 0 ? "SEARCHING" as const : "PENDING" as const,
+  }));
+  await db.faceSearchSession.createMany({ data: rows });
+  const session = rows[0];
 
-  await faceS3.send(
-    new PutObjectCommand({
+  await Promise.all(selfieFiles.map(async (file, index) =>
+    faceS3.send(new PutObjectCommand({
       Bucket: SELFIE_BUCKET,
-      Key: s3Key,
-      Body: fileBuffer,
-      ContentType: selfieFile.type || "image/jpeg",
-      // No object tags: R2 rejects x-amz-tagging (NotImplemented). Selfies are deleted after 24 h by
-      // /api/cron/cleanup-face-sessions, which removes each FaceSearchSession's selfieS3Key.
-    })
-  );
+      Key: keys[index],
+      Body: Buffer.from(await file.arrayBuffer()),
+      ContentType: file.type || "image/jpeg",
+    }))
+  ));
 
   // ── 7. Fetch only non-hidden face embeddings for this event ────────────────
   // Faces in hidden clusters are excluded so privacy-sensitive clusters (e.g.
@@ -515,7 +515,7 @@ export async function searchFaceInGallery(
         "X-API-Key": FACE_SERVICE_API_KEY,
       },
       body: JSON.stringify({
-        selfie_s3_key: s3Key,
+        selfie_s3_keys: keys,
         selfie_s3_bucket: SELFIE_BUCKET,
         event_id: eventId,
         embeddings,

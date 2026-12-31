@@ -1,5 +1,6 @@
 "use client";
 
+import FaceScan from "./FaceScan";
 import { createPortal } from "react-dom";
 import { useEffect, useRef, useState } from "react";
 import { useT } from "@/lib/i18n";
@@ -8,7 +9,7 @@ import { FacePrivacyNotice } from "@/components/FacePrivacyNotice";
 
 // ─── Types ────────────────────────────────────────────────────────────────────
 
-type Step = "capture" | "preview" | "searching" | "results" | "no-face";
+type Step = "scan" | "capture" | "preview" | "searching" | "results" | "no-face";
 
 interface Props {
   slug: string;
@@ -62,20 +63,20 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
 
   const [step, setStep] = useState<Step>("capture");
   const [agreed, setAgreed] = useState(false);
-  const [selfieFile, setSelfieFile] = useState<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string | null>(null);
+  const [files, setFiles] = useState<File[]>([]);
+  const [previewUrls, setPreviewUrls] = useState<string[]>([]);
   const [matchCount, setMatchCount] = useState(0);
   const [error, setError] = useState<string | null>(null);
 
-  const cameraInputRef = useRef<HTMLInputElement>(null);
+
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   // Revoke object URL when file changes or modal unmounts
   useEffect(() => {
     return () => {
-      if (previewUrl) URL.revokeObjectURL(previewUrl);
+      previewUrls.forEach(url => URL.revokeObjectURL(url));
     };
-  }, [previewUrl]);
+  }, [previewUrls]);
 
   // Close on Escape
   useEffect(() => {
@@ -93,31 +94,28 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
     return () => { document.body.style.overflow = prev; };
   }, []);
 
-  function handleFileChange(e: React.ChangeEvent<HTMLInputElement>) {
-    const file = e.target.files?.[0];
-    if (!file) return;
-    if (previewUrl) URL.revokeObjectURL(previewUrl);
-    setSelfieFile(file);
-    setPreviewUrl(URL.createObjectURL(file));
+  function showPreview(selected: File[]) {
+    if (!selected.length || !agreed) return;
+    // Leave multipart overhead below the server action request limit.
+    if (selected.some(file => !file.size || file.size > 10 * 1024 * 1024) ||
+        selected.reduce((total, file) => total + file.size, 0) > 45 * 1024 * 1024) {
+      setError(fs.uploadSizeError);
+      return;
+    }
+    setFiles(selected);
+    setPreviewUrls(selected.map(file => URL.createObjectURL(file)));
     setError(null);
-    setAgreed(false);
-    setStep("capture"); // stay on capture to agree, then proceed to preview
-  }
-
-  function handleAgreeAndContinue() {
-    if (!selfieFile) return;
-    setAgreed(true);
     setStep("preview");
   }
 
   async function handleSearch() {
-    if (!selfieFile) return;
+    if (!files.length) return;
     setError(null);
     setStep("searching");
 
     let result;
     try {
-      result = await searchFaceInGallery(slug, selfieFile);
+      result = await searchFaceInGallery(slug, files);
     } catch {
       setError(fs.errorSearch);
       setStep("preview");
@@ -143,13 +141,13 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
   }
 
   function handleTryAgain() {
-    setSelfieFile(null);
-    if (previewUrl) { URL.revokeObjectURL(previewUrl); setPreviewUrl(null); }
+    setFiles([]);
+    setPreviewUrls([]);
     setAgreed(false);
     setError(null);
     setStep("capture");
     // Reset file inputs so the same file can be re-selected
-    if (cameraInputRef.current) cameraInputRef.current.value = "";
+
     if (fileInputRef.current) fileInputRef.current.value = "";
   }
 
@@ -168,7 +166,7 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
       />
 
       {/* Panel — bottom sheet on mobile (90vh), centered modal on sm+ */}
-      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)' }}>
+      <div className="relative z-10 max-h-[90vh] w-full overflow-y-auto pb-[env(safe-area-inset-bottom)] rounded-t-2xl shadow-2xl sm:max-w-sm sm:rounded-2xl" style={{ background: 'var(--theme-surface)', color: 'var(--theme-text)' }}>
         {/* Header */}
         <div className="flex items-center justify-between border-b px-5 py-4" style={{ borderColor: 'var(--theme-border)' }}>
           <h2 className="text-base font-semibold" style={{ color: 'var(--theme-text)' }}>
@@ -190,80 +188,38 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
           {/* ── Step 1: Capture ── */}
           {step === "capture" && (
             <div className="space-y-5">
-              {/* Selfie preview (if already picked a file) */}
-              {previewUrl && (
-                <div className="overflow-hidden rounded-xl" style={{ background: 'var(--g-surface-2)' }}>
-                  {/* eslint-disable-next-line @next/next/no-img-element */}
-                  <img
-                    src={previewUrl}
-                    alt="Your selfie"
-                    className="mx-auto max-h-[280px] w-full object-contain"
-                  />
-                </div>
-              )}
-
-              {/* Camera / Upload buttons — always side-by-side */}
-              {!previewUrl && (
-                <div className="grid grid-cols-2 gap-3">
-                  <button
-                    onClick={() => cameraInputRef.current?.click()}
-                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    <CameraIcon />
-                    {fs.cameraButton}
-                  </button>
-                  <button
-                    onClick={() => fileInputRef.current?.click()}
-                    className="flex min-h-[64px] flex-col items-center justify-center gap-2 rounded-xl border-2 border-dashed border-[var(--theme-border)] px-3 py-4 text-sm font-medium text-[var(--theme-text-muted)] transition-colors hover:border-brand-400 hover:bg-brand-50 hover:text-brand-700"
-                  >
-                    <UploadIcon />
-                    {fs.uploadButton}
-                  </button>
-                </div>
-              )}
-
-              {/* Privacy notice + consent checkbox */}
               <FacePrivacyNotice checked={agreed} onChange={setAgreed} />
-
-              {/* Agree button — only shown after a file is selected; disabled until checkbox ticked */}
-              {selfieFile && (
-                <button
-                  onClick={handleAgreeAndContinue}
-                  disabled={!agreed}
-                  className="w-full rounded-xl px-4 py-2.5 text-sm font-semibold transition-colors disabled:opacity-40 disabled:cursor-not-allowed g-accent-bg g-on-accent hover:opacity-90"
-                >
-                  {fs.agreeButton}
-                </button>
-              )}
-
-              {/* Change photo link if file already selected */}
-              {previewUrl && (
-                <button
-                  onClick={handleTryAgain}
-                  className="w-full text-center text-xs underline-offset-2 hover:underline"
-                  style={{ color: 'var(--theme-text-muted)' }}
-                >
-                  {fs.changePhoto}
-                </button>
-              )}
+              {error && <p role="alert" className="text-sm">{error}</p>}
+              <button disabled={!agreed} onClick={() => setStep("scan")}
+                className="g-accent-bg g-on-accent flex w-full items-center justify-center gap-2 rounded-xl py-3 disabled:opacity-40">
+                <CameraIcon />{fs.scanButton}
+              </button>
+              <button disabled={!agreed} onClick={() => fileInputRef.current?.click()}
+                style={{ borderColor: 'var(--theme-border)' }}
+                className="flex w-full items-center justify-center gap-2 rounded-xl border py-3 disabled:opacity-40">
+                <UploadIcon />{fs.uploadPhotosButton}
+              </button>
             </div>
+          )}
+          {step === "scan" && (
+            <FaceScan onDone={showPreview} onCancel={() => setStep("capture")}
+              onUnavailable={() => {
+                setError(fs.cameraUnavailable);
+                setStep("capture");
+              }} />
           )}
 
           {/* ── Step 2: Preview / Confirm ── */}
-          {step === "preview" && previewUrl && (
-            <div className="space-y-4">
-              <p className="text-sm font-medium" style={{ color: 'var(--theme-text-muted)' }}>
-                {fs.previewTitle}
-              </p>
-              <div className="overflow-hidden rounded-xl" style={{ background: 'var(--g-surface-2)' }}>
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src={previewUrl}
-                  alt="Your selfie preview"
-                  className="mx-auto max-h-[280px] w-full object-contain"
-                />
+          {step === "preview" && (
+            <div className="space-y-4 text-center">
+              <h3>{fs.previewTitle}</h3>
+              <div className="flex flex-wrap justify-center gap-2">
+                {previewUrls.map(url => (
+                  // eslint-disable-next-line @next/next/no-img-element
+                  <img key={url} src={url} alt="" className="size-20 rounded-xl object-cover" />
+                ))}
               </div>
-              <p className="text-xs" style={{ color: 'var(--theme-text-muted)' }}>{fs.previewHint}</p>
+              <p className="text-xs">{fs.previewHintMulti}</p>
               {error && (
                 <p className="rounded-lg px-3 py-2 text-xs" style={{ background: 'rgba(239, 68, 68, 0.08)', color: '#ef4444' }}>
                   {error}
@@ -364,23 +320,14 @@ export function FindMyPhotosModal({ slug, totalPhotos, onFilter, onClose }: Prop
 
         </div>
 
-        {/* Hidden file inputs */}
         <input
-          ref={cameraInputRef}
-          type="file"
-          accept="image/*"
-          capture="user"
-          className="sr-only"
-          onChange={handleFileChange}
-          aria-hidden="true"
-          tabIndex={-1}
-        />
-        <input
+          multiple
+          disabled={!agreed}
           ref={fileInputRef}
           type="file"
           accept="image/*"
           className="sr-only"
-          onChange={handleFileChange}
+          onChange={e => showPreview(Array.from(e.target.files ?? []).slice(0, 5))}
           aria-hidden="true"
           tabIndex={-1}
         />
