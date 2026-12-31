@@ -99,7 +99,7 @@ export default function FaceScan({ onDone, onUnavailable, onCancel }: Props) {
       try {
         if (video.readyState >= 2 && video.currentTime !== lastTime) {
           lastTime = video.currentTime;
-          if (now - lastDetection > 300) heldSince = 0;
+          if (now - lastDetection > 1000) heldSince = 0;
           lastDetection = now;
           const result = model!.detectForVideo(video, now);
           const matrix = result.facialTransformationMatrixes[0];

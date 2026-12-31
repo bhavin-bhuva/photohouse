@@ -97,3 +97,13 @@ def max_cosine_over_queries(queries: np.ndarray, candidates: np.ndarray) -> np.n
     if not len(candidates):
         return np.zeros(0, dtype=np.float32)
     return (l2_normalize(candidates) @ l2_normalize(queries).T).max(axis=1)
+
+
+def consistent_queries(embeddings: np.ndarray, detection_scores: list[float]) -> np.ndarray:
+    """Keep frames agreeing with the most-supported face, breaking ties by confidence."""
+    normalized = l2_normalize(embeddings)
+    agrees = normalized @ normalized.T >= 0.3
+    np.fill_diagonal(agrees, True)
+    support = agrees.sum(axis=1)
+    anchor = max(range(len(embeddings)), key=lambda i: (support[i], detection_scores[i]))
+    return embeddings[agrees[anchor]]

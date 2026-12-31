@@ -34,7 +34,7 @@ from utils.s3 import S3_CONFIG, download_image_bytes, upload_image_bytes
 from utils.similarity import (
     max_cosine_over_queries,
     chinese_whispers,
-    cosine_to_many,
+    consistent_queries,
     l2_normalize,
     most_central,
     neighbour_lists,
@@ -537,9 +537,8 @@ async def search_faces(body: SearchRequest, request: Request):
         )
 
     # 3. Cosine similarity against every record (vectorised), filter, sort descending
-    anchor = max(faces, key=lambda face: face.det_score)
     embeddings = np.asarray([face.embedding for face in faces], dtype=np.float32)
-    query_emb = embeddings[cosine_to_many(anchor.embedding, embeddings) >= 0.3]
+    query_emb = consistent_queries(embeddings, [face.det_score for face in faces])
     matches = await run_cpu(_match_embeddings, query_emb, body.embeddings, body.threshold)
 
     elapsed_ms = int((time.monotonic() - started) * 1000)

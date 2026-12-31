@@ -408,7 +408,7 @@ export async function searchFaceInGallery(
 }> {
   if (!Array.isArray(selfieFiles) || selfieFiles.length < 1 || selfieFiles.length > 5 ||
       Array.from(selfieFiles).some(file => !(file instanceof File) ||
-        !file.type.startsWith("image/") || file.size === 0 || file.size > 10 * 1024 * 1024) ||
+        (file.type !== "" && !file.type.startsWith("image/")) || file.size === 0 || file.size > 10 * 1024 * 1024) ||
       selfieFiles.reduce((total, file) => total + file.size, 0) > 45 * 1024 * 1024) {
     return { error: "Choose 1 to 5 non-empty images, up to 10 MiB each and 45 MiB total." };
   }
@@ -459,8 +459,9 @@ export async function searchFaceInGallery(
 
   // Record every key before uploading. Only the first row owns the results.
   const expiresAt = new Date(Date.now() + 24 * 60 * 60 * 1000);
-  const rows = keys.map(selfieS3Key => ({
-    id: randomUUID(), slug, eventId, selfieS3Key, expiresAt, status: "SEARCHING" as const,
+  const rows = keys.map((selfieS3Key, index) => ({
+    id: randomUUID(), slug, eventId, selfieS3Key, expiresAt,
+    status: index === 0 ? "SEARCHING" as const : "PENDING" as const,
   }));
   await db.faceSearchSession.createMany({ data: rows });
   const session = rows[0];
@@ -470,7 +471,7 @@ export async function searchFaceInGallery(
       Bucket: SELFIE_BUCKET,
       Key: keys[index],
       Body: Buffer.from(await file.arrayBuffer()),
-      ContentType: file.type,
+      ContentType: file.type || "image/jpeg",
     }))
   ));
 
