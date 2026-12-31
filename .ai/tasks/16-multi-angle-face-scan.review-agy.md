@@ -86,3 +86,26 @@ All 4 must-fix/should-fix findings from the first review are resolved cleanly:
 
 Looks good. Ship.
 Not checked: live camera capture, mirrored left/right sign on a real device, camera light shutdown in a real browser, real-world match accuracy, S3 upload/session rows end to end, and the running `face-service` container.
+
+## Re-review 2 (`4a86e08`)
+
+All 5 final-review fixes from PR #51 are resolved cleanly:
+1. `@mediapipe/tasks-vision` pinned to `0.10.35` in `package.json` and `package-lock.json`. Fresh `npm ci` + `npm run build` confirmed `odml.pa.googleapis` has 0 matches in `.next/static`, `public/mediapipe`, and `node_modules/@mediapipe/tasks-vision`. `public/mediapipe/wasm` is now 33 MB (`vision_wasm_*` + `vision_wasm_nosimd_*`; no `mask_tracker` files).
+2. `FaceScan.tsx:102` raises the detection gap reset from `300` ms to `1000` ms so slow phones (including CPU fallback) can capture consecutive matching frames.
+3. `services/face-service/utils/similarity.py:102-109` adds `consistent_queries(embeddings, detection_scores)` (anchoring on the face with the most agreeing frames at cosine `>= 0.3`, breaking ties by `det_score`, with `np.fill_diagonal(agrees, True)`). `main.py:541` uses it, and `tests/test_similarity.py` covers both the 4-vs-1 friend outlier case and tie-breaking.
+4. `src/app/share/[slug]/actions.ts:462-464` creates rows 2..N as `PENDING`, and `src/app/admin/settings/actions.ts:314` filters `status: { not: "PENDING" }` on `searchesToday` only. `selfiesPendingDeletion` and the 24-hour cleanup cron still cover all rows.
+5. `src/app/share/[slug]/actions.ts:411`, `:474` allows empty `file.type` (while still rejecting non-empty non-`image/*` types) and restores `ContentType: file.type || "image/jpeg"`.
+
+### Re-review 2 checks (after `npm ci` for `0.10.35`)
+- `npx tsc --noEmit`: passed
+- `npx eslint` on all changed TS/TSX files (including `src/app/admin/settings/actions.ts`): passed (0 errors, 0 warnings)
+- `npm run lint`: 43 problems (19 errors, 24 warnings) — below baseline 51
+- `npm run build`: passed (`Route (app)` present); `public/mediapipe/wasm` copied (33 MB, gitignored); `@mediapipe/tasks-vision` remains a separate lazy chunk (`d51c077a432d91ae.js`, 133 KB)
+- Telemetry grep (`grep -rl odml.pa.googleapis .next/static public/mediapipe node_modules/@mediapipe/tasks-vision`): 0 matches
+- `npx tsx scripts/check-head-pose.ts`: passed
+- `python3 -m py_compile services/face-service/main.py services/face-service/utils/similarity.py`: passed
+- `services/face-service/tests/test_similarity.py` in `python:3.12-slim`: passed
+- Scope check: only brief files + the approved one-line filter in `src/app/admin/settings/actions.ts`; no schema, payment, `.env`, or secrets changes
+
+Looks good. Ship.
+Not checked: live camera capture, mirrored left/right sign on a real device, camera light shutdown in a real browser, CPU fallback frame speed, live network traffic, real-world match accuracy, S3 upload/session rows end to end, and the running `face-service` container.
