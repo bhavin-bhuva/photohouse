@@ -96,7 +96,7 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
     {message && <p role="status" className="text-sm text-neutral-700">{message}</p>}
     {files.map(name => {
       const count = photos.filter(p => p.filename === name && p.status === "READY").length;
-      return count === 1 ? null : <p key={name} className="text-sm text-status-warning">{name} — {count ? `${count} matching photos` : "No ready photo found"}</p>;
+      return count === 1 ? null : <p key={name} className="text-sm text-amber-700">{name} — {count ? `${count} matching photos` : "No ready photo found"}</p>;
     })}
     <div className="overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm">
       <table className="min-w-full text-sm">
