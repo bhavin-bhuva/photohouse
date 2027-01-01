@@ -91,7 +91,8 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
 
   return <section className="space-y-4">
     {scan && <p>Latest completed scan on this link · {scan.createdAt.toUTCString()} · {keys.length} frames ·
-      {expired ? " Expired" : " Expires " + scan.expiresAt.toUTCString()}</p>}
+      {expired ? " Expired" : " Expires " + scan.expiresAt.toUTCString()}
+      <strong className="block">This may be another guest&apos;s scan. If the time is not yours, scan again and reload.</strong></p>}
     {message && <p role="status">{message}</p>}
     {files.map(name => {
       const count = photos.filter(p => p.filename === name && p.status === "READY").length;
@@ -102,13 +103,12 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
         <thead><tr>{["File", "Found", "Explanation", "Faces", "Rescored / 0.60", "Detection", "Width", "Best face"].map(title =>
           <th key={title}>{title}</th>)}</tr></thead>
         <tbody>{photos.map(photo => {
-          const visible = photo.faceRecords.filter(f => !f.faceCluster?.isHidden);
-          const allHidden = photo.faceRecords.length > 0 && !visible.length;
           const matched = found.has(photo.id);
           const { verdict, best } = explainPhoto({
             found: matched,
-            hiddenFromLink: allHidden || isInGroups(photo.groupId, hiddenGroups),
-            faces: (allHidden ? photo.faceRecords : visible).map(f => ({
+            hiddenFromLink: isInGroups(photo.groupId, hiddenGroups),
+            faces: photo.faceRecords.map(f => ({
+              hidden: f.faceCluster?.isHidden ?? false,
               confidence: f.confidence, widthPx: f.boundingBoxX2 - f.boundingBoxX1,
               score: scores.get(f.id) ?? null, crop: f.cropS3Key,
             })),
@@ -117,7 +117,7 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
           return <tr key={photo.id} className="border-t">
             <td>{photo.filename}</td><td>{scan ? matched ? "Yes" : "No" : "—"}</td>
             <td>{VERDICT_TEXT[verdict]}</td><td>{photo.faceRecords.length}</td>
-            <td>{best?.score?.toFixed(2) ?? "—"}</td><td>{best?.confidence.toFixed(2) ?? "—"}</td>
+            <td>{best?.score?.toFixed(3) ?? "—"}</td><td>{best?.confidence.toFixed(2) ?? "—"}</td>
             <td>{best ? Math.round(best.widthPx) + " px" : "—"}</td>
             <td>{url && (
               // eslint-disable-next-line @next/next/no-img-element
@@ -128,8 +128,9 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
       </table>
     </div>
     <p className="text-sm">Score is how close the face is to your scan (0.60 needed). The system does not
-      measure beard or head angle: compare the crops of found and missed photos. No-face and low-confidence photos
-      usually mean a turned or tilted head, a small or blurred face, or something covering it.
+      measure beard or head angle: compare the crops of found and missed photos. A missing face record can also mean
+      indexing failed or never ran. Rescan the event’s faces and verify indexing succeeded for that photo
+      to rule this out. A turned or tilted head, small face, blur or obstruction can reduce detection confidence.
       Without scores, the crop shows the highest-confidence detection and may be someone else.</p>
   </section>;
 }

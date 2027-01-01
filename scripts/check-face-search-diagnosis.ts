@@ -16,3 +16,15 @@ assert.equal(explainPhoto({ ...photo, faces: [miss] }).verdict, "below-threshold
 assert.deepEqual(explainPhoto({ ...photo, faces: [miss, match] }),
   { verdict: "should-match", best: match });
 assert.equal(explainPhoto({ ...photo, faces: [stronger, { ...face, score: -0.2 }] }).best?.score, -0.2);
+
+const hiddenMatch = { ...face, hidden: true, score: 0.82 };
+const hiddenMiss = { ...miss, hidden: true };
+const visibleMiss = { ...face, score: 0.1 };
+const group = { ...photo, faces: [visibleMiss, hiddenMatch] };
+assert.deepEqual(explainPhoto(group), { verdict: "hidden", best: hiddenMatch });
+assert.deepEqual(explainPhoto({ ...group, found: true }), { verdict: "found", best: visibleMiss });
+assert.deepEqual(explainPhoto({ ...photo, faces: [hiddenMatch, match] }),
+  { verdict: "should-match", best: match });
+assert.deepEqual(explainPhoto({ ...photo, faces: [hiddenMiss, visibleMiss] }),
+  { verdict: "below-threshold", best: visibleMiss });
+assert.equal(explainPhoto({ ...photo, faces: [hiddenMiss] }).verdict, "hidden");
