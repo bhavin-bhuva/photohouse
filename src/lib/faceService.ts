@@ -186,3 +186,31 @@ export async function checkFaceServiceHealth(): Promise<boolean> {
     return false;
   }
 }
+
+/** Recompute similarities for the admin report, including non-matches. */
+export async function scoreFacesForSelfies(
+  keys: string[],
+  bucket: string,
+  eventId: string,
+  records: { id: string; embedding: Uint8Array }[],
+): Promise<Map<string, number>> {
+  const res = await fetch(`${FACE_SERVICE_URL}/search`, {
+    method: "POST",
+    headers,
+    cache: "no-store",
+    body: JSON.stringify({
+      selfie_s3_keys: keys,
+      selfie_s3_bucket: bucket,
+      event_id: eventId,
+      embeddings: records.map(record => ({
+        face_record_id: record.id,
+        embedding: bufferToEmbedding(Buffer.from(record.embedding)),
+      })),
+      threshold: -1,
+    }),
+  });
+  await assertOk(res, "diagnosis");
+  const result: SearchResult = await res.json();
+  if (!result.query_face_detected) return new Map();
+  return new Map(result.matches.map(match => [match.face_record_id, match.similarity]));
+}
