@@ -87,6 +87,14 @@ function IconTag() {
   );
 }
 
+function IconFace() {
+  return (
+    <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
+      <path fillRule="evenodd" d="M10 18a8 8 0 1 0 0-16 8 8 0 0 0 0 16Zm3.536-4.464a.75.75 0 1 0-1.061-1.061 3.5 3.5 0 0 1-4.95 0 .75.75 0 0 0-1.06 1.06 5 5 0 0 0 7.07 0ZM9 8.5c0 .828-.448 1.5-1 1.5s-1-.672-1-1.5S7.448 7 8 7s1 .672 1 1.5Zm3 1.5c.552 0 1-.672 1-1.5S12.552 7 12 7s-1 .672-1 1.5.448 1.5 1 1.5Z" clipRule="evenodd" />
+    </svg>
+  );
+}
+
 function IconWebhook() {
   return (
     <svg className="h-4 w-4 shrink-0" viewBox="0 0 20 20" fill="currentColor" aria-hidden="true">
@@ -119,6 +127,7 @@ export function Sidebar({ name, email, onClose }: { name: string | null; email: 
     { href: "/admin/storage",        label: t.admin.nav.storage,       icon: <IconDatabase /> },
     { href: "/admin/subscriptions",  label: t.admin.nav.subscriptions, icon: <IconCard /> },
     { href: "/admin/activity",       label: t.admin.nav.activityLog,   icon: <IconClock /> },
+    { href: "/admin/face-search",    label: t.admin.nav.faceSearch,    icon: <IconFace /> },
     { href: "/admin/settings",       label: t.admin.nav.settings,      icon: <IconCog /> },
     { href: "/admin/plans",          label: t.admin.nav.plans,         icon: <IconTag /> },
     { href: "/admin/webhook",        label: t.admin.nav.webhook,       icon: <IconWebhook /> },
