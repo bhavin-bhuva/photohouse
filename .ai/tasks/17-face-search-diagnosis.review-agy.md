@@ -30,3 +30,19 @@ Adds a read-only super-admin page at `/admin/face-search` so the owner can inspe
 Checked `src/app/admin/face-search/page.tsx`, `src/lib/faceSearchDiagnosis.ts`, `src/lib/faceService.ts`, `scripts/check-face-search-diagnosis.ts`, `src/app/share/[slug]/actions.ts`, `services/face-service/main.py`, `services/face-service/utils/similarity.py`, `src/lib/group-visibility.ts`, `src/lib/cloudfront.ts`, `src/lib/storage-client.ts`, `src/lib/embedding.ts`, `src/lib/admin.ts`, `src/app/admin/layout.tsx`, `src/app/admin/AdminShell.tsx`, `src/proxy.ts`, `src/app/api/cron/cleanup-face-sessions/route.ts`, `prisma/schema.prisma`, and `scripts/check-head-pose.ts`.
 
 - **Not checked:** Live browser check against the dev stack with a real camera scan, authenticated photographer redirect, and expired-session DB update (no authenticated dev fixtures or live containers modified during review).
+
+## Re-review (`c32fa72..3be6e5f`)
+All three findings from Final review and the optional rounding tweak are addressed cleanly:
+1. `no-face` verdict and page note (`src/lib/faceSearchDiagnosis.ts:4`, `src/app/admin/face-search/page.tsx:130-134`) now explain that a missing `FaceRecord` can also mean indexing failed or never ran, and tell the owner to rescan to rule that out.
+2. `explainPhoto` (`src/lib/faceSearchDiagnosis.ts:25-41`) now separates visible and hidden faces via `hidden?: boolean` and returns `verdict: "hidden"` with the hidden matching face as `best` when the photo was not found, no visible face reaches the threshold, and a hidden face does. `src/app/admin/face-search/page.tsx:105-115` passes `f.faceCluster?.isHidden ?? false`, and `scripts/check-face-search-diagnosis.ts` covers mixed-visibility group photos (`visibleMiss + hiddenMatch`, `found: true`, `hiddenMatch + match`, `hiddenMiss + visibleMiss`, `hiddenMiss` alone).
+3. Scan header (`src/app/admin/face-search/page.tsx:95`) now warns that the latest completed scan may belong to another guest.
+4. Score display (`src/app/admin/face-search/page.tsx:120`) now uses `.toFixed(3)`, resolving the earlier `[0.595, 0.6)` rounding note.
+
+**Re-run checks on `3be6e5f`:**
+- `npx tsc --noEmit`: passed (0 errors).
+- `npx tsx scripts/check-face-search-diagnosis.ts`: passed (exit 0).
+- `npx eslint scripts/check-face-search-diagnosis.ts src/app/admin/face-search/page.tsx src/lib/faceSearchDiagnosis.ts src/lib/faceService.ts`: passed (0 errors, 0 warnings).
+- `npm run lint`: 43 problems (19 errors, 24 warnings) — below the `main` baseline of 51.
+- `npm run build`: passed (exit 0), `Route (app)` lists `├ ƒ /admin/face-search`.
+
+**Verdict: Looks good. Ship.** (PR #52 ready for Final review; only commits after `c32fa72` changed.)
