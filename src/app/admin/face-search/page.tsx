@@ -15,20 +15,20 @@ export default async function FaceSearchPage({ searchParams }: { searchParams: P
   const files = typeof params.files === "string" ? params.files : "";
   const names = files.split("\n").map(s => s.trim()).filter(Boolean);
 
-  return <main className="space-y-6 p-6">
-    <h1 className="text-2xl font-semibold">Face search diagnosis</h1>
-    <form method="get" className="grid max-w-xl gap-4">
-      <label>Share link slug
-        <input required name="slug" defaultValue={slug} className="block w-full rounded border p-2" />
+  return <div className="space-y-6">
+    <h1 className="text-lg font-semibold text-neutral-900">Face search diagnosis</h1>
+    <form method="get" className="grid max-w-xl gap-4 rounded-xl border border-border bg-surface-card p-5">
+      <label className="block space-y-1 text-sm font-medium text-neutral-700">Share link slug
+        <input required name="slug" defaultValue={slug} className="block w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm" />
       </label>
-      <label>Expected file names (one per line, up to 20)
-        <textarea name="files" rows={4} defaultValue={files} className="block w-full rounded border p-2" />
+      <label className="block space-y-1 text-sm font-medium text-neutral-700">Expected file names (one per line, up to 20)
+        <textarea name="files" rows={4} defaultValue={files} className="block w-full rounded-lg border border-neutral-300 px-3 py-1.5 text-base text-neutral-900 focus:border-brand-500 focus:outline-none sm:text-sm" />
       </label>
-      <button className="justify-self-start rounded bg-black px-4 py-2 text-white">Check latest completed scan</button>
+      <button className="justify-self-start rounded-lg bg-neutral-900 px-4 py-2 text-sm font-medium text-white transition-colors hover:bg-neutral-700">Check latest completed scan</button>
     </form>
-    {names.length > 20 ? <p>Enter at most 20 file names.</p>
+    {names.length > 20 ? <p className="text-sm text-neutral-700">Enter at most 20 file names.</p>
       : slug && <Report slug={slug} files={[...new Set(names)]} />}
-  </main>;
+  </div>;
 }
 
 async function Report({ slug, files }: { slug: string; files: string[] }) {
@@ -36,7 +36,7 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
     where: { slug },
     select: { id: true, groupVisibilityOverrides: true, event: { select: { id: true } } },
   });
-  if (!link) return <p>Unknown share link.</p>;
+  if (!link) return <p className="text-sm text-neutral-700">Unknown share link.</p>;
   const eventId = link.event.id;
   const scan = await db.faceSearchSession.findFirst({
     where: { slug, eventId, status: "DONE" },
@@ -90,18 +90,18 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
   }
 
   return <section className="space-y-4">
-    {scan && <p>Latest completed scan on this link · {scan.createdAt.toUTCString()} · {keys.length} frames ·
+    {scan && <p className="text-sm text-neutral-700">Latest completed scan on this link · {scan.createdAt.toUTCString()} · {keys.length} frames ·
       {expired ? " Expired" : " Expires " + scan.expiresAt.toUTCString()}
-      <strong className="block">This may be another guest&apos;s scan. If the time is not yours, scan again and reload.</strong></p>}
-    {message && <p role="status">{message}</p>}
+      <strong className="block text-neutral-900">This may be another guest&apos;s scan. If the time is not yours, scan again and reload.</strong></p>}
+    {message && <p role="status" className="text-sm text-neutral-700">{message}</p>}
     {files.map(name => {
       const count = photos.filter(p => p.filename === name && p.status === "READY").length;
-      return count === 1 ? null : <p key={name}>{name} — {count ? `${count} matching photos` : "No ready photo found"}</p>;
+      return count === 1 ? null : <p key={name} className="text-sm text-status-warning">{name} — {count ? `${count} matching photos` : "No ready photo found"}</p>;
     })}
-    <div className="overflow-x-auto">
-      <table className="w-full text-left text-sm [&_td]:p-3 [&_th]:p-3">
-        <thead><tr>{["File", "Found", "Explanation", "Faces", "Rescored / 0.60", "Detection", "Width", "Best face"].map(title =>
-          <th key={title}>{title}</th>)}</tr></thead>
+    <div className="overflow-x-auto rounded-xl border border-border bg-surface-card shadow-sm">
+      <table className="min-w-full text-sm">
+        <thead><tr className="border-b border-neutral-100 bg-neutral-50">{["File", "Found", "Explanation", "Faces", "Rescored / 0.60", "Detection", "Width", "Best face"].map(title =>
+          <th key={title} className="px-4 py-3 text-left text-xs font-semibold text-neutral-500">{title}</th>)}</tr></thead>
         <tbody>{photos.map(photo => {
           const matched = found.has(photo.id);
           const { verdict, best } = explainPhoto({
@@ -114,12 +114,12 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
             })),
           });
           const url = best?.crop && getCloudfrontSignedUrl(best.crop);
-          return <tr key={photo.id} className="border-t">
-            <td>{photo.filename}</td><td>{scan ? matched ? "Yes" : "No" : "—"}</td>
-            <td>{VERDICT_TEXT[verdict]}</td><td>{photo.faceRecords.length}</td>
-            <td>{best?.score?.toFixed(3) ?? "—"}</td><td>{best?.confidence.toFixed(2) ?? "—"}</td>
-            <td>{best ? Math.round(best.widthPx) + " px" : "—"}</td>
-            <td>{url && (
+          return <tr key={photo.id} className="border-t border-neutral-100">
+            <td className="px-4 py-3 text-neutral-700">{photo.filename}</td><td className="px-4 py-3 text-neutral-700">{scan ? matched ? "Yes" : "No" : "—"}</td>
+            <td className="px-4 py-3 text-neutral-700">{VERDICT_TEXT[verdict]}</td><td className="px-4 py-3 text-neutral-700">{photo.faceRecords.length}</td>
+            <td className="px-4 py-3 text-neutral-700">{best?.score?.toFixed(3) ?? "—"}</td><td className="px-4 py-3 text-neutral-700">{best?.confidence.toFixed(2) ?? "—"}</td>
+            <td className="px-4 py-3 text-neutral-700">{best ? Math.round(best.widthPx) + " px" : "—"}</td>
+            <td className="px-4 py-3 text-neutral-700">{url && (
               // eslint-disable-next-line @next/next/no-img-element
               <img src={url} alt="Best face" width={72} height={72} loading="lazy" referrerPolicy="no-referrer" />
             )}</td>
@@ -127,7 +127,7 @@ async function Report({ slug, files }: { slug: string; files: string[] }) {
         })}</tbody>
       </table>
     </div>
-    <p className="text-sm">Score is how close the face is to your scan (0.60 needed). The system does not
+    <p className="text-xs text-neutral-500">Score is how close the face is to your scan (0.60 needed). The system does not
       measure beard or head angle: compare the crops of found and missed photos. A missing face record can also mean
       indexing failed or never ran. Rescan the event’s faces and verify indexing succeeded for that photo
       to rule this out. A turned or tilted head, small face, blur or obstruction can reduce detection confidence.
